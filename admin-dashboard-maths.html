@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#001f66">
 <link rel="icon" type="image/png" href="logo.png.png">
-<title>Mathematics Admin | EVERYTHING'S MATHS</title>
+<title>Mathematics Admin | EVERYTHINGS MATHS</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -199,6 +198,19 @@ nav a{font-size:13px}
 .task-card{font-size:12px}
 .welcome-banner h1{font-size:20px}
 }
+
+/* EMA ADMIN BOTTOM QUICK NAV */
+.ema-bottom-nav{position:sticky;bottom:0;z-index:1000;background:linear-gradient(110deg,#001f66,#0756a5);padding:12px 10px;box-shadow:0 -4px 18px #001f6620}
+.ema-bottom-nav .nav-inner{max-width:1250px;margin:auto;display:flex;gap:10px;justify-content:center;align-items:center;overflow-x:auto;white-space:nowrap}
+.ema-bottom-nav a{flex:0 0 auto;color:white;text-decoration:none;font-weight:800;font-size:13px;padding:9px 12px;border:1px solid #ffffff40;border-radius:22px}
+.ema-bottom-nav a:hover{background:#ffd700;color:#001f66}
+@media(max-width:600px){
+ nav .menu{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;white-space:nowrap;gap:15px}
+ nav .menu a{flex:0 0 auto}
+ .ema-bottom-nav .nav-inner{justify-content:flex-start}
+ .ema-bottom-nav a{font-size:12px;padding:8px 10px}
+}
+
 </style>
 </head>
 
@@ -314,7 +326,7 @@ nav a{font-size:13px}
 <div id="examList"><p>Loading assessments...</p></div>
 </div>
 
-<h2 class="portal-heading">Mathematics Learner Directory</h2>
+<h2 class="portal-heading" id="directoryAnchor">Mathematics Learner Directory</h2>
 <div class="content-panel">
 <p>Active learners registered for Mathematics. Promote learners to the next grade or mark Grade 12 learners as completed. Promotion updates the existing learner profile and does not create another account.</p>
 <div class="directory-toolbar">
@@ -324,10 +336,10 @@ nav a{font-size:13px}
 <div id="learnerDirectory"><div class="empty-state">Loading Mathematics learner directory...</div></div>
 </div>
 
-<h2 class="portal-heading">Pending Mathematics Learner Requests</h2>
+<h2 class="portal-heading" id="requestsAnchor">Pending Mathematics Learner Requests</h2>
 <div id="pendingLearners"><div class="empty-state">Loading learner requests...</div></div>
 
-<h2 class="portal-heading">Mathematics Topics</h2>
+<h2 class="portal-heading" id="topicsAnchor">Mathematics Topics</h2>
 <div class="task-container">
 <div class="task-card">Algebra</div>
 <div class="task-card">Equations and Inequalities</div>
@@ -343,10 +355,10 @@ nav a{font-size:13px}
 <div class="task-card">Differential Calculus</div>
 </div>
 
-<h2 class="portal-heading">Recent Mathematics Resources</h2>
+<h2 class="portal-heading" id="resourcesAnchor">Recent Mathematics Resources</h2>
 <div id="resourceList"><div class="empty-state">Loading resources...</div></div>
 
-<h2 class="portal-heading">Recent Announcements</h2>
+<h2 class="portal-heading" id="announcementsAnchor">Recent Announcements</h2>
 <div id="announcementList"><div class="empty-state">Loading announcements...</div></div>
 </section>
 
@@ -1782,9 +1794,8 @@ $("learnerSearch").addEventListener("input",renderLearnerDirectory);
 
 async function loadPendingLearners(){
 const container=$("pendingLearners");
-
 const{data,error}=await db.from("profiles")
-.select("id,full_name,email,student_number,grade")
+.select("id,full_name,email,student_number,grade,subject_access,whatsapp,created_at")
 .eq("role","learner")
 .eq("status","pending")
 .contains("subject_access",["Mathematics"])
@@ -1794,48 +1805,42 @@ if(error){
 container.textContent="Could not load requests: "+error.message;
 return;
 }
-
 container.innerHTML="";
-
 if(!data?.length){
 container.innerHTML="<div class='empty-state'>No pending Mathematics learner requests.</div>";
 return;
 }
-
 data.forEach(learner=>{
 const card=document.createElement("div");
 card.className="record-card";
-
 const heading=document.createElement("h3");
 heading.textContent=learner.full_name||"New learner";
-
 const details=document.createElement("p");
-details.textContent=`Grade ${learner.grade||"Not specified"} | ${learner.email||""}`;
-
+const subjectText=Array.isArray(learner.subject_access)?learner.subject_access.join(", "):(learner.subject_access||"Mathematics");
+details.textContent=`Email: ${learner.email||"Not supplied"} | Grade ${learner.grade||"Not specified"} | Subjects: ${subjectText}${learner.whatsapp?" | Contact: "+learner.whatsapp:""}`;
+const actions=document.createElement("div");
+actions.className="approval-actions";
 const approve=document.createElement("button");
-approve.className="ema-btn";
-approve.textContent="Approve Learner";
-
-approve.addEventListener("click",async()=>{
-if(!confirm(`Approve ${learner.full_name}?`))return;
-
-approve.disabled=true;
-
-const{error:updateError}=await db.from("profiles")
-.update({status:"active"})
-.eq("id",learner.id);
-
+approve.className="ema-btn green";
+approve.textContent="✓ Accept";
+const reject=document.createElement("button");
+reject.className="ema-btn red";
+reject.textContent="✕ Reject";
+async function setRequestStatus(status,button){
+if(!confirm(`${status==="active"?"Accept":"Reject"} registration for ${learner.full_name||"this learner"}?`))return;
+approve.disabled=true;reject.disabled=true;
+const{error:updateError}=await db.from("profiles").update({status}).eq("id",learner.id).eq("status","pending");
 if(updateError){
-alert("Approval failed: "+updateError.message);
-approve.disabled=false;
-return;
+alert((status==="active"?"Acceptance":"Rejection")+" failed: "+updateError.message);
+approve.disabled=false;reject.disabled=false;return;
 }
-
-alert("Learner approved.");
+alert(status==="active"?"Learner request accepted.":"Learner request rejected.");
 await loadDashboard();
-});
-
-card.append(heading,details,approve);
+}
+approve.addEventListener("click",()=>setRequestStatus("active",approve));
+reject.addEventListener("click",()=>setRequestStatus("rejected",reject));
+actions.append(approve,reject);
+card.append(heading,details,actions);
 container.appendChild(card);
 });
 }
@@ -2015,5 +2020,19 @@ await loadAttendanceRegister();
 
 });
 </script>
+
+<nav class="ema-bottom-nav" aria-label="Mathematics Admin quick navigation">
+ <div class="nav-inner">
+  <a href="#attendanceRegister">Attendance</a>
+  <a href="#examLibrary">Assessments</a>
+  <a href="#requestsAnchor">Requests</a>
+  <a href="#directoryAnchor">Learners</a>
+  <a href="#resourcesAnchor">Resources</a>
+  <a href="#announcementsAnchor">Announcements</a>
+  <a href="#topicsAnchor">Topics</a>
+  <a href="admin-dashboard.html">Main Dashboard</a>
+ </div>
+</nav>
+
 </body>
 </html>
