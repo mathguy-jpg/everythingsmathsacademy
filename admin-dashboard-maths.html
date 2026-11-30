@@ -1883,41 +1883,38 @@ async function loadPendingLearners(){
             reject.textContent = "Please wait...";
 
             try{
-                const { data: sessionData, error: sessionError } =
+               const { data: sessionData, error: sessionError } =
     await db.auth.getSession();
 
-if(sessionError || !sessionData.session){
-    throw new Error("Your administrator session has expired. Please log in again.");
+if (sessionError || !sessionData.session) {
+    throw new Error("Administrator session expired. Please log in again.");
 }
 
-const response = await fetch(
-    "https://oqoohmwqwoztyxxazafy.supabase.co/functions/v1/ema-approve-registration",
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${sessionData.session.access_token}`,
-            "apikey": await getSupabaseAnonKey()
-        },
-        body: JSON.stringify({
-            action,
+const { data: result, error: fnError } =
+    await db.functions.invoke("ema-approve-registration", {
+        body: {
+            action: action,
             registration_id: learner.id
-        })
-    }
-);
+        }
+    });
 
-const result = await response.json().catch(() => ({}));
+if (fnError) {
+    let actualError = fnError.message;
 
-if(!response.ok){
-    throw new Error(
-        result.error ||
-        result.message ||
-        `Approval failed with HTTP ${response.status}`
-    );
+    try {
+        const response = fnError.context;
+
+        if (response && typeof response.json === "function") {
+            const details = await response.clone().json();
+            actualError = details.error || details.message || actualError;
+        }
+    } catch (_) {}
+
+    throw new Error(actualError);
 }
 
-if(!result.success){
-    throw new Error(result.error || "Approval was not confirmed.");
+if (!result || result.success !== true) {
+    throw new Error(result?.error || "Approval was not confirmed.");
 }
                 if(fnError) throw fnError;
 
