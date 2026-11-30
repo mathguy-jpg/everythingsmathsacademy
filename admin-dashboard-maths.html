@@ -1793,142 +1793,165 @@ $("learnerSearch").addEventListener("input",renderLearnerDirectory);
  // PENDING LEARNERS — VIEW / APPROVE / REJECT
  // ============================================================
 
- async function loadPendingLearners(){
- const container=$("pendingLearners");
+async function loadPendingLearners(){
+    const container = $("pendingLearners");
+    container.innerHTML = "<div class='empty-state'>Loading registration requests...</div>";
 
- container.innerHTML="<div class='empty-state'>Loading registration requests...</div>";
+    const { data, error } = await db.from("pending_registrations")
+        .select("id,full_name,email,whatsapp,grade,subject_access,username,status,created_at")
+        .eq("status", "pending")
+        .in("subject_access", ["Mathematics", "Both"])
+        .order("created_at", { ascending: true });
 
- const{data,error}=await db.from("profiles")
- .select("id,full_name,email,student_number,grade,subject_access,whatsapp,created_at,status")
- .eq("role","learner")
- .eq("status","pending")
- .order("created_at",{ascending:true});
+    if(error){
+        console.error("Pending registration load failed:", error);
+        container.innerHTML = `<div class="empty-state">Could not load requests: ${escapeHTML(error.message)}</div>`;
+        return;
+    }
 
- if(error){
- container.innerHTML=`<div class="empty-state">Could not load requests: ${escapeHTML(error.message)}</div>`;
- return;
- }
+    container.innerHTML = "";
+    const requests = data || [];
 
- // Mathematics requests include Mathematics-only applicants
- // and applicants who selected Both subjects.
- const requests=(data||[]).filter(learner=>{
- const access=learner.subject_access;
+    if(!requests.length){
+        container.innerHTML = "<div class='empty-state'>No pending Mathematics learner requests.</div>";
+        return;
+    }
 
- if(Array.isArray(access)){
- return access.includes("Mathematics")||access.includes("Both");
- }
+    requests.forEach(learner => {
+        const card = document.createElement("div");
+        card.className = "record-card";
 
- return String(access||"").toLowerCase().includes("mathematics")
- ||String(access||"").toLowerCase()==="both";
- });
+        const heading = document.createElement("h3");
+        heading.textContent = learner.full_name || "New learner";
 
- container.innerHTML="";
+        const details = document.createElement("p");
+        details.textContent =
+            `Email: ${learner.email || "Not supplied"} | Grade ${learner.grade || "Not specified"} | ${learner.subject_access || "Not specified"}`;
 
- if(!requests.length){
- container.innerHTML="<div class='empty-state'>No pending Mathematics learner requests.</div>";
- return;
- }
+        const viewButton = document.createElement("button");
+        viewButton.type = "button";
+        viewButton.className = "ema-btn light";
+        viewButton.textContent = "View Details";
 
- requests.forEach(learner=>{
- const card=document.createElement("div");
- card.className="record-card";
+        const detailBox = document.createElement("div");
+        detailBox.className = "modal-note hidden";
 
- const heading=document.createElement("h3");
- heading.textContent=learner.full_name||"New learner";
+        detailBox.innerHTML = `
+            <strong>Applicant Information</strong><br><br>
+            <strong>Full name:</strong> ${escapeHTML(learner.full_name || "Not supplied")}<br>
+            <strong>Email:</strong> ${escapeHTML(learner.email || "Not supplied")}<br>
+            <strong>WhatsApp:</strong> ${escapeHTML(learner.whatsapp || "Not supplied")}<br>
+            <strong>Grade:</strong> ${escapeHTML(learner.grade || "Not specified")}<br>
+            <strong>Subjects:</strong> ${escapeHTML(learner.subject_access || "Not specified")}<br>
+            <strong>Username:</strong> ${escapeHTML(learner.username || "Not assigned")}<br>
+            <strong>Application date:</strong> ${escapeHTML(
+                learner.created_at
+                    ? new Date(learner.created_at).toLocaleString("en-ZA")
+                    : "Not available"
+            )}
+        `;
 
- const details=document.createElement("p");
- details.textContent=
- `Email: ${learner.email||"Not supplied"} | Grade ${learner.grade||"Not specified"}`;
+        viewButton.addEventListener("click", () => {
+            const hidden = detailBox.classList.toggle("hidden");
+            viewButton.textContent = hidden ? "View Details" : "Hide Details";
+        });
 
- const viewButton=document.createElement("button");
- viewButton.type="button";
- viewButton.className="ema-btn light";
- viewButton.textContent="View Details";
+        const actions = document.createElement("div");
+        actions.className = "approval-actions";
+        actions.style.marginTop = "12px";
 
- const detailBox=document.createElement("div");
- detailBox.className="modal-note hidden";
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.className = "ema-btn green";
+        approve.textContent = "✓ Approve";
 
- const subjectText=Array.isArray(learner.subject_access)
- ?learner.subject_access.join(", ")
- :(learner.subject_access||"Not specified");
+        const reject = document.createElement("button");
+        reject.type = "button";
+        reject.className = "ema-btn red";
+        reject.textContent = "✕ Reject";
 
- detailBox.innerHTML=`
- <strong>Applicant Information</strong><br><br>
- <strong>Full name:</strong> ${escapeHTML(learner.full_name||"Not supplied")}<br>
- <strong>Email:</strong> ${escapeHTML(learner.email||"Not supplied")}<br>
- <strong>WhatsApp:</strong> ${escapeHTML(learner.whatsapp||"Not supplied")}<br>
- <strong>Grade:</strong> ${escapeHTML(learner.grade||"Not specified")}<br>
- <strong>Subjects:</strong> ${escapeHTML(subjectText)}<br>
- <strong>Student number:</strong> ${escapeHTML(learner.student_number||"Not assigned")}<br>
- <strong>Application date:</strong> ${escapeHTML(learner.created_at?new Date(learner.created_at).toLocaleString("en-ZA"):"Not available")}
- `;
+        async function processRequest(action){
+            const verb = action === "approve" ? "Approve" : "Reject";
 
- viewButton.addEventListener("click",()=>{
- const isHidden=detailBox.classList.toggle("hidden");
- viewButton.textContent=isHidden?"View Details":"Hide Details";
- });
+            if(!confirm(`${verb} the registration for ${learner.full_name || "this learner"}?`)){
+                return;
+            }
 
- const actions=document.createElement("div");
- actions.className="approval-actions";
- actions.style.marginTop="12px";
+            approve.disabled = true;
+            reject.disabled = true;
+            approve.textContent = action === "approve" ? "Creating account..." : "Processing...";
+            reject.textContent = "Please wait...";
 
- const approve=document.createElement("button");
- approve.type="button";
- approve.className="ema-btn green";
- approve.textContent="✓ Approve";
+            try{
+                const { data: result, error: fnError } =
+                    await db.functions.invoke("ema-approve-registration", {
+                        body: {
+                            action,
+                            registration_id: learner.id
+                        }
+                    });
 
- const reject=document.createElement("button");
- reject.type="button";
- reject.className="ema-btn red";
- reject.textContent="✕ Reject";
+                if(fnError) throw fnError;
 
- async function setRequestStatus(status){
- const action=status==="active"?"approve":"reject";
+                if(!result || result.error){
+                    throw new Error(result?.error || "The approval service returned no result.");
+                }
 
- if(!confirm(
- `${action==="approve"?"Approve":"Reject"} registration for ${learner.full_name||"this learner"}?`
- ))return;
+                if(action === "approve"){
+                    const credentials = result.credentials || {};
 
- approve.disabled=true;
- reject.disabled=true;
- approve.textContent="Processing...";
+                    const credentialText =
+                        `EVERYTHING'S MATHS ACADEMY\n` +
+                        `Learner: ${learner.full_name}\n` +
+                        `Username: ${credentials.username || learner.username || "Not supplied"}\n` +
+                        `Email/Login: ${credentials.email || learner.email}\n` +
+                        `Student number: ${credentials.student_number || "Not supplied"}\n` +
+                        `Temporary password: ${credentials.temporary_password || "Not returned"}\n\n` +
+                        `Please keep these login details safe.`;
 
- try{
- const{error:updateError}=await db.from("profiles")
- .update({status:status})
- .eq("id",learner.id)
- .eq("status","pending");
+                    alert("Learner approved and account created.\n\n" + credentialText);
 
- if(updateError)throw updateError;
+                    const phone = String(learner.whatsapp || "").replace(/\D/g, "");
 
- alert(status==="active"
- ?"Learner profile approved successfully."
- :"Learner application rejected.");
+                    if(phone){
+                        const message = encodeURIComponent(credentialText);
+                        window.open(
+                            `https://wa.me/${phone}?text=${message}`,
+                            "_blank",
+                            "noopener"
+                        );
+                    }
+                }else{
+                    alert("Learner registration rejected.");
+                }
 
- await loadDashboard();
+                await loadDashboard();
 
- }catch(error){
- console.error("Learner request update error:",error);
+            }catch(error){
+                console.error("Registration action failed:", error);
 
- alert("Request update failed: "+error.message);
+                const message = error?.message || String(error);
 
- approve.disabled=false;
- reject.disabled=false;
- approve.textContent="✓ Approve";
- }
- }
+                alert(
+                    `Could not ${action} this registration.\n\n${message}\n\n` +
+                    "For approval, confirm that the ema-approve-registration Edge Function has been deployed and its secrets are configured."
+                );
 
- approve.addEventListener("click",()=>setRequestStatus("active"));
- reject.addEventListener("click",()=>setRequestStatus("rejected"));
+                approve.disabled = false;
+                reject.disabled = false;
+                approve.textContent = "✓ Approve";
+                reject.textContent = "✕ Reject";
+            }
+        }
 
- actions.append(approve,reject);
+        approve.addEventListener("click", () => processRequest("approve"));
+        reject.addEventListener("click", () => processRequest("reject"));
 
- card.append(heading,details,viewButton,detailBox,actions);
-
- container.appendChild(card);
- });
- }
-
+        actions.append(approve, reject);
+        card.append(heading, details, viewButton, detailBox, actions);
+        container.appendChild(card);
+    });
+}
 
 // ============================================================
 // RESOURCES
