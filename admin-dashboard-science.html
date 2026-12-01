@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -479,149 +478,150 @@ document.addEventListener("DOMContentLoaded", async () => {
         ]);
     }
 
-    
-function hasPhysicalSciencesAccess(subjectAccess) {
-    const subjects = Array.isArray(subjectAccess)
-        ? subjectAccess
-        : [subjectAccess];
+    // Treat "Both" as access to Physical Sciences as well as Mathematics.
+    function normaliseSubjectAccess(subjectAccess){
+        if(Array.isArray(subjectAccess)){
+            return subjectAccess.map(value=>String(value??"").trim().toLowerCase());
+        }
 
-    return subjects.some(subject => {
-        const value = String(subject || "").trim().toLowerCase();
-        return value === "physical sciences" || value === "both";
-    });
-}
+        if(typeof subjectAccess==="string"){
+            const value=subjectAccess.trim();
 
-function getSubjectAccessLabel(subjectAccess) {
-    const subjects = Array.isArray(subjectAccess)
-        ? subjectAccess.map(s => String(s).trim().toLowerCase())
-        : [String(subjectAccess || "").trim().toLowerCase()];
-
-    if (
-        subjects.includes("both") ||
-        (subjects.includes("mathematics") &&
-         subjects.includes("physical sciences"))
-    ) {
-        return "Both";
-    }
-
-    return "Physical Sciences";
-}
-
-async function loadStatistics() {
-    const [learners, pending, assessments, resources] = await Promise.all([
-        db.from("profiles").select("id", { count: "exact", head: true })
-            .eq("role", "learner")
-            .eq("status", "active")
-            .contains("subject_access", [SUBJECT]),
-
-        db.from("profiles").select("subject_access")
-            .eq("role", "learner")
-            .eq("status", "pending"),
-
-        db.from("assessments").select("id", { count: "exact", head: true })
-            .eq("subject", SUBJECT),
-
-        db.from("resources").select("id", { count: "exact", head: true })
-            .eq("subject", SUBJECT)
-    ]);
-
-    if (learners.error || pending.error || assessments.error || resources.error) {
-        console.error(
-            learners.error || pending.error ||
-            assessments.error || resources.error
-        );
-        return;
-    }
-
-    const pendingScienceCount = (pending.data || [])
-        .filter(learner =>
-            hasPhysicalSciencesAccess(learner.subject_access)
-        ).length;
-
-    $("learnerCount").textContent = learners.count ?? 0;
-    $("pendingCount").textContent = pendingScienceCount;
-    $("assessmentCount").textContent = assessments.count ?? 0;
-    $("resourceCount").textContent = resources.count ?? 0;
-}
-
-async function loadPendingLearners() {
-    const container = $("pendingLearners");
-
-    const { data, error } = await db.from("profiles")
-        .select("id,full_name,email,student_number,grade,subject_access")
-        .eq("role", "learner")
-        .eq("status", "pending")
-        .order("created_at");
-
-    if (error) {
-        container.innerHTML =
-            `<div class="empty">Could not load requests: ${escapeHTML(error.message)}</div>`;
-        return;
-    }
-
-    const scienceRequests = (data || [])
-        .filter(learner =>
-            hasPhysicalSciencesAccess(learner.subject_access)
-        );
-
-    container.innerHTML = "";
-
-    if (!scienceRequests.length) {
-        container.innerHTML =
-            '<div class="empty">No pending Physical Sciences learner requests.</div>';
-        return;
-    }
-
-    scienceRequests.forEach(learner => {
-        const card = document.createElement("div");
-        card.className = "item";
-
-        const details = document.createElement("div");
-
-        const heading = document.createElement("h3");
-        heading.textContent = learner.full_name || "Learner";
-
-        const info = document.createElement("p");
-        const subjectLabel = getSubjectAccessLabel(learner.subject_access);
-
-        info.textContent =
-            `Grade ${learner.grade || "Not specified"} · ` +
-            `${learner.email || ""} · ` +
-            `${learner.student_number || ""} · ` +
-            `Subject: ${subjectLabel}`;
-
-        details.append(heading, info);
-
-        const approve = document.createElement("button");
-        approve.className = "btn green";
-        approve.textContent = "Approve Learner";
-
-        // EXISTING APPROVAL PROCESS — UNCHANGED
-        approve.onclick = async () => {
-            if (!confirm(`Approve ${learner.full_name}?`)) return;
-
-            approve.disabled = true;
-            approve.textContent = "Approving...";
-
-            const { error } = await db.from("profiles")
-                .update({ status: "active" })
-                .eq("id", learner.id);
-
-            if (error) {
-                alert("Approval failed: " + error.message);
-                approve.disabled = false;
-                approve.textContent = "Approve Learner";
-                return;
+            // Some profiles may contain a JSON-encoded array.
+            if(value.startsWith("[")&&value.endsWith("]")){
+                try{
+                    const parsed=JSON.parse(value);
+                    if(Array.isArray(parsed)){
+                        return parsed.map(item=>String(item??"").trim().toLowerCase());
+                    }
+                }catch(error){
+                    console.warn("Could not parse subject_access:",value);
+                }
             }
 
-            alert("Learner approved.");
-            await loadDashboard();
-        };
+            return value?[value.toLowerCase()]:[];
+        }
 
-        card.append(details, approve);
-        container.append(card);
-    });
-}
+        return [];
+    }
+
+    function hasPhysicalSciencesAccess(subjectAccess){
+        const subjects=normaliseSubjectAccess(subjectAccess);
+
+        return subjects.includes("physical sciences") ||
+               subjects.includes("both") ||
+               (subjects.includes("mathematics") && subjects.includes("physical sciences"));
+    }
+
+    function pendingSubjectLabel(subjectAccess){
+        const subjects=normaliseSubjectAccess(subjectAccess);
+
+        if(subjects.includes("both") ||
+           (subjects.includes("mathematics") && subjects.includes("physical sciences"))){
+            return "Both";
+        }
+
+        return "Physical Sciences";
+    }
+
+    async function loadStatistics(){
+        const [learners,pendingProfiles,assessments,resources]=await Promise.all([
+            db.from("profiles").select("id",{count:"exact",head:true})
+                .eq("role","learner").eq("status","active").contains("subject_access",[SUBJECT]),
+            db.from("profiles").select("id,subject_access")
+                .eq("role","learner").eq("status","pending"),
+            db.from("assessments").select("id",{count:"exact",head:true}).eq("subject",SUBJECT),
+            db.from("resources").select("id",{count:"exact",head:true}).eq("subject",SUBJECT)
+        ]);
+
+        if(learners.error||pendingProfiles.error||assessments.error||resources.error){
+            console.error(learners.error||pendingProfiles.error||assessments.error||resources.error);
+            return;
+        }
+
+        const sciencePending=(pendingProfiles.data||[])
+            .filter(learner=>hasPhysicalSciencesAccess(learner.subject_access));
+
+        $("learnerCount").textContent=learners.count??0;
+        $("pendingCount").textContent=sciencePending.length;
+        $("assessmentCount").textContent=assessments.count??0;
+        $("resourceCount").textContent=resources.count??0;
+    }
+
+    async function loadPendingLearners(){
+        const container=$("pendingLearners");
+        container.innerHTML='<div class="loading">Loading requests...</div>';
+
+        const {data,error}=await db.from("profiles")
+            .select("id,full_name,email,student_number,grade,subject_access,created_at")
+            .eq("role","learner")
+            .eq("status","pending")
+            .order("created_at",{ascending:true});
+
+        if(error){
+            container.innerHTML=`<div class="empty">Could not load requests: ${escapeHTML(error.message)}</div>`;
+            console.error("Physical Sciences pending requests error:",error);
+            return;
+        }
+
+        const sciencePending=(data||[])
+            .filter(learner=>hasPhysicalSciencesAccess(learner.subject_access));
+
+        container.innerHTML="";
+
+        if(!sciencePending.length){
+            container.innerHTML='<div class="empty">No pending Physical Sciences or Both learner requests.</div>';
+            return;
+        }
+
+        sciencePending.forEach(learner=>{
+            const card=document.createElement("div");
+            card.className="item";
+
+            const details=document.createElement("div");
+            const heading=document.createElement("h3");
+            heading.textContent=learner.full_name||"Learner";
+
+            const info=document.createElement("p");
+            info.textContent=
+                `Grade ${learner.grade||"Not specified"} · ${learner.email||""} · ${learner.student_number||""}`;
+
+            const subjectInfo=document.createElement("p");
+            subjectInfo.textContent=`Subject access: ${pendingSubjectLabel(learner.subject_access)}`;
+
+            details.append(heading,info,subjectInfo);
+
+            const approve=document.createElement("button");
+            approve.className="btn green";
+            approve.textContent="Approve Learner";
+
+            approve.onclick=async()=>{
+                if(!confirm(`Approve ${learner.full_name||"this learner"}?`))return;
+
+                approve.disabled=true;
+                approve.textContent="Approving...";
+
+                const {error:updateError}=await db.from("profiles")
+                    .update({status:"active"})
+                    .eq("id",learner.id)
+                    .eq("role","learner")
+                    .eq("status","pending");
+
+                if(updateError){
+                    alert("Approval failed: "+updateError.message);
+                    approve.disabled=false;
+                    approve.textContent="Approve Learner";
+                    return;
+                }
+
+                alert("Learner approved.");
+                await loadDashboard();
+            };
+
+            card.append(details,approve);
+            container.append(card);
+        });
+    }
 
     // LEARNER DIRECTORY
     async function loadLearnerDirectory(){
