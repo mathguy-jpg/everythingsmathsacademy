@@ -1679,6 +1679,88 @@ function emaLoadLogo(){
  });
 }
 
+
+// ============================================================
+// EMA PDF PREVIEW + WHATSAPP HANDOFF
+// The PDF is previewed first. WhatsApp opens with the applicant's
+// number and a short introduction; the admin attaches the PDF manually.
+// ============================================================
+function emaPhoneForWhatsApp(raw){
+ const digits=String(raw||"").replace(/\D/g,"");
+ if(!digits)return "";
+ if(digits.startsWith("00"))return digits.slice(2);
+ if(digits.startsWith("0"))return "27"+digits.slice(1);
+ return digits;
+}
+
+function emaOpenPdfPreview(pdfFile,learner,documentType="approved"){
+ if(!pdfFile||!pdfFile.blob)throw new Error("The PDF preview could not be prepared.");
+ const old=document.getElementById("emaPdfPreviewOverlay");
+ if(old){const oldUrl=old.dataset.objectUrl;old.remove();if(oldUrl)URL.revokeObjectURL(oldUrl);}
+ const objectUrl=URL.createObjectURL(pdfFile.blob);
+ const overlay=document.createElement("div");
+ overlay.id="emaPdfPreviewOverlay";
+ overlay.dataset.objectUrl=objectUrl;
+ overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(3,12,35,.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;";
+ const panel=document.createElement("div");
+ panel.style.cssText="width:min(100%,1000px);height:min(94vh,900px);background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 70px rgba(0,0,0,.35);";
+ const header=document.createElement("div");
+ header.style.cssText="padding:14px 18px;background:#001f66;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;";
+ const heading=document.createElement("div");
+ heading.innerHTML='<strong style="font-size:16px;display:block">PDF preview</strong><span style="font-size:12px;color:#ffe082">'+(documentType==="pending"?"Application acknowledgement":"Proof of Registration")+'</span>';
+ const close=document.createElement("button");close.type="button";close.textContent="✕ Close";close.style.cssText="border:1px solid rgba(255,255,255,.65);background:transparent;color:#fff;border-radius:8px;padding:8px 13px;font-weight:700;cursor:pointer;";
+ header.append(heading,close);
+ const frame=document.createElement("iframe");frame.title="EMA PDF preview";frame.src=objectUrl;frame.style.cssText="border:0;flex:1;width:100%;min-height:0;background:#eef2f7;";
+ const footer=document.createElement("div");footer.style.cssText="padding:13px 16px;border-top:1px solid #e5eaf2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
+ const note=document.createElement("span");note.textContent="To send the PDF, download it, open WhatsApp, then attach this PDF before sending.";note.style.cssText="font-size:12px;color:#526078;flex:1 1 260px;";
+ const buttons=document.createElement("div");buttons.style.cssText="display:flex;gap:9px;flex-wrap:wrap;";
+ const download=document.createElement("button");download.type="button";download.textContent="⬇ Download PDF";download.style.cssText="border:0;background:#001f66;color:white;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;";
+ const whatsapp=document.createElement("button");whatsapp.type="button";whatsapp.textContent="Open WhatsApp";whatsapp.style.cssText="border:0;background:#16834b;color:white;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;";
+ download.addEventListener("click",()=>{const a=document.createElement("a");a.href=objectUrl;a.download=pdfFile.filename||"EMA_Learner_Document.pdf";document.body.appendChild(a);a.click();a.remove();});
+ whatsapp.addEventListener("click",()=>{
+  const phone=emaPhoneForWhatsApp(learner?.whatsapp||learner?.phone||"");
+  if(!phone){alert("No WhatsApp number is saved for this learner. Check the learner's contact number first.");return;}
+  const message=documentType==="pending"
+   ? "Hello! Thank you for applying to Everything's Maths Academy. Your application has been received and is awaiting admin review. Your application acknowledgement PDF is ready. Please find it attached. Thank you!"
+   : "Hello! Welcome to Everything's Maths Academy. Your registration has been successfully approved. Your official Proof of Registration PDF is ready. Please find it attached. Thank you for choosing EMA. We look forward to supporting your academic journey!";
+  const url="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+  window.open(url,"_blank","noopener,noreferrer");
+ });
+ buttons.append(download,whatsapp);footer.append(note,buttons);panel.append(header,frame,footer);overlay.appendChild(panel);document.body.appendChild(overlay);
+ const closeModal=()=>{const url=overlay.dataset.objectUrl;overlay.remove();if(url)URL.revokeObjectURL(url);};
+ close.addEventListener("click",closeModal);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)closeModal();});
+}
+
+async function emaGenerateApplicationAcknowledgement(learner){
+ if(!learner)throw new Error("Applicant record not found.");
+ if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("The PDF library could not load. Refresh the page and try again.");
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+ const W=210,blue=[0,31,102],gold=[218,170,0],ink=[38,50,56],pale=[241,246,253];
+ const issued=emaIssueDate();const name=String(learner.full_name||"Applicant");
+ const subjects=Array.isArray(learner.subject_access)?learner.subject_access:(String(learner.subject_access||"")==="Both"?["Mathematics","Physical Sciences"]:[learner.subject_access||"Not supplied"]);
+ doc.setFillColor(...blue);doc.rect(0,0,W,39,"F");const logo=await emaLoadLogo();
+ if(logo){try{doc.addImage(logo,"PNG",14,6,27,27,"ema-logo-ack","FAST");}catch(_){}}
+ doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("EVERYTHING'S MATHS ACADEMY",W/2+9,17,{align:"center"});
+ doc.setTextColor(255,215,0);doc.setFontSize(10);doc.text("APPLICATION ACKNOWLEDGEMENT",W/2+9,26,{align:"center"});
+ doc.setDrawColor(...gold);doc.setLineWidth(1.2);doc.line(14,42,W-14,42);
+ doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("REGISTRATION APPLICATION RECEIVED",W/2,55,{align:"center"});
+ doc.setFillColor(...pale);doc.setDrawColor(205,216,232);doc.roundedRect(16,66,178,83,3,3,"FD");
+ doc.setTextColor(...blue);doc.setFontSize(11);doc.text("APPLICANT INFORMATION",23,76);
+ const rows=[["Full name",name],["Email address",learner.email||"Not supplied"],["WhatsApp number",learner.whatsapp||"Not supplied"],["Grade",learner.grade?"Grade "+learner.grade:"Not supplied"],["Requested subjects",subjects.join(" and ")],["Application date",learner.created_at?new Date(learner.created_at).toLocaleDateString("en-ZA"):issued]];
+ let y=87;rows.forEach(([label,value])=>{doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...ink);doc.text(label+":",23,y);doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(String(value),125),67,y);y+=10;});
+ doc.setDrawColor(...gold);doc.setLineWidth(.8);doc.roundedRect(16,160,178,42,3,3);
+ doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("APPLICATION STATUS: AWAITING ADMIN APPROVAL",105,173,{align:"center"});
+ doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...ink);doc.text("Your application has been received by Everything's Maths Academy.",105,183,{align:"center"});doc.text("Your learner account and student number will be issued after approval.",105,191,{align:"center"});
+ const sx=13,sy=225,sw=184,sh=57;doc.setDrawColor(...blue);doc.setLineWidth(1.2);doc.rect(sx,sy,sw,sh);doc.setLineWidth(.65);doc.rect(sx+3,sy+3,sw-6,34);
+ doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.text("EVERYTHING'S MATHS ACADEMY",W/2,sy+10,{align:"center"});
+ if(logo){try{doc.addImage(logo,"PNG",W/2-7,sy+12,14,14,"ema-ack-stamp","FAST");}catch(_){}}
+ doc.setFontSize(9);doc.text("APPLICATION RECEIVED",W/2,sy+32,{align:"center"});doc.setFontSize(8.5);doc.text("APPLICANT: "+name,W/2,sy+44,{align:"center"});doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("DATE: "+issued,W/2,sy+53,{align:"center"});
+ doc.setTextColor(100,116,139);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.text("Generated electronically by Everything's Maths Academy",W/2,294,{align:"center"});
+ const safeName=name.replace(/[^a-z0-9_-]+/gi,"_").replace(/^_+|_+$/g,"");
+ return {blob:doc.output("blob"),filename:`EMA_Application_Acknowledgement_${safeName||"Applicant"}.pdf`};
+}
+
 async function generateLearnerProfilePDF(learner,credentials={}){
  if(!learner)throw new Error("Learner record not found.");
  if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("The PDF library could not load. Refresh the page and try again.");
@@ -1756,7 +1838,7 @@ async function generateLearnerProfilePDF(learner,credentials={}){
   doc.setTextColor(100,116,139);doc.setFont("helvetica","normal");doc.setFontSize(7.5);
   doc.text("Generated electronically by Everything's Maths Academy",W/2,294,{align:"center"});
   const safeName=name.replace(/[^a-z0-9_-]+/gi,"_").replace(/^_+|_+$/g,"");
-  doc.save(`EMA_Learner_Profile_${safeName||"Learner"}.pdf`);
+  return {blob:doc.output("blob"),filename:`EMA_Learner_Profile_${safeName||"Learner"}.pdf`};
  }catch(error){
   console.error("Learner profile PDF generation failed:",error);
   throw error;
@@ -1765,26 +1847,30 @@ async function generateLearnerProfilePDF(learner,credentials={}){
 
  // Existing directory records can still produce the same profile PDF.
  // Their initial passwords are deliberately not retrieved or recreated.
- function generateProofOfRegistration(learnerId){
-  const learner=directoryLearners.find(item=>item.id===learnerId);
-  if(!learner){alert("Learner record not found. Refresh the directory and try again.");return;}
-  generateLearnerProfilePDF(learner,{}).catch(error=>{
-   console.error("Directory PDF error:",error);
-   alert("Could not generate the learner profile PDF: "+error.message);
-  });
- }
-
+ async function generateProofOfRegistration(learnerId){
+ const learner=directoryLearners.find(item=>item.id===learnerId);
+ if(!learner){alert("Learner record not found. Refresh the directory and try again.");return;}
+ try{
+  let whatsapp=learner.whatsapp||"";
+  if(!whatsapp&&learner.email){
+   const {data:registrations}=await db.from("pending_registrations").select("whatsapp")
+    .eq("email",learner.email).order("created_at",{ascending:false}).limit(1);
+   whatsapp=registrations?.[0]?.whatsapp||"";
+  }
+  const learnerForPdf={...learner,whatsapp};
+  const pdfFile=await generateLearnerProfilePDF(learnerForPdf,{});
+  emaOpenPdfPreview(pdfFile,learnerForPdf,"approved");
+ }catch(error){alert("Could not generate the learner profile PDF: "+(error?.message||String(error)));}
+}
 
 async function promoteLearner(learnerId){
 const learner=directoryLearners.find(item=>item.id===learnerId);
 if(!learner)return;
-
 const oldGrade=Number(learner.grade);
 const newGrade=oldGrade+1;
-
 if(![10,11].includes(oldGrade)){
-alert("Only Grade 10 and Grade 11 learners can be promoted.");
-return;
+ alert("Only Grade 10 and Grade 11 learners can be promoted.");
+ return;
 }
 
 const confirmed=confirm(
@@ -1999,6 +2085,24 @@ async function loadPendingLearners(){
         reject.className = "ema-btn red";
         reject.textContent = "✕ Reject";
 
+        const acknowledgement = document.createElement("button");
+        acknowledgement.type = "button";
+        acknowledgement.className = "ema-btn light";
+        acknowledgement.textContent = "View Application PDF";
+        acknowledgement.addEventListener("click", async () => {
+            acknowledgement.disabled = true;
+            acknowledgement.textContent = "Preparing PDF...";
+            try {
+                const pdfFile = await emaGenerateApplicationAcknowledgement(learner);
+                emaOpenPdfPreview(pdfFile, learner, "pending");
+            } catch(error) {
+                alert("Could not create the application acknowledgement: " + (error?.message || String(error)));
+            } finally {
+                acknowledgement.disabled = false;
+                acknowledgement.textContent = "View Application PDF";
+            }
+        });
+
         async function processRequest(action){
             const verb = action === "approve" ? "Approve" : "Reject";
 
@@ -2069,7 +2173,7 @@ if (!result || result.success !== true) {
                         );
                     }
 
-                    await generateLearnerProfilePDF({
+                    const pdfLearner = {
                         ...learner,
                         username: credentials.username,
                         email: credentials.email,
@@ -2077,12 +2181,12 @@ if (!result || result.success !== true) {
                         subject_access: learner.subject_access === "Both"
                             ? ["Mathematics", "Physical Sciences"]
                             : ["Mathematics"]
-                    }, {
+                    };
+                    const pdfFile = await generateLearnerProfilePDF(pdfLearner, {
                         ...credentials,
                         requireCompleteCredentials: true
                     });
-
-                    alert("Learner approved successfully. The Mathematics learner profile PDF has been generated and downloaded.");
+                    emaOpenPdfPreview(pdfFile, {...pdfLearner, whatsapp: learner.whatsapp}, "approved");
                 }else{
                     alert("Learner registration rejected.");
                 }
@@ -2109,7 +2213,7 @@ if (!result || result.success !== true) {
         approve.addEventListener("click", () => processRequest("approve"));
         reject.addEventListener("click", () => processRequest("reject"));
 
-        actions.append(approve, reject);
+        actions.append(acknowledgement, approve, reject);
         card.append(heading, details, viewButton, detailBox, actions);
         container.appendChild(card);
     });
