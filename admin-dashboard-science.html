@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -478,148 +479,163 @@ document.addEventListener("DOMContentLoaded", async () => {
         ]);
     }
 
-    // Treat "Both" as access to Physical Sciences as well as Mathematics.
-    function normaliseSubjectAccess(subjectAccess){
-        if(Array.isArray(subjectAccess)){
-            return subjectAccess.map(value=>String(value??"").trim().toLowerCase());
-        }
-
-        if(typeof subjectAccess==="string"){
-            const value=subjectAccess.trim();
-
-            // Some profiles may contain a JSON-encoded array.
-            if(value.startsWith("[")&&value.endsWith("]")){
-                try{
-                    const parsed=JSON.parse(value);
-                    if(Array.isArray(parsed)){
-                        return parsed.map(item=>String(item??"").trim().toLowerCase());
-                    }
-                }catch(error){
-                    console.warn("Could not parse subject_access:",value);
-                }
-            }
-
-            return value?[value.toLowerCase()]:[];
-        }
-
-        return [];
-    }
-
-    function hasPhysicalSciencesAccess(subjectAccess){
-        const subjects=normaliseSubjectAccess(subjectAccess);
-
-        return subjects.includes("physical sciences") ||
-               subjects.includes("both") ||
-               (subjects.includes("mathematics") && subjects.includes("physical sciences"));
-    }
-
-    function pendingSubjectLabel(subjectAccess){
-        const subjects=normaliseSubjectAccess(subjectAccess);
-
-        if(subjects.includes("both") ||
-           (subjects.includes("mathematics") && subjects.includes("physical sciences"))){
-            return "Both";
-        }
-
-        return "Physical Sciences";
-    }
-
+    // Pending applications are stored in pending_registrations (not profiles).
+    // The registration table stores subject_access as one text value.
     async function loadStatistics(){
-        const [learners,pendingProfiles,assessments,resources]=await Promise.all([
+        const [learners,pendingRegistrations,assessments,resources]=await Promise.all([
             db.from("profiles").select("id",{count:"exact",head:true})
                 .eq("role","learner").eq("status","active").contains("subject_access",[SUBJECT]),
-            db.from("profiles").select("id,subject_access")
-                .eq("role","learner").eq("status","pending"),
+            db.from("pending_registrations").select("id",{count:"exact",head:true})
+                .eq("status","pending").in("subject_access",["Physical Sciences","Both"]),
             db.from("assessments").select("id",{count:"exact",head:true}).eq("subject",SUBJECT),
             db.from("resources").select("id",{count:"exact",head:true}).eq("subject",SUBJECT)
         ]);
 
-        if(learners.error||pendingProfiles.error||assessments.error||resources.error){
-            console.error(learners.error||pendingProfiles.error||assessments.error||resources.error);
+        if(learners.error||pendingRegistrations.error||assessments.error||resources.error){
+            const error=learners.error||pendingRegistrations.error||assessments.error||resources.error;
+            console.error("Physical Sciences dashboard statistics error:",error);
+            $("pendingCount").textContent="!";
             return;
         }
 
-        const sciencePending=(pendingProfiles.data||[])
-            .filter(learner=>hasPhysicalSciencesAccess(learner.subject_access));
-
         $("learnerCount").textContent=learners.count??0;
-        $("pendingCount").textContent=sciencePending.length;
+        $("pendingCount").textContent=pendingRegistrations.count??0;
         $("assessmentCount").textContent=assessments.count??0;
         $("resourceCount").textContent=resources.count??0;
     }
 
     async function loadPendingLearners(){
         const container=$("pendingLearners");
-        container.innerHTML='<div class="loading">Loading requests...</div>';
+        container.innerHTML='<div class="loading">Loading Physical Sciences registration requests...</div>';
 
-        const {data,error}=await db.from("profiles")
-            .select("id,full_name,email,student_number,grade,subject_access,created_at")
-            .eq("role","learner")
+        const {data,error}=await db.from("pending_registrations")
+            .select("id,full_name,email,whatsapp,grade,subject_access,username,status,created_at")
             .eq("status","pending")
+            .in("subject_access",["Physical Sciences","Both"])
             .order("created_at",{ascending:true});
 
         if(error){
-            container.innerHTML=`<div class="empty">Could not load requests: ${escapeHTML(error.message)}</div>`;
-            console.error("Physical Sciences pending requests error:",error);
+            container.innerHTML=`<div class="empty">Could not load registration requests: ${escapeHTML(error.message)}</div>`;
+            console.error("Physical Sciences pending registrations error:",error);
             return;
         }
 
-        const sciencePending=(data||[])
-            .filter(learner=>hasPhysicalSciencesAccess(learner.subject_access));
-
+        const requests=data||[];
         container.innerHTML="";
 
-        if(!sciencePending.length){
+        if(!requests.length){
             container.innerHTML='<div class="empty">No pending Physical Sciences or Both learner requests.</div>';
             return;
         }
 
-        sciencePending.forEach(learner=>{
+        requests.forEach(learner=>{
             const card=document.createElement("div");
             card.className="item";
 
             const details=document.createElement("div");
             const heading=document.createElement("h3");
-            heading.textContent=learner.full_name||"Learner";
+            heading.textContent=learner.full_name||"New learner";
 
             const info=document.createElement("p");
-            info.textContent=
-                `Grade ${learner.grade||"Not specified"} · ${learner.email||""} · ${learner.student_number||""}`;
+            info.textContent=`Grade ${learner.grade||"Not specified"} · ${learner.subject_access||"Not specified"} · ${learner.email||"No email supplied"}`;
 
-            const subjectInfo=document.createElement("p");
-            subjectInfo.textContent=`Subject access: ${pendingSubjectLabel(learner.subject_access)}`;
+            const username=document.createElement("p");
+            username.textContent=`Username: ${learner.username||"Not assigned"}`;
 
-            details.append(heading,info,subjectInfo);
+            const whatsapp=document.createElement("p");
+            whatsapp.textContent=`WhatsApp: ${learner.whatsapp||"Not supplied"}`;
+
+            const submitted=document.createElement("p");
+            submitted.textContent=`Submitted: ${learner.created_at?new Date(learner.created_at).toLocaleString("en-ZA"):"Date unavailable"}`;
+
+            details.append(heading,info,username,whatsapp,submitted);
+
+            const actions=document.createElement("div");
+            actions.className="item-actions";
 
             const approve=document.createElement("button");
+            approve.type="button";
             approve.className="btn green";
-            approve.textContent="Approve Learner";
+            approve.textContent="✓ Approve";
 
-            approve.onclick=async()=>{
-                if(!confirm(`Approve ${learner.full_name||"this learner"}?`))return;
+            const reject=document.createElement("button");
+            reject.type="button";
+            reject.className="btn red";
+            reject.textContent="✕ Reject";
+
+            async function processRegistration(action){
+                const verb=action==="approve"?"Approve":"Reject";
+                if(!confirm(`${verb} the registration for ${learner.full_name||"this learner"}?`))return;
 
                 approve.disabled=true;
-                approve.textContent="Approving...";
+                reject.disabled=true;
+                approve.textContent=action==="approve"?"Creating account...":"Processing...";
+                reject.textContent="Please wait...";
 
-                const {error:updateError}=await db.from("profiles")
-                    .update({status:"active"})
-                    .eq("id",learner.id)
-                    .eq("role","learner")
-                    .eq("status","pending");
+                try{
+                    const {data:sessionData,error:sessionError}=await db.auth.getSession();
+                    if(sessionError||!sessionData.session){
+                        throw new Error("Administrator session expired. Please log in again.");
+                    }
 
-                if(updateError){
-                    alert("Approval failed: "+updateError.message);
+                    const {data:result,error:fnError}=await db.functions.invoke("ema-approve-registration",{
+                        body:{action,registration_id:learner.id}
+                    });
+
+                    if(fnError){
+                        let actualError=fnError.message;
+                        try{
+                            const response=fnError.context;
+                            if(response&&typeof response.json==="function"){
+                                const details=await response.clone().json();
+                                actualError=details.error||details.message||actualError;
+                            }
+                        }catch(_){}
+                        throw new Error(actualError);
+                    }
+
+                    if(!result||result.success!==true){
+                        throw new Error(result?.error||"The registration action was not confirmed.");
+                    }
+
+                    if(action==="approve"){
+                        const credentials=result.credentials||{};
+                        const credentialText=
+                            `EVERYTHING'S MATHS ACADEMY\n`+
+                            `Learner: ${learner.full_name||"Not supplied"}\n`+
+                            `Username: ${credentials.username||learner.username||"Not supplied"}\n`+
+                            `Email/Login: ${credentials.email||learner.email||"Not supplied"}\n`+
+                            `Student number: ${credentials.student_number||"Not supplied"}\n`+
+                            `Initial password: ${credentials.temporary_password||"Not returned"}\n\n`+
+                            `Please keep these login details safe.`;
+
+                        alert("Learner approved and account created.\n\n"+credentialText);
+
+                        const phone=String(learner.whatsapp||"").replace(/\D/g,"");
+                        if(phone){
+                            const message=encodeURIComponent(credentialText);
+                            window.open(`https://wa.me/${phone}?text=${message}`,"_blank","noopener");
+                        }
+                    }else{
+                        alert("Learner registration rejected.");
+                    }
+
+                    await loadDashboard();
+                }catch(error){
+                    console.error("Physical Sciences registration action failed:",error);
+                    alert(`Could not ${action} this registration.\n\n${error?.message||String(error)}\n\nCheck that the ema-approve-registration Edge Function is deployed and configured.`);
                     approve.disabled=false;
-                    approve.textContent="Approve Learner";
-                    return;
+                    reject.disabled=false;
+                    approve.textContent="✓ Approve";
+                    reject.textContent="✕ Reject";
                 }
+            }
 
-                alert("Learner approved.");
-                await loadDashboard();
-            };
-
-            card.append(details,approve);
-            container.append(card);
+            approve.addEventListener("click",()=>processRegistration("approve"));
+            reject.addEventListener("click",()=>processRegistration("reject"));
+            actions.append(approve,reject);
+            card.append(details,actions);
+            container.appendChild(card);
         });
     }
 
