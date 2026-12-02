@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#001f66">
-<title>Physical Sciences Admin | EVERYTHING'S MATHS</title>
+<title>Physical Sciences Admin | EVERYTHINGS MATHS</title>
 <link rel="icon" href="logo.png.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -601,29 +601,42 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                     if(action==="approve"){
                         const credentials=result.credentials||{};
-                        const credentialText=
-                            `EVERYTHING'S MATHS ACADEMY\n`+
-                            `Learner: ${learner.full_name||"Not supplied"}\n`+
-                            `Username: ${credentials.username||learner.username||"Not supplied"}\n`+
-                            `Email/Login: ${credentials.email||learner.email||"Not supplied"}\n`+
-                            `Student number: ${credentials.student_number||"Not supplied"}\n`+
-                            `Initial password: ${credentials.temporary_password||"Not returned"}\n\n`+
-                            `Please keep these login details safe.`;
 
-                        await generateLearnerProfilePDF({
+                        // Credentials come from the real Supabase Auth account created by the Edge Function.
+                        // Never guess or recreate the initial password in the browser.
+                        if(!credentials.username || !credentials.email ||
+                           !credentials.student_number || !credentials.temporary_password){
+                            throw new Error(
+                                "Supabase approved the registration, but did not return all login credentials. " +
+                                "Do not issue a PDF with missing or guessed password details. Check the " +
+                                "ema-approve-registration function response."
+                            );
+                        }
+
+                        const pdfLearner={
                             ...learner,
-                            student_number:credentials.student_number||"",
+                            student_number:credentials.student_number,
                             subject_access:learner.subject_access==="Both"
                                 ? ["Mathematics","Physical Sciences"]
                                 : [learner.subject_access]
-                        },credentials);
+                        };
 
-                        alert("Learner approved, account created and proof-of-registration PDF generated.\n\n"+credentialText);
-
-                        const phone=String(learner.whatsapp||"").replace(/\D/g,"");
-                        if(phone){
-                            const message=encodeURIComponent(credentialText);
-                            window.open(`https://wa.me/${phone}?text=${message}`,"_blank","noopener");
+                        try{
+                            const pdfGenerated=await generateLearnerProfilePDF(pdfLearner,credentials);
+                            if(pdfGenerated!==true){
+                                throw new Error("The PDF generator did not confirm that the file was created.");
+                            }
+                            alert(
+                                "Learner approved successfully. The account has been created and the " +
+                                "Proof of Registration PDF has been generated with the learner's actual initial password."
+                            );
+                        }catch(pdfError){
+                            console.error("EMA approval PDF generation failed:",pdfError);
+                            alert(
+                                "The learner's account was approved and the initial password was assigned, " +
+                                "but the PDF could not be generated. Do not approve this learner again.\n\n" +
+                                (pdfError?.message||String(pdfError))
+                            );
                         }
                     }else{
                         alert("Learner registration rejected.");
@@ -675,8 +688,8 @@ function emaLoadLogo(){
 }
 
 async function generateLearnerProfilePDF(learner,credentials={}){
- if(!learner){alert("Learner record not found.");return;}
- if(!window.jspdf||!window.jspdf.jsPDF){alert("The PDF library could not load. Refresh the page and try again.");return;}
+ if(!learner){throw new Error("Learner record not found.");}
+ if(!window.jspdf||!window.jspdf.jsPDF){throw new Error("The PDF library could not load. Refresh the page and try again.");}
  try{
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
@@ -752,7 +765,11 @@ async function generateLearnerProfilePDF(learner,credentials={}){
   doc.text("Generated electronically by Everything's Maths Academy",W/2,294,{align:"center"});
   const safeName=name.replace(/[^a-z0-9_-]+/gi,"_").replace(/^_+|_+$/g,"");
   doc.save(`EMA_Learner_Profile_${safeName||"Learner"}.pdf`);
- }catch(error){console.error(error);alert("Could not generate the learner profile PDF: "+error.message);}
+  return true;
+ }catch(error){
+  console.error("EMA learner profile PDF error:",error);
+  throw error;
+ }
 }
 
 // Existing directory records can still produce a profile PDF, but their old
@@ -760,7 +777,9 @@ async function generateLearnerProfilePDF(learner,credentials={}){
 function generateProofOfRegistration(learnerId){
  const learner=scienceLearners.find(item=>item.id===learnerId);
  if(!learner){alert("Learner record not found. Refresh the directory and try again.");return;}
- generateLearnerProfilePDF(learner,{});
+ generateLearnerProfilePDF(learner,{}).catch(error=>{
+  alert("Could not generate the learner profile PDF: "+(error?.message||String(error)));
+ });
 }
 
 
