@@ -1241,15 +1241,6 @@ contactForm.addEventListener("submit", async function(event) {
     formStatus.textContent = "";
     formStatus.style.color = "#c62828";
 
-    if (!supabaseClient) {
-
-        formStatus.textContent =
-            "The contact form database is not configured yet. Please contact the website administrator.";
-
-        return;
-
-    }
-
     const recipient =
         document.getElementById("recipient").value;
 
@@ -1268,7 +1259,6 @@ contactForm.addEventListener("submit", async function(event) {
     const marketingConsent =
         document.getElementById("marketingConsent").checked;
 
-
     if (!recipient || !fullName || !email || !message) {
 
         formStatus.textContent =
@@ -1278,39 +1268,91 @@ contactForm.addEventListener("submit", async function(event) {
 
     }
 
+    /* ROUTE THE ENQUIRY ACCORDING TO THE SELECTED TEAM.
+       Mathematics and Administration open a completed email draft.
+       Physical Sciences opens WhatsApp with the visitor's own message pre-filled. */
+
+    let destinationOpened = false;
+
+    if (recipient === "Physical Sciences Tutor") {
+
+        const physicsWhatsAppNumber = WHATSAPP_NUMBERS.physics;
+
+        const whatsappMessage =
+            "Hi Physical Sciences Tutor,\n\n" +
+            "Name: " + fullName + "\n" +
+            "Email: " + email + "\n" +
+            "WhatsApp / Phone: " + (phone || "Not provided") + "\n\n" +
+            "My message:\n" + message;
+
+        const whatsappLink =
+            "https://wa.me/" + physicsWhatsAppNumber +
+            "?text=" + encodeURIComponent(whatsappMessage);
+
+        destinationOpened = !!window.open(whatsappLink, "_blank", "noopener,noreferrer");
+
+    } else if (
+        recipient === "Mathematics Tutor" ||
+        recipient === "Administration"
+    ) {
+
+        const academyEmail = "everythingsmaths@gmail.com";
+        const emailSubject = "Website Enquiry - " + recipient;
+
+        const emailBody =
+            "Hello Everything's Maths Academy,\n\n" +
+            "Department: " + recipient + "\n" +
+            "Full Name: " + fullName + "\n" +
+            "Email Address: " + email + "\n" +
+            "WhatsApp / Phone Number: " + (phone || "Not provided") + "\n\n" +
+            "Message:\n" + message;
+
+        const mailtoLink =
+            "mailto:" + academyEmail +
+            "?subject=" + encodeURIComponent(emailSubject) +
+            "&body=" + encodeURIComponent(emailBody);
+
+        destinationOpened = !!window.open(mailtoLink, "_blank");
+
+    }
+
+    if (!destinationOpened) {
+        formStatus.textContent =
+            "We could not open the selected contact option. Please allow pop-ups and try again.";
+        return;
+    }
+
+    /* KEEP THE EXISTING SUPABASE ENQUIRY AND OPTIONAL MARKETING STORAGE */
+
+    if (!supabaseClient) {
+
+        formStatus.style.color = "#16803c";
+        formStatus.textContent = recipient === "Physical Sciences Tutor"
+            ? "WhatsApp is ready with your message pre-filled. Review it and press Send."
+            : "Your email draft is ready for everythingsmaths@gmail.com. Review it and press Send.";
+
+        return;
+
+    }
 
     submitButton.disabled = true;
-    submitButton.textContent = "Sending Enquiry...";
-
+    submitButton.textContent = "Preparing Enquiry...";
 
     try {
-
-        /* STORE THE CONTACT ENQUIRY */
 
         const { error: enquiryError } = await supabaseClient
             .from("ema_contact_enquiries")
             .insert([{
-
                 recipient: recipient,
-
                 full_name: fullName,
-
                 email: email,
-
                 phone: phone || null,
-
                 message: message
-
             }]);
-
 
         if (enquiryError) {
             throw enquiryError;
         }
-
-
-        /* STORE MARKETING SUBSCRIPTION ONLY
-           WHEN THE USER HAS OPTED IN */
 
         if (marketingConsent) {
 
@@ -1318,19 +1360,12 @@ contactForm.addEventListener("submit", async function(event) {
                 await supabaseClient
                 .from("ema_email_subscribers")
                 .insert([{
-
                     full_name: fullName,
-
                     email: email,
-
                     source: "website_contact_form",
-
                     consent: true,
-
                     consent_at: new Date().toISOString(),
-
                     status: "subscribed"
-
                 }]);
 
             if (subscriberError) {
@@ -1341,40 +1376,35 @@ contactForm.addEventListener("submit", async function(event) {
                 );
 
                 formStatus.style.color = "#b45309";
-
                 formStatus.textContent =
-                    "Your enquiry was submitted, but your marketing subscription could not be recorded. Please try again later if you wish to subscribe.";
+                    "Your email draft is ready to send. Your enquiry was recorded, but your optional marketing subscription could not be saved.";
 
                 contactForm.reset();
-
                 return;
 
             }
 
         }
 
-
         formStatus.style.color = "#16803c";
-
-        formStatus.textContent =
-            "Thank you! Your enquiry has been submitted successfully.";
+        formStatus.textContent = recipient === "Physical Sciences Tutor"
+            ? "WhatsApp is ready with your message pre-filled. Your enquiry details have also been recorded. Review it and press Send."
+            : "Your email draft is ready for everythingsmaths@gmail.com. Your enquiry details have also been recorded. Review it and press Send.";
 
         contactForm.reset();
 
-
     } catch (error) {
 
-        console.error("Contact submission error:", error);
+        console.error("Contact submission storage error:", error);
 
-        formStatus.style.color = "#c62828";
-
-        formStatus.textContent =
-            "We could not submit your enquiry. Please try again or contact us via WhatsApp.";
+        formStatus.style.color = "#b45309";
+        formStatus.textContent = recipient === "Physical Sciences Tutor"
+            ? "WhatsApp is open with your message pre-filled, but the website could not save a copy of your enquiry. Please review and press Send in WhatsApp."
+            : "Your email draft is open and ready for everythingsmaths@gmail.com, but the website could not save a copy of your enquiry. Please review and press Send in your email application.";
 
     } finally {
 
         submitButton.disabled = false;
-
         submitButton.textContent = "Send Enquiry";
 
     }
