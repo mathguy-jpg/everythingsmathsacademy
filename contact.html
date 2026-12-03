@@ -1279,11 +1279,13 @@ contactForm.addEventListener("submit", async function(event) {
         const physicsWhatsAppNumber = WHATSAPP_NUMBERS.physics;
 
         const whatsappMessage =
-            "Hi Physical Sciences Tutor,\n\n" +
-            "Name: " + fullName + "\n" +
-            "Email: " + email + "\n" +
-            "WhatsApp / Phone: " + (phone || "Not provided") + "\n\n" +
-            "My message:\n" + message;
+            "Dear Physical Sciences Tutor,\n\n" +
+            "I hope this message finds you well. I am writing to request your assistance with a Physical Sciences enquiry. " +
+            "My name is " + fullName + ", and my email address is " + email +
+            ". My WhatsApp / contact number is " + (phone || "not provided") + ".\n\n" +
+            "I would appreciate your guidance regarding the following: " + message + "\n\n" +
+            "Thank you for your time and consideration. I look forward to your response.\n\n" +
+            "Kind regards,\n" + fullName;
 
         const whatsappLink =
             "https://wa.me/" + physicsWhatsAppNumber +
@@ -1297,15 +1299,21 @@ contactForm.addEventListener("submit", async function(event) {
     ) {
 
         const academyEmail = "everythingsmaths@gmail.com";
-        const emailSubject = "Website Enquiry - " + recipient;
+        const emailSubject = "Enquiry – " + recipient + " | Everything's Maths Academy";
+
+        const greeting = recipient === "Mathematics Tutor"
+            ? "Dear Mathematics Tutor,"
+            : "Dear Everything's Maths Academy Administration Team,";
 
         const emailBody =
-            "Hello Everything's Maths Academy,\n\n" +
-            "Department: " + recipient + "\n" +
-            "Full Name: " + fullName + "\n" +
-            "Email Address: " + email + "\n" +
-            "WhatsApp / Phone Number: " + (phone || "Not provided") + "\n\n" +
-            "Message:\n" + message;
+            greeting + "\n\n" +
+            "I hope this message finds you well. I am writing to request your assistance regarding " +
+            (recipient === "Mathematics Tutor" ? "Mathematics tutoring" : "an administrative matter") +
+            ". My name is " + fullName + ", and my email address is " + email +
+            ". My WhatsApp / contact number is " + (phone || "not provided") + ".\n\n" +
+            "I would be grateful for your guidance regarding the following: " + message + "\n\n" +
+            "Thank you for your time and consideration. I look forward to your response.\n\n" +
+            "Yours sincerely,\n" + fullName;
 
         const mailtoLink =
             "mailto:" + academyEmail +
