@@ -921,7 +921,30 @@ footer strong { color:var(--gold); }
   .timer { font-size:20px; }
   .timer-exit { padding:8px 9px; font-size:9px; }
 }
+
+/* EMA RICH EXAM BUILDER + WHITE SCIENTIFIC KEYBOARD */
+.q-rich{min-height:145px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;line-height:1.65;overflow-wrap:anywhere}
+.q-rich:focus{outline:2px solid #8ac9f4;border-color:#1565c0}
+.q-rich img,.ema-question-content img{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:9px}
+.rich-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.rich-tools button{border:1px solid #d5dfed;background:#f7faff;color:#001f66;border-radius:7px;padding:8px 10px;font-weight:700;cursor:pointer}
+.q-type-extra{padding:12px;background:#f1f6ff;border-radius:9px;margin:10px 0}
+.ema-math-wrap{border:1px solid #dbe4f0;background:#fff;border-radius:10px;padding:10px;margin:8px 0}
+.ema-math-field{display:block;width:100%;min-height:48px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:21px;color:#172033}
+.ema-keyboard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#16458f;padding:7px;border-radius:10px;margin-top:8px}
+.ema-keyboard button{min-width:0;min-height:42px;border:1px solid #dbe4ef;border-radius:6px;background:#fff;color:#102c5c;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 1px 2px #0002}
+.ema-keyboard button:active{background:#e7f1ff;transform:translateY(1px)}
+.ema-keyboard math-field{display:block;min-height:23px;border:0;background:transparent;padding:0;font-size:17px;pointer-events:none}
+.ema-keyboard .wide{grid-column:span 2}
+.ema-media-input{display:none}
+@media(max-width:600px){.ema-keyboard{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}.ema-keyboard button{min-height:39px;font-size:14px}.q-rich{min-height:120px}}
+
+.ema-question-content{font-size:14px;line-height:1.7;margin:10px 0}.ema-question-content math-field{font-size:1.2em}
 </style>
+<script type="module">
+import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
+if(!customElements.get("math-field"))customElements.define("math-field",MathfieldElement);
+</script>
 </head>
 
 <body>
@@ -1505,7 +1528,7 @@ async function loadBuiltInQuestions() {
 
   const { data, error } = await EMA.db
     .from("questions")
-    .select("id,assessment_id,question_text,question_type,options,marks,position")
+    .select("id,assessment_id,question_text,question_content,question_type,options,marks,position")
     .eq("assessment_id", activeAssessment.id)
     .order("position", { ascending:true });
 
@@ -1525,95 +1548,38 @@ async function loadBuiltInQuestions() {
     return;
   }
 
-  const unsupported = questions.filter(q => q.question_type !== "mcq");
-
-  if (unsupported.length) {
-    $("builtInArea").innerHTML =
-      "<div class='status-message'>This test contains question types that are not supported for automatic marking yet.</div>";
-    return;
-  }
-
   renderQuestions();
 }
 
 /* DISPLAY BUILT-IN QUESTIONS */
 
+function addLearnerMathKeyboard(container,mathField){
+const keys=[["7","7"],["8","8"],["9","9"],["÷","\\div"],["x²","^{2}"],["√","\\sqrt{#@}"],["4","4"],["5","5"],["6","6"],["×","\\times"],["xⁿ","^{#?}"],["∛","\\sqrt[3]{#@}"],["1","1"],["2","2"],["3","3"],["−","-"],["π","\\pi"],["( )","\\left(#@\\right)"],["0","0"],[".","."],["+","+"],["a/b","\\frac{#@}{#?}"],["aᵦ","_{#?}"],["∫","\\int_{#?}^{#?} #@"]];
+keys.forEach(([label,latex])=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);const keyMath=document.createElement("math-field");keyMath.setAttribute("read-only","");keyMath.setAttribute("virtual-keyboard-mode","off");keyMath.value=latex;b.appendChild(keyMath);b.addEventListener("click",()=>{mathField.focus();mathField.insert(latex);});container.appendChild(b);});
+[["⌫","deleteBackward"],["Undo","undo"],["Redo","redo"]].forEach(([label,cmd])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>{mathField.focus();mathField.executeCommand(cmd);});container.appendChild(b);});
+}
+
 function renderQuestions() {
-  const area = $("builtInArea");
-  area.replaceChildren();
-
-  questions.forEach((question,index) => {
-    const card = document.createElement("article");
-    card.className = "question-card";
-
-    const heading = document.createElement("h3");
-    heading.textContent = `Question ${index + 1}`;
-
-    const questionText = document.createElement("p");
-    questionText.textContent = question.question_text;
-
-    const marks = document.createElement("small");
-    marks.style.color = "#64748b";
-    marks.textContent = `${question.marks} mark(s)`;
-
-    card.append(heading, questionText, marks);
-
-    let options = question.options;
-
-    if (typeof options === "string") {
-      try {
-        options = JSON.parse(options);
-      } catch {
-        options = [];
-      }
+  const area=$("builtInArea");area.replaceChildren();
+  questions.forEach((question,index)=>{
+    const card=document.createElement("article");card.className="question-card";
+    const heading=document.createElement("h3");heading.textContent=`Question ${index+1}`;
+    const content=document.createElement("div");content.className="ema-question-content";
+    const html=question.question_content?.html;
+    if(html){const parsed=new DOMParser().parseFromString(html,"text/html");const allowed=new Set(["P","BR","B","STRONG","I","EM","U","UL","OL","LI","H2","H3","BLOCKQUOTE","IMG","MATH-FIELD","SPAN","DIV"]);const cleanNode=node=>{[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}[...child.attributes].forEach(attr=>{if(child.tagName==="IMG"&&attr.name==="src"&&/^https:\/\//i.test(attr.value))return;if(child.tagName==="MATH-FIELD"&&["class","value","virtual-keyboard-mode"].includes(attr.name))return;child.removeAttribute(attr.name);});cleanNode(child);}});};cleanNode(parsed.body);content.innerHTML=parsed.body.innerHTML;}else content.textContent=question.question_text||"";
+    if(question.question_type==="section"){heading.textContent=question.question_text||`Section ${index+1}`;heading.style.fontSize="20px";card.style.borderTop="4px solid #1565c0";card.append(heading,content);area.appendChild(card);return;}
+    const marks=document.createElement("small");marks.style.color="#64748b";marks.textContent=`${question.marks} mark(s)`;card.append(heading,content,marks);
+    let options=question.options;if(typeof options==="string"){try{options=JSON.parse(options)}catch{options=[]}}if(!Array.isArray(options))options=Object.values(options||{});
+    if(["mcq","checkbox"].includes(question.question_type)){
+      options.forEach((option,i)=>{const value=typeof option==="string"?option:(option.text||option.label||option.value||"");const label=document.createElement("label");label.className="question-option";const input=document.createElement("input");input.type=question.question_type==="checkbox"?"checkbox":"radio";input.name=question.id;input.value=value;input.addEventListener("change",()=>{if(question.question_type==="checkbox"){const selected=[...card.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);answers[question.id]=selected;}else answers[question.id]=value;});const span=document.createElement("span");span.textContent=`${String.fromCharCode(65+i)}. ${value}`;label.append(input,span);card.appendChild(label);});
+    }else if(question.question_type==="math_answer"){
+      const wrap=document.createElement("div");wrap.className="ema-math-wrap";const mf=document.createElement("math-field");mf.className="ema-math-field";mf.setAttribute("virtual-keyboard-mode","off");mf.setAttribute("aria-label",`Mathematical answer for question ${index+1}`);mf.addEventListener("input",()=>answers[question.id]=mf.value);wrap.appendChild(mf);const keyboard=document.createElement("div");keyboard.className="ema-keyboard";addLearnerMathKeyboard(keyboard,mf);wrap.appendChild(keyboard);card.appendChild(wrap);
+    }else{
+      const input=document.createElement("textarea");input.className="learner-written-answer";input.placeholder=question.question_type==="long_answer"?"Write your answer here...":"Type your answer here...";input.rows=question.question_type==="long_answer"?6:2;input.style.cssText="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;resize:vertical";input.addEventListener("input",()=>answers[question.id]=input.value);card.appendChild(input);
     }
-
-    if (!Array.isArray(options)) {
-      options = Object.values(options || {});
-    }
-
-    options.forEach((option,optionIndex) => {
-      const optionText = typeof option === "string"
-        ? option
-        : (option.text || option.label || option.value || "");
-
-      const label = document.createElement("label");
-      label.className = "question-option";
-
-      const input = document.createElement("input");
-      input.type = "radio";
-      input.name = question.id;
-      input.value = optionText;
-
-      input.addEventListener("change",() => {
-        answers[question.id] = optionText;
-      });
-
-      const span = document.createElement("span");
-      span.textContent =
-        `${String.fromCharCode(65 + optionIndex)}. ${optionText}`;
-
-      label.append(input,span);
-      card.appendChild(label);
-    });
-
     area.appendChild(card);
   });
-
-  const actions = document.createElement("div");
-  actions.className = "question-card";
-
-  const submit = document.createElement("button");
-  submit.type = "button";
-  submit.className = "btn btn-gold";
-  submit.textContent = "SUBMIT MY TEST";
-
-  submit.addEventListener("click",() => {
-    submitBuiltInAssessment(false);
-  });
-
-  actions.appendChild(submit);
-  area.appendChild(actions);
+  const actions=document.createElement("div");actions.className="question-card";const submit=document.createElement("button");submit.type="button";submit.className="btn btn-gold";submit.textContent="SUBMIT MY TEST";submit.addEventListener("click",()=>submitBuiltInAssessment(false));actions.appendChild(submit);area.appendChild(actions);
 }
 
 /* SUBMIT AND AUTOMATICALLY MARK MCQ TEST */
@@ -1622,7 +1588,7 @@ async function submitBuiltInAssessment(force = false) {
   if (!activeAssessment || !questions.length || submitting) return;
 
   if (!force) {
-    const unanswered = questions.filter(q => !answers[q.id]);
+    const unanswered = questions.filter(q => q.question_type!=="section" && (answers[q.id]===undefined || answers[q.id]===null || answers[q.id]==="" || (Array.isArray(answers[q.id]) && !answers[q.id].length)));
 
     if (unanswered.length) {
       if (!confirm(
@@ -1644,7 +1610,7 @@ async function submitBuiltInAssessment(force = false) {
     submitButton.textContent = "SUBMITTING...";
   }
 
-  const { data,error } = await EMA.db.rpc("ema_submit_mcq", {
+  const { data,error } = await EMA.db.rpc("ema_submit_assessment", {
     p_assessment_id:activeAssessment.id,
     p_answers:answers
   });
@@ -1667,6 +1633,7 @@ async function submitBuiltInAssessment(force = false) {
   saveSession();
 
   showResult(data.score,data.max_score,data.percentage);
+  if(data.pending_manual_marking){$("resultDetails").textContent=`Your automatically marked answers earned ${data.score} / ${data.max_score} so far (${data.percentage}%). Written responses have been sent to your teacher for marking; your final result may change.`;}
 }
 
 /* TIMER */
@@ -1724,6 +1691,7 @@ $("returnCatalogueBtn").addEventListener("click",showCatalogue);
 /* AUTHENTICATION AND INITIALISATION */
 
 async function initialise() {
+  await customElements.whenDefined("math-field");
   if (!window.EMA) {
     $("catalogueStatus").textContent =
       "Supabase has not loaded. Check config.js and ema-supabase.js.";
