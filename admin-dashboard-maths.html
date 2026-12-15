@@ -243,7 +243,29 @@ nav a{font-size:13px}
 .pf-error{color:#b91c1c;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:12px}
 @media(max-width:650px){.pf-section{padding:14px}.pf-answer-grid{grid-template-columns:1fr}.pf-admin-controls{grid-template-columns:1fr}.pf-toolbar>*{width:100%}}
 
+
+/* EMA RICH EXAM BUILDER + WHITE SCIENTIFIC KEYBOARD */
+.q-rich{min-height:145px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;line-height:1.65;overflow-wrap:anywhere}
+.q-rich:focus{outline:2px solid #8ac9f4;border-color:#1565c0}
+.q-rich img,.ema-question-content img{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:9px}
+.rich-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.rich-tools button{border:1px solid #d5dfed;background:#f7faff;color:#001f66;border-radius:7px;padding:8px 10px;font-weight:700;cursor:pointer}
+.q-type-extra{padding:12px;background:#f1f6ff;border-radius:9px;margin:10px 0}
+.ema-math-wrap{border:1px solid #dbe4f0;background:#fff;border-radius:10px;padding:10px;margin:8px 0}
+.ema-math-field{display:block;width:100%;min-height:48px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:21px;color:#172033}
+.ema-keyboard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#16458f;padding:7px;border-radius:10px;margin-top:8px}
+.ema-keyboard button{min-width:0;min-height:42px;border:1px solid #dbe4ef;border-radius:6px;background:#fff;color:#102c5c;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 1px 2px #0002}
+.ema-keyboard button:active{background:#e7f1ff;transform:translateY(1px)}
+.ema-keyboard math-field{display:block;min-height:23px;border:0;background:transparent;padding:0;font-size:17px;pointer-events:none}
+.ema-keyboard .wide{grid-column:span 2}
+.ema-media-input{display:none}
+@media(max-width:600px){.ema-keyboard{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}.ema-keyboard button{min-height:39px;font-size:14px}.q-rich{min-height:120px}}
+
 </style>
+<script type="module">
+import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
+if(!customElements.get("math-field"))customElements.define("math-field",MathfieldElement);
+</script>
 </head>
 
 <body>
@@ -269,6 +291,13 @@ nav a{font-size:13px}
 <div class="stat-box"><h2 id="quizCount">--</h2><p>Assessments Created</p></div>
 <div class="stat-box"><h2 id="resourceCount">--</h2><p>Resources Registered</p></div>
 </div>
+
+<section class="content-panel" id="examMarkingCentre">
+<h2>📝 Written Exam Marking Centre</h2>
+<p>Review learner submissions containing written responses, award partial marks question by question, and publish the final score to the learner's results.</p>
+<div class="exam-actions"><button type="button" class="ema-btn" id="refreshMarkingBtn">↻ Refresh submissions</button></div>
+<div id="markingQueue" class="empty-state">Loading written submissions...</div>
+</section>
 
 <!-- ATTENDANCE REGISTER -->
 <section class="attendance-section" id="attendanceRegister">
@@ -471,12 +500,13 @@ nav a{font-size:13px}
 <div class="modal-note">Paste the normal Google Forms link ending in /viewform.</div>
 </div>
 <div id="builtInFields">
-<hr><h2>Exam Questions</h2><p>Add multiple-choice, short-answer or long-answer questions.</p>
+<hr><h2>Exam Questions</h2><p>Create rich questions like a form editor: format text, paste or upload diagrams, add answer choices, written responses and editable scientific mathematics.</p>
 <div id="questionList"></div>
 <button class="ema-btn grey" id="addQuestionBtn" type="button">＋ Add Question</button>
 </div>
 <div class="modal-note" id="editorStatus">Save as a draft first. You can return to edit it before assigning it.</div>
 <div class="modal-footer">
+<button class="ema-btn light" id="previewExamBtn" type="button">👁 Preview as learner</button>
 <button class="ema-btn" id="saveDraftBtn">Save Draft</button>
 <button class="ema-btn gold" id="assignExamBtn">Assign Test</button>
 <button class="ema-btn grey" id="backToChoicesBtn">Back to Choices</button>
@@ -597,34 +627,66 @@ $("examMaxScore").disabled=!google;
 }
 $("examType").addEventListener("change",updateExamType);
 
-function addQuestion(question={}){
-questionCounter++;
-const card=document.createElement("div");
-card.className="question-card";
-card.dataset.questionId=questionCounter;
-const options=Array.isArray(question.options)?question.options.join("\n"):"";
-
-card.innerHTML=`
-<h3>Question ${questionCounter}</h3>
-<div class="form-field"><label>Question text</label><textarea class="q-text" placeholder="Enter the question">${escapeHTML(question.question_text||"")}</textarea></div>
-<div class="form-grid">
-<div class="form-field"><label>Question type</label><select class="q-type"><option value="mcq">Multiple choice</option><option value="short_answer">Short answer</option><option value="long_answer">Long answer</option></select></div>
-<div class="form-field"><label>Marks</label><input class="q-marks" type="number" min="0.5" step="0.5" value="${escapeHTML(question.marks??1)}"></div>
-</div>
-<div class="form-field q-options-wrap"><label>Answer options (one per line)</label><textarea class="q-options" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D">${escapeHTML(options)}</textarea></div>
-<div class="form-field"><label>Correct answer / marking guide</label><textarea class="q-answer" placeholder="Enter the correct answer or marking guide">${escapeHTML(question.correct_answer||"")}</textarea></div>
-<button type="button" class="ema-btn red remove-question">Remove Question</button>`;
-
-$("questionList").appendChild(card);
-card.querySelector(".q-type").value=question.question_type||"mcq";
-
-function updateQuestionFields(){
-card.querySelector(".q-options-wrap").classList.toggle("hidden",card.querySelector(".q-type").value!=="mcq");
+async function uploadExamImage(file){
+if(!file||!file.type.startsWith("image/"))throw new Error("Choose an image file.");
+if(file.size>10*1024*1024)throw new Error("Images must be 10 MB or smaller.");
+const ext=(file.name.split(".").pop()||"png").toLowerCase().replace(/[^a-z0-9]/g,"");
+const path=`${profile.id}/${crypto.randomUUID()}.${ext}`;
+const{error}=await db.storage.from("ema-exam-media").upload(path,file,{contentType:file.type,upsert:false});
+if(error)throw error;
+const{data}=db.storage.from("ema-exam-media").getPublicUrl(path);
+return data.publicUrl;
 }
 
-card.querySelector(".q-type").addEventListener("change",updateQuestionFields);
+function addMathKeyboard(container,mathField){
+const keys=[
+["7","7"],["8","8"],["9","9"],["÷","\\div"],["x²","^{2}"],["√","\\sqrt{#@}"],
+["4","4"],["5","5"],["6","6"],["×","\\times"],["xⁿ","^{#?}"],["∛","\\sqrt[3]{#@}"],
+["1","1"],["2","2"],["3","3"],["−","-"],["π","\\pi"],["( )","\\left(#@\\right)"],
+["0","0"],[".","."],["+","+"],["÷","\\frac{#@}{#?}"],["aᵦ","_{#?}"],["∫","\\int_{#?}^{#?} #@"]
+];
+const keyboard=document.createElement("div");keyboard.className="ema-keyboard";
+keys.forEach(([label,latex])=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);const keyMath=document.createElement("math-field");keyMath.setAttribute("read-only","");keyMath.setAttribute("virtual-keyboard-mode","off");keyMath.value=latex;b.appendChild(keyMath);b.addEventListener("click",()=>{mathField.focus();mathField.insert(latex);});keyboard.appendChild(b);});
+const actions=[["⌫","deleteBackward"],["Undo","undo"],["Redo","redo"],["←","moveToPreviousChar"],["→","moveToNextChar"],["Space"," "]];
+actions.forEach(([label,cmd])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>{mathField.focus();if(cmd===" ")mathField.insert("\\,");else if(cmd==="deleteBackward")mathField.executeCommand("deleteBackward");else mathField.executeCommand(cmd);});keyboard.appendChild(b);});
+container.appendChild(keyboard);
+}
+
+function addQuestion(question={}){
+questionCounter++;
+const card=document.createElement("div");card.className="question-card";card.dataset.questionId=questionCounter;
+let options=question.options;
+if(typeof options==="string"){try{options=JSON.parse(options)}catch{options=[]}}
+if(!Array.isArray(options))options=[];
+const content=question.question_content||{};
+card.innerHTML=`
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>Question ${questionCounter}</h3><div class="rich-tools"><button type="button" class="q-up">↑ Move up</button><button type="button" class="q-down">↓ Move down</button><button type="button" class="q-duplicate">Duplicate</button></div></div>
+<div class="form-field"><label>Question text and content</label><div class="rich-tools"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" class="q-image">🖼 Insert image</button><button type="button" class="q-math">∑ Insert maths</button></div><div class="q-rich" contenteditable="true" spellcheck="true"></div><input class="ema-media-input q-file" type="file" accept="image/*"><small>Paste a copied image directly into this question, or use Insert image. Text formatting is available above.</small></div>
+<div class="form-grid"><div class="form-field"><label>Question type</label><select class="q-type"><option value="section">Section heading / instructions</option><option value="mcq">Multiple choice (one answer)</option><option value="checkbox">Checkboxes (select all correct)</option><option value="short_answer">Short answer</option><option value="math_answer">Mathematical answer</option><option value="long_answer">Paragraph / written answer</option></select></div><div class="form-field"><label>Marks</label><input class="q-marks" type="number" min="0.5" step="0.5" value="${escapeHTML(question.question_type==="section"?0:(question.marks??1))}"></div></div>
+<div class="form-field q-options-wrap"><label>Answer options (one per line)</label><textarea class="q-options" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea></div>
+<div class="form-field q-answer-wrap"><label class="q-answer-label">Correct answer / marking guide</label><textarea class="q-answer" placeholder="For checkbox questions, separate correct choices with |. For short answers, separate accepted alternatives with |. For written answers, provide the marking guide."></textarea><div class="q-answer-math hidden"><math-field class="ema-math-field q-answer-math-field" virtual-keyboard-mode="off"></math-field><div class="ema-math-keyboard-host"></div></div></div>
+<div class="q-manual-note modal-note hidden">Written answers are saved for teacher marking. Add a clear marking guide above.</div>
+<button type="button" class="ema-btn red remove-question">Remove Question</button>`;
+const rich=card.querySelector(".q-rich");rich.innerHTML=content.html||escapeHTML(question.question_text||"").replace(/\n/g,"<br>");
+card.querySelector(".q-options").value=options.map(x=>typeof x==="string"?x:(x.text||x.label||x.value||"")).join("\n");
+card.querySelector(".q-answer").value=question.correct_answer||"";
+$("questionList").appendChild(card);
+card.querySelector(".q-type").value=question.question_type||"mcq";
+const answerMath=card.querySelector(".q-answer-math-field");
+if(question.question_type==="math_answer")answerMath.value=question.correct_answer||"";
+addMathKeyboard(card.querySelector(".ema-math-keyboard-host"),answerMath);
+function updateFields(){const type=card.querySelector(".q-type").value;card.querySelector(".q-options-wrap").classList.toggle("hidden",!['mcq','checkbox'].includes(type));card.querySelector(".q-answer").classList.toggle("hidden",type==="math_answer");card.querySelector(".q-answer-math").classList.toggle("hidden",type!=="math_answer");card.querySelector(".q-manual-note").classList.toggle("hidden",type!=="long_answer");card.querySelector(".q-marks").disabled=type==="section";if(type==="section")card.querySelector(".q-marks").value=0;card.querySelector(".q-answer-label").textContent=type==="long_answer"?"Teacher marking guide":"Correct answer / accepted alternatives";card.querySelector(".q-answer-wrap").classList.toggle("hidden",type==="section");}
+card.querySelector(".q-type").addEventListener("change",updateFields);updateFields();
 card.querySelector(".remove-question").addEventListener("click",()=>card.remove());
-updateQuestionFields();
+card.querySelector(".q-up").addEventListener("click",()=>{const prev=card.previousElementSibling;if(prev)card.parentNode.insertBefore(card,prev);});
+card.querySelector(".q-down").addEventListener("click",()=>{const next=card.nextElementSibling;if(next)card.parentNode.insertBefore(next,card);});
+card.querySelector(".q-duplicate").addEventListener("click",()=>{const clone={question_text:"",question_type:card.querySelector(".q-type").value,options:card.querySelector(".q-options").value.split("\n"),correct_answer:card.querySelector(".q-answer").value,marks:Number(card.querySelector(".q-marks").value),question_content:{html:rich.innerHTML}};addQuestion(clone);});
+card.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()=>{rich.focus();document.execCommand(b.dataset.cmd,false,null);}));
+card.querySelector(".q-image").addEventListener("click",()=>card.querySelector(".q-file").click());
+async function insertImage(file){try{const url=await uploadExamImage(file);rich.focus();document.execCommand("insertHTML",false,`<img src="${url}" alt="Question image" style="max-width:100%;height:auto">`);}catch(e){alert("Image upload failed: "+e.message);}}
+card.querySelector(".q-file").addEventListener("change",e=>{if(e.target.files[0])insertImage(e.target.files[0]);e.target.value="";});
+rich.addEventListener("paste",async e=>{const item=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith("image/"));if(item){e.preventDefault();insertImage(item.getAsFile());}});
+card.querySelector(".q-math").addEventListener("click",()=>{const mf=document.createElement("math-field");mf.className="ema-math-field";mf.setAttribute("virtual-keyboard-mode","off");mf.value="\\frac{#@}{#?}";mf.setAttribute("value",mf.value);mf.addEventListener("input",()=>mf.setAttribute("value",mf.value));rich.appendChild(mf);});
 }
 
 $("addQuestionBtn").addEventListener("click",()=>addQuestion());
@@ -632,28 +694,77 @@ $("addQuestionBtn").addEventListener("click",()=>addQuestion());
 function readQuestions(){
 return [...$("questionList").querySelectorAll(".question-card")].map((card,index)=>{
 const type=card.querySelector(".q-type").value;
-return{
-question_text:card.querySelector(".q-text").value.trim(),
-question_type:type,
-options:type==="mcq"?card.querySelector(".q-options").value.split("\n").map(x=>x.trim()).filter(Boolean):[],
-correct_answer:card.querySelector(".q-answer").value.trim(),
-marks:Number(card.querySelector(".q-marks").value),
-position:index+1
-};
+const rich=card.querySelector(".q-rich");
+const plain=rich.innerText.trim();
+const answer=type==="math_answer"?card.querySelector(".q-answer-math-field").value:card.querySelector(".q-answer").value.trim();
+return{question_text:plain||"Question",question_content:{html:rich.innerHTML},question_type:type,options:['mcq','checkbox'].includes(type)?card.querySelector(".q-options").value.split("\n").map(x=>x.trim()).filter(Boolean):[],correct_answer:answer,marks:type==="section"?0:Number(card.querySelector(".q-marks").value),position:index+1};
 });
 }
-
 function validateQuestions(questions){
 if(!questions.length)return"Add at least one question.";
-for(let i=0;i<questions.length;i++){
-const q=questions[i];
-if(!q.question_text)return`Enter the text for question ${i+1}.`;
-if(!Number.isFinite(q.marks)||q.marks<=0)return`Enter valid marks for question ${i+1}.`;
-if(q.question_type==="mcq"&&q.options.length<2)return`Question ${i+1} needs at least two options.`;
-if(!q.correct_answer)return`Enter the correct answer or marking guide for question ${i+1}.`;
-}
+for(let i=0;i<questions.length;i++){const q=questions[i];if(!q.question_text)return`Enter the content for question ${i+1}.`;if(q.question_type!=="section"&&(!Number.isFinite(q.marks)||q.marks<=0))return`Enter valid marks for question ${i+1}.`;if(q.question_type!=="section"&&['mcq','checkbox'].includes(q.question_type)&&q.options.length<2)return`Question ${i+1} needs at least two options.`;if(q.question_type!=="section"&&!q.correct_answer)return`Enter the correct answer or marking guide for question ${i+1}.`;}
 return null;
 }
+
+async function loadMarkingQueue(){
+const host=$("markingQueue");if(!host)return;host.innerHTML="<div class='empty-state'>Loading submissions...</div>";
+try{
+const{data:rows,error}=await db.from("submissions").select("*").order("submitted_at",{ascending:false}).limit(60);
+if(error)throw error;
+if(!rows?.length){host.innerHTML="<div class='empty-state'>No learner submissions have been received yet.</div>";return;}
+const assessmentIds=[...new Set(rows.map(x=>x.assessment_id))];const learnerIds=[...new Set(rows.map(x=>x.learner_id))];
+const [{data:exams,error:ee},{data:learners,error:le}]=await Promise.all([
+db.from("assessments").select("id,title,subject,grade").in("id",assessmentIds),
+db.from("profiles").select("id,full_name,student_number,grade").in("id",learnerIds)
+]);if(ee)throw ee;if(le)throw le;
+const examMap=new Map((exams||[]).map(x=>[x.id,x]));const learnerMap=new Map((learners||[]).map(x=>[x.id,x]));
+const queue=rows.filter(r=>r.status!=="marked" && examMap.has(r.assessment_id));
+if(!queue.length){host.innerHTML="<div class='empty-state'>All recent submissions have been marked. Refresh to check for new work.</div>";return;}
+host.innerHTML="";
+for(const row of queue){const exam=examMap.get(row.assessment_id);const learner=learnerMap.get(row.learner_id)||{};
+const{data:qs,error:qe}=await db.from("questions").select("id,question_text,question_content,question_type,correct_answer,marks,position").eq("assessment_id",row.assessment_id).order("position");if(qe)throw qe;
+const manual=(qs||[]).filter(q=>q.question_type==="long_answer");if(!manual.length)continue;
+const answers=row.answers||{};const marking=row.marking||{};const autoScore=Number(row.score||0);
+const card=document.createElement("article");card.className="record-card";
+let html=`<h3>${escapeHTML(learner.full_name||"Learner")} · ${escapeHTML(learner.student_number||"")}</h3><p><strong>${escapeHTML(exam.title)}</strong> · Grade ${escapeHTML(exam.grade)} · Submitted ${escapeHTML(new Date(row.submitted_at).toLocaleString())}</p><div class="modal-note">Automatically marked portion: <strong>${autoScore}</strong> marks. Mark each written response below; partial marks are allowed.</div>`;
+manual.forEach((q,i)=>{const response=answers[q.id]??"";const existing=marking.question_marks?.[q.id];html+=`<div class="question-card"><h4>Written Question ${i+1} · ${escapeHTML(q.marks)} marks</h4><div class="q-rich">${escapeHTML(q.question_text||"")}</div><div class="modal-note"><strong>Learner's answer</strong><br>${escapeHTML(response||"No answer provided")}</div><div class="modal-note"><strong>Marking guide</strong><br>${escapeHTML(q.correct_answer||"No marking guide provided")}</div><div class="form-field"><label>Marks awarded (0–${escapeHTML(q.marks)})</label><input class="manual-mark-input" data-question-id="${q.id}" data-max="${q.marks}" type="number" min="0" max="${q.marks}" step="0.5" value="${existing===undefined?"":escapeHTML(existing)}"></div></div>`;});
+html+=`<div class="modal-footer"><button type="button" class="ema-btn gold save-manual-marks" data-submission-id="${row.id}" data-assessment-id="${row.assessment_id}" data-learner-id="${row.learner_id}" data-auto-score="${autoScore}">Save marks & publish final result</button></div>`;
+card.innerHTML=html;host.appendChild(card);
+}
+if(!host.children.length)host.innerHTML="<div class='empty-state'>No written-response submissions are waiting for marking.</div>";
+host.querySelectorAll(".save-manual-marks").forEach(btn=>btn.addEventListener("click",async()=>{
+const card=btn.closest(".record-card");const inputs=[...card.querySelectorAll(".manual-mark-input")];if(inputs.some(x=>x.value==="")){alert("Enter a mark for every written response before publishing the result.");return;}
+const marks={};let manualTotal=0;for(const input of inputs){const value=Number(input.value),max=Number(input.dataset.max);if(!Number.isFinite(value)||value<0||value>max){alert("Each mark must be between zero and the maximum marks shown.");return;}marks[input.dataset.questionId]=value;manualTotal+=value;}
+btn.disabled=true;btn.textContent="Saving marks...";
+try{const{data:allQuestions,error:qErr}=await db.from("questions").select("marks").eq("assessment_id",btn.dataset.assessmentId);if(qErr)throw qErr;const maxScore=(allQuestions||[]).reduce((sum,q)=>sum+Number(q.marks||0),0);const finalScore=Number(btn.dataset.autoScore)+manualTotal;const percentage=maxScore?Math.round(finalScore/maxScore*10000)/100:0;
+const{error:sErr}=await db.from("submissions").update({score:finalScore,status:"marked",marking:{question_marks:marks,marked_by:profile.id,marked_at:new Date().toISOString()}}).eq("id",btn.dataset.submissionId);if(sErr)throw sErr;
+const{error:rErr}=await db.from("assessment_results").update({score:finalScore,percentage}).eq("assessment_id",btn.dataset.assessmentId).eq("learner_id",btn.dataset.learnerId);if(rErr)throw rErr;
+alert(`Final result published: ${finalScore} / ${maxScore} (${percentage}%).`);await loadMarkingQueue();
+}catch(e){alert("Could not save marking: "+e.message);btn.disabled=false;btn.textContent="Save marks & publish final result";}
+}));
+}catch(error){host.innerHTML=`<div class="pf-error">Could not load written submissions: ${escapeHTML(error.message)}</div>`;}
+}
+$("refreshMarkingBtn")?.addEventListener("click",loadMarkingQueue);
+
+function previewCurrentExam(){
+try{
+const values=getEditorData();
+const w=window.open("","_blank");
+if(!w){alert("Allow pop-ups to open the learner preview.");return;}
+const cards=values.questions.map((q,i)=>{
+const body=q.question_content?.html||escapeHTML(q.question_text).replace(/\n/g,"<br>");
+let answer="";
+if(q.question_type==="section")return `<section class="section"><h2>${escapeHTML(q.question_text)}</h2><div>${body}</div></section>`;
+if(["mcq","checkbox"].includes(q.question_type))answer=q.options.map((x,n)=>`<label class="option"><input type="${q.question_type==="checkbox"?"checkbox":"radio"}" disabled> ${String.fromCharCode(65+n)}. ${escapeHTML(x)}</label>`).join("");
+else if(q.question_type==="math_answer")answer='<div class="math">Mathematical answer field with EMA scientific keyboard</div>';
+else answer=`<textarea disabled rows="${q.question_type==="long_answer"?5:2}" placeholder="Learner answer"></textarea>`;
+return `<article><h3>Question ${i+1}</h3><div class="content">${body}</div><small>${q.marks} mark(s)</small>${answer}</article>`;
+}).join("");
+w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EMA Learner Preview</title><style>body{margin:0;background:#f3f6fb;font:15px Arial;color:#263238}.top{background:#001f66;color:white;padding:22px;text-align:center}.wrap{max-width:850px;margin:24px auto;padding:0 14px}.top h1{margin:0}.top p{color:#dceaff}article,.section{background:white;border:1px solid #dce5ef;border-radius:12px;padding:18px;margin:13px 0;box-shadow:0 4px 14px #001f6610}h3,h2{color:#001f66}.content{line-height:1.7;margin:12px 0}.content img{max-width:100%;height:auto;display:block;margin:10px auto}.option{display:block;padding:10px;border:1px solid #dce5ef;border-radius:8px;margin:7px 0}textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px}small{color:#64748b}.notice{background:#fff8dc;padding:12px;border-radius:8px}</style></head><body><header class="top"><h1>${escapeHTML(values.title)}</h1><p>Grade ${values.grade} · ${escapeHTML(values.paper||"Assessment")} · ${values.duration} minutes · ${values.maxScore} marks</p></header><main class="wrap"><p class="notice">Learner preview only. Answers are disabled and nothing will be submitted.</p>${cards}</main></body></html>`);
+w.document.close();
+}catch(error){alert("Preview could not be created: "+error.message);}
+}
+$("previewExamBtn")?.addEventListener("click",previewCurrentExam);
 
 function resetEditor(){
 editingId=null;
@@ -2444,6 +2555,7 @@ loadParentFeedback()
 }
 
 await loadDashboard();
+await loadMarkingQueue();
 await loadAttendanceRegister();
 
 });
