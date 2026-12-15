@@ -311,6 +311,79 @@
       resize: vertical;
     }
 
+    .ema-field select,
+    #learnerChoices {
+      width: 100%;
+      min-width: 0;
+      min-height: 50px;
+      border: 1px solid #9db5e8;
+      border-radius: 10px;
+      padding: 0.8rem 2.5rem 0.8rem 0.9rem;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    #learnerChoicesWrap {
+      width: 100%;
+      padding: 0.9rem;
+      border: 1px solid var(--royal-line);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    #learnerConfirmedPanel {
+      overflow-wrap: anywhere;
+    }
+
+    .learner-search-field { position: relative; }
+
+    .ema-learner-suggestions {
+      width: 100%;
+      max-height: 320px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 1px solid #9db5e8;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(12, 34, 84, .14);
+      z-index: 20;
+    }
+
+    .ema-learner-suggestion {
+      display: block;
+      width: 100%;
+      padding: .9rem 1rem;
+      border: 0;
+      border-bottom: 1px solid #e5ecfb;
+      background: #fff;
+      color: #10234f;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .ema-learner-suggestion:last-child { border-bottom: 0; }
+    .ema-learner-suggestion:hover,
+    .ema-learner-suggestion:focus { background: #eef3ff; outline: 2px solid #163a8a; outline-offset: -2px; }
+    .ema-learner-suggestion strong { display: block; font-size: 1rem; }
+    .ema-learner-suggestion small { display: block; margin-top: .2rem; color: #52627f; font-size: .86rem; }
+
+    [hidden] { display: none !important; }
+
+    .ema-feedback-section,
+    .ema-feedback-card,
+    .ema-form,
+    .ema-part-box,
+    .ema-q-card,
+    .ema-field {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .ema-field input:focus,
     .ema-q-card textarea:focus {
       outline: none;
@@ -343,13 +416,33 @@
 
     /* Mobile Resizing: Longer, taller, more breathable layout on phones */
     @media (max-width: 640px) {
+      html,
+      body {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
       .ema-feedback-section {
-        padding: 1rem 0.65rem 3rem;
+        width: 100%;
+        min-height: 100vh;
+        height: auto;
+        padding: 0.75rem 0.5rem 2.5rem;
+        overflow: visible;
       }
 
       .ema-feedback-card {
-        padding: 1.6rem 1.15rem 2.25rem;
+        width: 100%;
+        max-width: 820px;
+        min-height: 0;
+        height: auto;
+        margin: 0 auto;
+        padding: 1.25rem 0.9rem 2rem;
         border-radius: 14px;
+        overflow: visible;
       }
 
       .ema-header {
@@ -392,8 +485,24 @@
       }
 
       .ema-grid-2 {
-        grid-template-columns: 1fr;
-        gap: 1.35rem;
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.1rem;
+      }
+
+      .ema-part-box,
+      .ema-q-card {
+        width: 100%;
+        overflow: visible;
+      }
+
+      .ema-field input,
+      .ema-field select,
+      #learnerChoices,
+      .ema-q-card textarea {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
       }
 
       .ema-field input {
@@ -452,6 +561,28 @@
         font-size: 1.06rem;
         margin-top: 0.35rem;
       }
+
+      .ema-feedback-section, .ema-feedback-card, .ema-form, .ema-part-box, .ema-q-card,
+      .ema-grid-2, .ema-field, .ema-brand-row { min-width: 0; }
+
+      .ema-feedback-card { padding-left: .8rem; padding-right: .8rem; }
+      .ema-brand-row { gap: .65rem; }
+      .ema-logo { width: 52px; height: 52px; }
+      .ema-badge { white-space: normal; line-height: 1.4; }
+      .ema-part-heading, .ema-q-card legend, .ema-q-card > label { overflow-wrap: anywhere; }
+      .ema-part-box { padding-left: .8rem; padding-right: .8rem; }
+      .ema-q-card { padding-left: .85rem; padding-right: .85rem; }
+      .ema-q-card textarea { min-height: 155px; resize: vertical; }
+      .ema-learner-suggestions { max-height: min(42vh, 300px); }
+      .ema-learner-suggestion { min-height: 62px; padding: .85rem .8rem; }
+      #learnerConfirmedPanel { padding: .85rem !important; }
+      #learnerConfirmedPanel label { line-height: 1.45; }
+      .ema-status { overflow-wrap: anywhere; line-height: 1.5; }
+      .ema-stars { max-width: 100%; gap: .1rem; }
+      .ema-stars label { font-size: clamp(2rem, 11vw, 2.55rem); }
+      .ema-choice { align-items: flex-start; line-height: 1.45; }
+      .ema-choice input { margin-top: .15rem; }
+      .ema-submit-btn { overflow-wrap: anywhere; white-space: normal; }
     }
   </style>
 </head>
@@ -508,17 +639,13 @@
 
         <div class="ema-part-box" style="margin-top:1rem">
           <h3 class="ema-part-heading" data-i18n="learnerSectionHeading">Learner Selection</h3>
-          <p style="margin:.25rem 0 1rem;color:#475569" data-i18n="learnerSectionNote">Enter your child's registered full name. Select the correct learner from the results; the grade and registered subjects will be filled in automatically.</p>
-          <div class="ema-field">
+          <p style="margin:.25rem 0 1rem;color:#475569;line-height:1.55" data-i18n="learnerSectionNote">Start typing your child's name. After three letters, matching learners will appear automatically. You do not need to type the full name.</p>
+          <div class="ema-field learner-search-field">
             <label for="learnerNameSearch" data-i18n="learnerNameLabel">Learner Full Name</label>
-            <input type="text" id="learnerNameSearch" placeholder="Enter learner's full registered name" autocomplete="off" required />
+            <input type="search" id="learnerNameSearch" placeholder="Type at least 3 letters of the learner's name" autocomplete="off" autocapitalize="words" aria-autocomplete="list" aria-controls="learnerSuggestions" aria-expanded="false" required />
+            <div id="learnerSuggestions" class="ema-learner-suggestions" role="listbox" aria-label="Matching learners" hidden></div>
           </div>
-          <button type="button" id="verifyLearnerBtn" class="ema-submit-btn" style="margin-top:.5rem;padding:.75rem 1.2rem" data-i18n="findLearnerBtn">Find Learner</button>
           <p id="learnerLookupStatus" class="ema-status" role="status" aria-live="polite"></p>
-          <div id="learnerChoicesWrap" class="ema-field" hidden style="margin-top:.75rem">
-            <label for="learnerChoices" data-i18n="chooseLearnerLabel">Choose your learner</label>
-            <select id="learnerChoices"><option value="">Select learner</option></select>
-          </div>
           <div id="learnerConfirmedPanel" hidden style="margin-top:.75rem;padding:1rem;border:1px solid #b9d1ff;border-radius:12px;background:#f1f6ff">
             <strong data-i18n="learnerFoundLabel">Learner selected</strong>
             <p id="learnerConfirmedText" style="margin:.35rem 0"></p>
@@ -704,9 +831,9 @@
           langLabel: "Language:",
           subtitle: "Your honest feedback helps us keep improving live online tutoring for learners across South Africa.",
           learnerSectionHeading: 'Learner Selection',
-          learnerSectionNote: "Enter your child's registered full name. Select the correct learner from the results; the grade and registered subjects will be filled in automatically.",
+          learnerSectionNote: "Start typing your child's name. After three letters, matching learners appear automatically. You do not need to type the full name.",
           learnerNameLabel: 'Learner Full Name',
-          learnerNamePlaceholder: "Enter learner's full registered name",
+          learnerNamePlaceholder: "Type at least 3 letters of the learner's name",
           findLearnerBtn: 'Find Learner',
           chooseLearnerLabel: 'Choose your learner',
           selectLearnerOption: 'Select learner',
@@ -755,7 +882,7 @@
           langLabel: "Ririmi:",
           subtitle: "Mavonelo ya n'wina yo tshembeka ya hi pfuna ku antswisa dyondzo ya le ka inthanete eka vadyondzi va Afrika-Dzonga hinkwaro.",
           learnerSectionHeading: 'Ku Hlawula Mudyondzi',
-          learnerSectionNote: 'Tsala vito leri mudyondzi a tsarisiweke ha rona. Hlawula mudyondzi loyi a faneleke; giredi na tidyondzo swi ta tatiwa hi ku tisungulela.',
+          learnerSectionNote: 'Sungula ku tsala vito. Loko u tsarile maletere manharhu, mavito lama fambelanaka na rona ma ta humelela.',
           learnerNameLabel: 'Vito leri heleleke ra Mudyondzi',
           learnerNamePlaceholder: 'Tsala vito leri mudyondzi a tsarisiweke ha rona',
           findLearnerBtn: 'Lava Mudyondzi',
@@ -806,7 +933,7 @@
           langLabel: "Taal:",
           subtitle: "Jou eerlike terugvoer help ons om aanlyn onderrig vir leerders regoor Suid-Afrika te verbeter.",
           learnerSectionHeading: 'Kies Leerder',
-          learnerSectionNote: 'Tik jou kind se geregistreerde volle naam in. Kies die korrekte leerder uit die resultate; die graad en geregistreerde vakke word outomaties ingevul.',
+          learnerSectionNote: 'Begin jou kind se naam tik. Ná drie letters sal bypassende leerders outomaties verskyn; jy hoef nie die volle naam in te tik nie.',
           learnerNameLabel: 'Leerder se volle naam',
           learnerNamePlaceholder: 'Tik die leerder se geregistreerde volle naam in',
           findLearnerBtn: 'Soek Leerder',
@@ -857,7 +984,7 @@
           langLabel: "Ulimi:",
           subtitle: "Impendulo yakho eqotho iyasiza ekuthuthukiseni ukufundisa okubukhoma kubafundi kulo lonke elaseNingizimu Afrika.",
           learnerSectionHeading: 'Ukukhetha Umfundi',
-          learnerSectionNote: 'Faka igama eligcwele lomfundi elibhalisiwe. Khetha umfundi ofanele emiphumeleni; ibanga nezifundo zizogcwaliswa ngokuzenzakalela.',
+          learnerSectionNote: 'Qala ukuthayipha igama lomfundi. Ngemva kwezinhlamvu ezintathu, abafundi abafanayo bazovela ngokuzenzakalela.',
           learnerNameLabel: 'Igama Eligcwele Lomfundi',
           learnerNamePlaceholder: 'Faka igama eligcwele lomfundi elibhalisiwe',
           findLearnerBtn: 'Thola Umfundi',
@@ -908,7 +1035,7 @@
           langLabel: "Puo:",
           subtitle: "Maikutlo a hao a nnete a re thusa ho ntlafatsa thuto ya inthanete bakeng sa baithuti Afrika Borwa kaofela.",
           learnerSectionHeading: 'Kgetho ya Moithuti',
-          learnerSectionNote: 'Kenya lebitso le felletseng la ngwana wa hao le ngodisitsweng. Kgetha moithuti ya nepahetseng; sehlopha le dithuto di tla tlala ka bohona.',
+          learnerSectionNote: 'Qala ho ngola lebitso la moithuti. Ka mora ditlhaku tse tharo, baithuti ba tshwanang ba tla hlahella ka bohona.',
           learnerNameLabel: 'Lebitso le Felletseng la Moithuti',
           learnerNamePlaceholder: 'Kenya lebitso le felletseng la moithuti le ngodisitsweng',
           findLearnerBtn: 'Batla Moithuti',
@@ -959,7 +1086,7 @@
           langLabel: "Puo:",
           subtitle: "Maikutlo a gago a a boammaaruri a re thusa go tokafatsa thuto ya inthanete mo Aforika Borwa yotlhe.",
           learnerSectionHeading: 'Go Tlhopha Moithuti',
-          learnerSectionNote: 'Tsenya leina le le feletseng la ngwana wa gago le le kwadisitsweng. Tlhopha moithuti yo o siameng mo diphatseng; mophato le dithuto di tla tladiwa ka bo tsona.',
+          learnerSectionNote: 'Simolola go kwala leina la moithuti. Morago ga ditlhaka tse tharo, baithuti ba ba tshwanang ba tla tlhagelela ka bo bone.',
           learnerNameLabel: 'Leina le le Feletseng la Moithuti',
           learnerNamePlaceholder: 'Tsenya leina le le feletseng la moithuti le le kwadisitsweng',
           findLearnerBtn: 'Batla Moithuti',
@@ -1018,95 +1145,12 @@
       const learnerLookupStatus = document.getElementById("learnerLookupStatus");
       const learnerConfirmedPanel = document.getElementById("learnerConfirmedPanel");
       const learnerConfirmedText = document.getElementById("learnerConfirmedText");
-      const learnerChoicesWrap = document.getElementById("learnerChoicesWrap");
-      const learnerChoices = document.getElementById("learnerChoices");
-      const verifyLearnerBtn = document.getElementById("verifyLearnerBtn");
+      const learnerSuggestions = document.getElementById("learnerSuggestions");
+      const learnerNameInput = document.getElementById("learnerNameSearch");
       let verifiedLearner = null;
       let learnerMatches = [];
-
-      function clearLearnerMatch() {
-        verifiedLearner = null;
-        document.getElementById("learnerId").value = "";
-        document.getElementById("learnerGradeSubject").value = "";
-        learnerConfirmedPanel.hidden = true;
-        learnerChoicesWrap.hidden = true;
-        learnerChoices.innerHTML = '<option value="">Select learner</option>';
-        const confirmation = document.getElementById("confirmLearner");
-        if (confirmation) confirmation.checked = false;
-      }
-
-      document.getElementById("learnerNameSearch").addEventListener("input", () => {
-        clearLearnerMatch();
-        learnerLookupStatus.textContent = "";
-      });
-
-      verifyLearnerBtn.addEventListener("click", async () => {
-        const learnerName = document.getElementById("learnerNameSearch").value.trim().replace(/\s+/g, " ");
-        clearLearnerMatch();
-        if (learnerName.length < 3) {
-          learnerLookupStatus.style.color = "#b91c1c";
-          learnerLookupStatus.textContent = "Please enter the learner's full registered name.";
-          return;
-        }
-        if (!supabaseClient) {
-          learnerLookupStatus.style.color = "#b91c1c";
-          learnerLookupStatus.textContent = "The learner search service could not load. Please refresh and try again.";
-          return;
-        }
-        verifyLearnerBtn.disabled = true;
-        verifyLearnerBtn.textContent = "Searching...";
-        learnerLookupStatus.style.color = "#163a8a";
-        learnerLookupStatus.textContent = "Searching active learner records...";
-        try {
-          const { data, error } = await supabaseClient.rpc("ema_search_parent_learner_by_name", {
-            p_learner_name: learnerName
-          });
-          if (error) throw error;
-          learnerMatches = Array.isArray(data) ? data : [];
-          if (!learnerMatches.length) {
-            learnerLookupStatus.style.color = "#b91c1c";
-            learnerLookupStatus.textContent = "No active learner matched that full name. Check the spelling or contact the academy.";
-            return;
-          }
-          learnerChoices.innerHTML = '<option value="">Select learner</option>';
-          learnerMatches.forEach((learner, index) => {
-            const option = document.createElement("option");
-            option.value = String(index);
-            const grade = learner.learner_grade ? `Grade ${learner.learner_grade}` : "Grade not recorded";
-            const subjects = Array.isArray(learner.learner_subjects) && learner.learner_subjects.length ? learner.learner_subjects.join(" & ") : "Subjects not recorded";
-            option.textContent = `${learner.learner_name} — ${grade} — ${subjects}`;
-            learnerChoices.appendChild(option);
-          });
-          learnerChoicesWrap.hidden = false;
-          learnerLookupStatus.style.color = "#166534";
-          learnerLookupStatus.textContent = learnerMatches.length === 1 ? "Learner found. Please select the result below." : "More than one matching learner was found. Please select the correct learner, checking the grade and subjects.";
-          if (learnerMatches.length === 1) {
-            learnerChoices.value = "0";
-            learnerChoices.dispatchEvent(new Event("change"));
-          }
-        } catch (err) {
-          console.error("EMA learner search failed:", err);
-          learnerLookupStatus.style.color = "#b91c1c";
-          learnerLookupStatus.textContent = "We could not search learner records right now. Please try again shortly.";
-        } finally {
-          verifyLearnerBtn.disabled = false;
-          verifyLearnerBtn.textContent = (translations[currentLang] || translations.en).findLearnerBtn;
-        }
-      });
-
-      learnerChoices.addEventListener("change", () => {
-        clearLearnerSelectionOnly();
-        if (learnerChoices.value === "") return;
-        const learner = learnerMatches[Number(learnerChoices.value)];
-        if (!learner) return;
-        const subjects = Array.isArray(learner.learner_subjects) && learner.learner_subjects.length ? learner.learner_subjects.join(" & ") : "Subjects not recorded";
-        const gradeText = learner.learner_grade ? `Grade ${learner.learner_grade}` : "Grade not recorded";
-        verifiedLearner = learner;
-        document.getElementById("learnerId").value = learner.learner_id;
-        document.getElementById("learnerGradeSubject").value = `${gradeText} — ${subjects}`;
-        learnerConfirmedText.textContent = `${learner.learner_name} · ${gradeText} · ${subjects}`;
-        learnerConfirmedPanel.hidden = false;
-      });
+      let learnerSearchTimer = null;
+      let learnerSearchSequence = 0;
 
       function clearLearnerSelectionOnly() {
         verifiedLearner = null;
@@ -1115,6 +1159,127 @@
         learnerConfirmedPanel.hidden = true;
         document.getElementById("confirmLearner").checked = false;
       }
+
+      function closeLearnerSuggestions() {
+        learnerSuggestions.hidden = true;
+        learnerSuggestions.innerHTML = "";
+        learnerNameInput.setAttribute("aria-expanded", "false");
+      }
+
+      function clearLearnerMatch() {
+        clearLearnerSelectionOnly();
+        learnerMatches = [];
+        closeLearnerSuggestions();
+        const confirmation = document.getElementById("confirmLearner");
+        if (confirmation) confirmation.checked = false;
+      }
+
+      function chooseLearner(learner) {
+        if (!learner) return;
+        clearLearnerSelectionOnly();
+        verifiedLearner = learner;
+        const subjects = Array.isArray(learner.learner_subjects) && learner.learner_subjects.length
+          ? learner.learner_subjects.join(" & ") : "Subjects not recorded";
+        const gradeText = learner.learner_grade ? `Grade ${learner.learner_grade}` : "Grade not recorded";
+        document.getElementById("learnerId").value = learner.learner_id;
+        document.getElementById("learnerGradeSubject").value = `${gradeText} — ${subjects}`;
+        learnerConfirmedText.textContent = `${learner.learner_name} · ${gradeText} · ${subjects}`;
+        learnerConfirmedPanel.hidden = false;
+        learnerNameInput.value = learner.learner_name;
+        closeLearnerSuggestions();
+        learnerLookupStatus.style.color = "#166534";
+        learnerLookupStatus.textContent = "Learner selected. Please confirm the details below.";
+      }
+
+      function renderLearnerSuggestions(matches) {
+        learnerSuggestions.innerHTML = "";
+        if (!matches.length) {
+          const empty = document.createElement("div");
+          empty.className = "ema-learner-suggestion";
+          empty.textContent = "No matching active learner found. Try another part of the name.";
+          learnerSuggestions.appendChild(empty);
+          learnerSuggestions.hidden = false;
+          learnerNameInput.setAttribute("aria-expanded", "true");
+          return;
+        }
+
+        matches.forEach((learner) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "ema-learner-suggestion";
+          button.setAttribute("role", "option");
+          const name = document.createElement("strong");
+          name.textContent = learner.learner_name;
+          const details = document.createElement("small");
+          const grade = learner.learner_grade ? `Grade ${learner.learner_grade}` : "Grade not recorded";
+          const subjects = Array.isArray(learner.learner_subjects) && learner.learner_subjects.length
+            ? learner.learner_subjects.join(" & ") : "Subjects not recorded";
+          details.textContent = `${grade} · ${subjects}`;
+          button.append(name, details);
+          button.addEventListener("click", () => chooseLearner(learner));
+          learnerSuggestions.appendChild(button);
+        });
+        learnerSuggestions.hidden = false;
+        learnerNameInput.setAttribute("aria-expanded", "true");
+      }
+
+      async function searchLearners(query, sequence) {
+        if (!supabaseClient) {
+          learnerLookupStatus.style.color = "#b91c1c";
+          learnerLookupStatus.textContent = "Learner search is unavailable. Please refresh and try again.";
+          return;
+        }
+        learnerLookupStatus.style.color = "#163a8a";
+        learnerLookupStatus.textContent = "Finding matching learners...";
+        try {
+          const { data, error } = await supabaseClient.rpc("ema_search_parent_learner_by_name", {
+            p_learner_name: query
+          });
+          if (error) throw error;
+          if (sequence !== learnerSearchSequence) return;
+          learnerMatches = Array.isArray(data) ? data : [];
+          renderLearnerSuggestions(learnerMatches);
+          learnerLookupStatus.style.color = learnerMatches.length ? "#166534" : "#b91c1c";
+          learnerLookupStatus.textContent = learnerMatches.length
+            ? `${learnerMatches.length} matching learner${learnerMatches.length === 1 ? "" : "s"} found. Select the correct name below.`
+            : "No matching active learner found. Try a different spelling or another part of the name.";
+        } catch (err) {
+          if (sequence !== learnerSearchSequence) return;
+          console.error("EMA learner type-ahead search failed:", err);
+          closeLearnerSuggestions();
+          learnerLookupStatus.style.color = "#b91c1c";
+          learnerLookupStatus.textContent = "We could not search learner records right now. Please try again shortly.";
+        }
+      }
+
+      learnerNameInput.addEventListener("input", () => {
+        const query = learnerNameInput.value.trim().replace(/\s+/g, " ");
+        clearLearnerMatch();
+        learnerLookupStatus.textContent = "";
+        learnerSearchSequence += 1;
+        const thisSearch = learnerSearchSequence;
+        if (learnerSearchTimer) clearTimeout(learnerSearchTimer);
+        if (query.length < 3) {
+          if (query.length > 0) {
+            learnerLookupStatus.style.color = "#64748b";
+            learnerLookupStatus.textContent = "Type at least 3 letters to see matching learners.";
+          }
+          return;
+        }
+        learnerSearchTimer = setTimeout(() => searchLearners(query, thisSearch), 350);
+      });
+
+      learnerNameInput.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeLearnerSuggestions();
+        if (event.key === "ArrowDown") {
+          const first = learnerSuggestions.querySelector("button");
+          if (first) { event.preventDefault(); first.focus(); }
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".learner-search-field")) closeLearnerSuggestions();
+      });
 
       let currentLang = "en";
 
@@ -1151,8 +1316,6 @@
         refreshStarText();
         const learnerNameInput = document.getElementById("learnerNameSearch");
         if (learnerNameInput) learnerNameInput.placeholder = t.learnerNamePlaceholder || translations.en.learnerNamePlaceholder;
-        if (verifyLearnerBtn && !verifyLearnerBtn.disabled) verifyLearnerBtn.textContent = t.findLearnerBtn || translations.en.findLearnerBtn;
-        if (learnerChoices && learnerChoices.options.length) learnerChoices.options[0].textContent = t.selectLearnerOption || translations.en.selectLearnerOption;
         statusEl.textContent = "";
       }
 
