@@ -213,6 +213,36 @@ nav a{font-size:13px}
  .ema-bottom-nav a{font-size:12px;padding:8px 10px}
 }
 
+
+/* PARENT FEEDBACK MANAGEMENT */
+.pf-section{background:#fff;border:1px solid #dbe4f0;border-radius:14px;padding:20px;margin:28px 0;box-shadow:0 3px 12px #001f6609}
+.pf-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.pf-toolbar input,.pf-toolbar select{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;min-width:180px;flex:1}
+.pf-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.pf-count{background:#f3f7ff;border:1px solid #dbe7fb;border-radius:9px;padding:10px 14px;color:#17366f;font-size:13px}
+.pf-count strong{font-size:19px;display:block}
+.pf-list{display:grid;gap:14px}
+.pf-card{border:1px solid #dbe4f0;border-left:5px solid #1565c0;border-radius:12px;padding:16px;background:#fff;min-width:0}
+.pf-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.pf-card h3{margin:0 0 6px;color:#001f66;font-size:18px}
+.pf-meta{color:#64748b;font-size:13px;line-height:1.55}
+.pf-rating{color:#b7791f;font-weight:900;letter-spacing:2px;font-size:19px;white-space:nowrap}
+.pf-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.pf-answer{background:#f8fbff;border:1px solid #e1eaf6;border-radius:9px;padding:11px;min-width:0;overflow-wrap:anywhere}
+.pf-answer strong{display:block;color:#17366f;font-size:12px;margin-bottom:5px}
+.pf-answer span{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pf-open-answers{margin:12px 0}
+.pf-open-answers summary{cursor:pointer;color:#16428c;font-weight:800;padding:8px 0}
+.pf-open-answers .pf-answer{margin:8px 0}
+.pf-admin-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0}
+.pf-admin-controls label{display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:5px}
+.pf-admin-controls select,.pf-admin-controls textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:white;min-width:0}
+.pf-admin-controls textarea{min-height:42px;resize:vertical}
+.pf-save-row{display:flex;justify-content:flex-end;gap:9px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pf-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;color:#64748b;background:#f8fafc}
+.pf-error{color:#b91c1c;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:12px}
+@media(max-width:650px){.pf-section{padding:14px}.pf-answer-grid{grid-template-columns:1fr}.pf-admin-controls{grid-template-columns:1fr}.pf-toolbar>*{width:100%}}
+
 </style>
 </head>
 
@@ -341,6 +371,30 @@ nav a{font-size:13px}
 <h2 class="portal-heading" id="requestsAnchor">Pending Mathematics Learner Requests</h2>
 <div id="pendingLearners"><div class="empty-state">Loading learner requests...</div></div>
 
+
+<section class="pf-section" id="parentFeedbackAnchor">
+  <div class="pf-card-head">
+    <div><h2 style="margin:0;color:#001f66">Parent Feedback &amp; Ratings</h2>
+    <p class="pf-meta">Private parent submissions. Only authorised administrators can view and manage these responses.</p></div>
+    <button type="button" class="ema-btn light" id="refreshParentFeedback">↻ Refresh Feedback</button>
+  </div>
+  <div class="pf-summary" id="parentFeedbackSummary">
+    <div class="pf-count"><strong>—</strong>Total submissions</div>
+    <div class="pf-count"><strong>—</strong>Pending</div>
+    <div class="pf-count"><strong>—</strong>Reviewed / Resolved</div>
+  </div>
+  <div class="pf-toolbar">
+    <input type="search" id="parentFeedbackSearch" placeholder="Search parent or learner..." aria-label="Search parent feedback">
+    <select id="parentFeedbackStatusFilter" aria-label="Filter feedback status">
+      <option value="all">All statuses</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option>
+    </select>
+    <select id="parentFeedbackPriorityFilter" aria-label="Filter feedback priority">
+      <option value="all">All priorities</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option>
+    </select>
+  </div>
+  <div id="parentFeedbackList" class="pf-list"><div class="pf-empty">Loading parent feedback...</div></div>
+</section>
+
 <h2 class="portal-heading" id="topicsAnchor">Mathematics Topics</h2>
 <div class="task-container">
 <div class="task-card">Algebra</div>
@@ -467,6 +521,7 @@ return;
 const db=EMA.db;
 const profile=await EMA.requireSession(["admin"]);
 if(!profile)return;
+const feedbackAdminProfile=profile;
 
 let editingId=null;
 let editingPublished=false;
@@ -1679,88 +1734,6 @@ function emaLoadLogo(){
  });
 }
 
-
-// ============================================================
-// EMA PDF PREVIEW + WHATSAPP HANDOFF
-// The PDF is previewed first. WhatsApp opens with the applicant's
-// number and a short introduction; the admin attaches the PDF manually.
-// ============================================================
-function emaPhoneForWhatsApp(raw){
- const digits=String(raw||"").replace(/\D/g,"");
- if(!digits)return "";
- if(digits.startsWith("00"))return digits.slice(2);
- if(digits.startsWith("0"))return "27"+digits.slice(1);
- return digits;
-}
-
-function emaOpenPdfPreview(pdfFile,learner,documentType="approved"){
- if(!pdfFile||!pdfFile.blob)throw new Error("The PDF preview could not be prepared.");
- const old=document.getElementById("emaPdfPreviewOverlay");
- if(old){const oldUrl=old.dataset.objectUrl;old.remove();if(oldUrl)URL.revokeObjectURL(oldUrl);}
- const objectUrl=URL.createObjectURL(pdfFile.blob);
- const overlay=document.createElement("div");
- overlay.id="emaPdfPreviewOverlay";
- overlay.dataset.objectUrl=objectUrl;
- overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(3,12,35,.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;";
- const panel=document.createElement("div");
- panel.style.cssText="width:min(100%,1000px);height:min(94vh,900px);background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 70px rgba(0,0,0,.35);";
- const header=document.createElement("div");
- header.style.cssText="padding:14px 18px;background:#001f66;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;";
- const heading=document.createElement("div");
- heading.innerHTML='<strong style="font-size:16px;display:block">PDF preview</strong><span style="font-size:12px;color:#ffe082">'+(documentType==="pending"?"Application acknowledgement":"Proof of Registration")+'</span>';
- const close=document.createElement("button");close.type="button";close.textContent="✕ Close";close.style.cssText="border:1px solid rgba(255,255,255,.65);background:transparent;color:#fff;border-radius:8px;padding:8px 13px;font-weight:700;cursor:pointer;";
- header.append(heading,close);
- const frame=document.createElement("iframe");frame.title="EMA PDF preview";frame.src=objectUrl;frame.style.cssText="border:0;flex:1;width:100%;min-height:0;background:#eef2f7;";
- const footer=document.createElement("div");footer.style.cssText="padding:13px 16px;border-top:1px solid #e5eaf2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
- const note=document.createElement("span");note.textContent="To send the PDF, download it, open WhatsApp, then attach this PDF before sending.";note.style.cssText="font-size:12px;color:#526078;flex:1 1 260px;";
- const buttons=document.createElement("div");buttons.style.cssText="display:flex;gap:9px;flex-wrap:wrap;";
- const download=document.createElement("button");download.type="button";download.textContent="⬇ Download PDF";download.style.cssText="border:0;background:#001f66;color:white;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;";
- const whatsapp=document.createElement("button");whatsapp.type="button";whatsapp.textContent="Open WhatsApp";whatsapp.style.cssText="border:0;background:#16834b;color:white;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;";
- download.addEventListener("click",()=>{const a=document.createElement("a");a.href=objectUrl;a.download=pdfFile.filename||"EMA_Learner_Document.pdf";document.body.appendChild(a);a.click();a.remove();});
- whatsapp.addEventListener("click",()=>{
-  const phone=emaPhoneForWhatsApp(learner?.whatsapp||learner?.phone||"");
-  if(!phone){alert("No WhatsApp number is saved for this learner. Check the learner's contact number first.");return;}
-  const message=documentType==="pending"
-   ? "Hello! Thank you for applying to Everything's Maths Academy. Your application has been received and is awaiting admin review. Your application acknowledgement PDF is ready. Please find it attached. Thank you!"
-   : "Hello! Welcome to Everything's Maths Academy. Your registration has been successfully approved. Your official Proof of Registration PDF is ready. Please find it attached. Thank you for choosing EMA. We look forward to supporting your academic journey!";
-  const url="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
-  window.open(url,"_blank","noopener,noreferrer");
- });
- buttons.append(download,whatsapp);footer.append(note,buttons);panel.append(header,frame,footer);overlay.appendChild(panel);document.body.appendChild(overlay);
- const closeModal=()=>{const url=overlay.dataset.objectUrl;overlay.remove();if(url)URL.revokeObjectURL(url);};
- close.addEventListener("click",closeModal);
- overlay.addEventListener("click",event=>{if(event.target===overlay)closeModal();});
-}
-
-async function emaGenerateApplicationAcknowledgement(learner){
- if(!learner)throw new Error("Applicant record not found.");
- if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("The PDF library could not load. Refresh the page and try again.");
- const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
- const W=210,blue=[0,31,102],gold=[218,170,0],ink=[38,50,56],pale=[241,246,253];
- const issued=emaIssueDate();const name=String(learner.full_name||"Applicant");
- const subjects=Array.isArray(learner.subject_access)?learner.subject_access:(String(learner.subject_access||"")==="Both"?["Mathematics","Physical Sciences"]:[learner.subject_access||"Not supplied"]);
- doc.setFillColor(...blue);doc.rect(0,0,W,39,"F");const logo=await emaLoadLogo();
- if(logo){try{doc.addImage(logo,"PNG",14,6,27,27,"ema-logo-ack","FAST");}catch(_){}}
- doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("EVERYTHING'S MATHS ACADEMY",W/2+9,17,{align:"center"});
- doc.setTextColor(255,215,0);doc.setFontSize(10);doc.text("APPLICATION ACKNOWLEDGEMENT",W/2+9,26,{align:"center"});
- doc.setDrawColor(...gold);doc.setLineWidth(1.2);doc.line(14,42,W-14,42);
- doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("REGISTRATION APPLICATION RECEIVED",W/2,55,{align:"center"});
- doc.setFillColor(...pale);doc.setDrawColor(205,216,232);doc.roundedRect(16,66,178,83,3,3,"FD");
- doc.setTextColor(...blue);doc.setFontSize(11);doc.text("APPLICANT INFORMATION",23,76);
- const rows=[["Full name",name],["Email address",learner.email||"Not supplied"],["WhatsApp number",learner.whatsapp||"Not supplied"],["Grade",learner.grade?"Grade "+learner.grade:"Not supplied"],["Requested subjects",subjects.join(" and ")],["Application date",learner.created_at?new Date(learner.created_at).toLocaleDateString("en-ZA"):issued]];
- let y=87;rows.forEach(([label,value])=>{doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...ink);doc.text(label+":",23,y);doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(String(value),125),67,y);y+=10;});
- doc.setDrawColor(...gold);doc.setLineWidth(.8);doc.roundedRect(16,160,178,42,3,3);
- doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("APPLICATION STATUS: AWAITING ADMIN APPROVAL",105,173,{align:"center"});
- doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...ink);doc.text("Your application has been received by Everything's Maths Academy.",105,183,{align:"center"});doc.text("Your learner account and student number will be issued after approval.",105,191,{align:"center"});
- const sx=13,sy=225,sw=184,sh=57;doc.setDrawColor(...blue);doc.setLineWidth(1.2);doc.rect(sx,sy,sw,sh);doc.setLineWidth(.65);doc.rect(sx+3,sy+3,sw-6,34);
- doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.text("EVERYTHING'S MATHS ACADEMY",W/2,sy+10,{align:"center"});
- if(logo){try{doc.addImage(logo,"PNG",W/2-7,sy+12,14,14,"ema-ack-stamp","FAST");}catch(_){}}
- doc.setFontSize(9);doc.text("APPLICATION RECEIVED",W/2,sy+32,{align:"center"});doc.setFontSize(8.5);doc.text("APPLICANT: "+name,W/2,sy+44,{align:"center"});doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("DATE: "+issued,W/2,sy+53,{align:"center"});
- doc.setTextColor(100,116,139);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.text("Generated electronically by Everything's Maths Academy",W/2,294,{align:"center"});
- const safeName=name.replace(/[^a-z0-9_-]+/gi,"_").replace(/^_+|_+$/g,"");
- return {blob:doc.output("blob"),filename:`EMA_Application_Acknowledgement_${safeName||"Applicant"}.pdf`};
-}
-
 async function generateLearnerProfilePDF(learner,credentials={}){
  if(!learner)throw new Error("Learner record not found.");
  if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("The PDF library could not load. Refresh the page and try again.");
@@ -1838,7 +1811,7 @@ async function generateLearnerProfilePDF(learner,credentials={}){
   doc.setTextColor(100,116,139);doc.setFont("helvetica","normal");doc.setFontSize(7.5);
   doc.text("Generated electronically by Everything's Maths Academy",W/2,294,{align:"center"});
   const safeName=name.replace(/[^a-z0-9_-]+/gi,"_").replace(/^_+|_+$/g,"");
-  return {blob:doc.output("blob"),filename:`EMA_Learner_Profile_${safeName||"Learner"}.pdf`};
+  doc.save(`EMA_Learner_Profile_${safeName||"Learner"}.pdf`);
  }catch(error){
   console.error("Learner profile PDF generation failed:",error);
   throw error;
@@ -1847,30 +1820,26 @@ async function generateLearnerProfilePDF(learner,credentials={}){
 
  // Existing directory records can still produce the same profile PDF.
  // Their initial passwords are deliberately not retrieved or recreated.
- async function generateProofOfRegistration(learnerId){
- const learner=directoryLearners.find(item=>item.id===learnerId);
- if(!learner){alert("Learner record not found. Refresh the directory and try again.");return;}
- try{
-  let whatsapp=learner.whatsapp||"";
-  if(!whatsapp&&learner.email){
-   const {data:registrations}=await db.from("pending_registrations").select("whatsapp")
-    .eq("email",learner.email).order("created_at",{ascending:false}).limit(1);
-   whatsapp=registrations?.[0]?.whatsapp||"";
-  }
-  const learnerForPdf={...learner,whatsapp};
-  const pdfFile=await generateLearnerProfilePDF(learnerForPdf,{});
-  emaOpenPdfPreview(pdfFile,learnerForPdf,"approved");
- }catch(error){alert("Could not generate the learner profile PDF: "+(error?.message||String(error)));}
-}
+ function generateProofOfRegistration(learnerId){
+  const learner=directoryLearners.find(item=>item.id===learnerId);
+  if(!learner){alert("Learner record not found. Refresh the directory and try again.");return;}
+  generateLearnerProfilePDF(learner,{}).catch(error=>{
+   console.error("Directory PDF error:",error);
+   alert("Could not generate the learner profile PDF: "+error.message);
+  });
+ }
+
 
 async function promoteLearner(learnerId){
 const learner=directoryLearners.find(item=>item.id===learnerId);
 if(!learner)return;
+
 const oldGrade=Number(learner.grade);
 const newGrade=oldGrade+1;
+
 if(![10,11].includes(oldGrade)){
- alert("Only Grade 10 and Grade 11 learners can be promoted.");
- return;
+alert("Only Grade 10 and Grade 11 learners can be promoted.");
+return;
 }
 
 const confirmed=confirm(
@@ -2085,24 +2054,6 @@ async function loadPendingLearners(){
         reject.className = "ema-btn red";
         reject.textContent = "✕ Reject";
 
-        const acknowledgement = document.createElement("button");
-        acknowledgement.type = "button";
-        acknowledgement.className = "ema-btn light";
-        acknowledgement.textContent = "View Application PDF";
-        acknowledgement.addEventListener("click", async () => {
-            acknowledgement.disabled = true;
-            acknowledgement.textContent = "Preparing PDF...";
-            try {
-                const pdfFile = await emaGenerateApplicationAcknowledgement(learner);
-                emaOpenPdfPreview(pdfFile, learner, "pending");
-            } catch(error) {
-                alert("Could not create the application acknowledgement: " + (error?.message || String(error)));
-            } finally {
-                acknowledgement.disabled = false;
-                acknowledgement.textContent = "View Application PDF";
-            }
-        });
-
         async function processRequest(action){
             const verb = action === "approve" ? "Approve" : "Reject";
 
@@ -2173,7 +2124,7 @@ if (!result || result.success !== true) {
                         );
                     }
 
-                    const pdfLearner = {
+                    await generateLearnerProfilePDF({
                         ...learner,
                         username: credentials.username,
                         email: credentials.email,
@@ -2181,12 +2132,12 @@ if (!result || result.success !== true) {
                         subject_access: learner.subject_access === "Both"
                             ? ["Mathematics", "Physical Sciences"]
                             : ["Mathematics"]
-                    };
-                    const pdfFile = await generateLearnerProfilePDF(pdfLearner, {
+                    }, {
                         ...credentials,
                         requireCompleteCredentials: true
                     });
-                    emaOpenPdfPreview(pdfFile, {...pdfLearner, whatsapp: learner.whatsapp}, "approved");
+
+                    alert("Learner approved successfully. The Mathematics learner profile PDF has been generated and downloaded.");
                 }else{
                     alert("Learner registration rejected.");
                 }
@@ -2213,7 +2164,7 @@ if (!result || result.success !== true) {
         approve.addEventListener("click", () => processRequest("approve"));
         reject.addEventListener("click", () => processRequest("reject"));
 
-        actions.append(acknowledgement, approve, reject);
+        actions.append(approve, reject);
         card.append(heading, details, viewButton, detailBox, actions);
         container.appendChild(card);
     });
@@ -2374,6 +2325,108 @@ container.appendChild(card);
 });
 }
 
+
+// PARENT FEEDBACK: administrator-only access is enforced by the parent_feedback RLS policies.
+let parentFeedbackRows = [];
+const parentFeedbackText = (value) => String(value ?? "").trim() || "No response provided.";
+const parentFeedbackLabels = {
+  improvement: {yes_clearly:"Yes, clearly", somewhat:"Somewhat / Early signs", not_yet:"Not yet"},
+  tutor_support: {yes_always:"Yes, consistently", mostly:"Mostly, with minor gaps", no:"No, needs improvement"},
+  recommend: {yes:"Yes", maybe:"Maybe", no:"No"},
+  language: {en:"English",ts:"itsonga",af:"Afrikaans",zu:"isiZulu",st:"Sesotho",tn:"Setswana"}
+};
+function renderParentFeedback(){
+  const host=$("parentFeedbackList");
+  if(!host)return;
+  const term=( $("parentFeedbackSearch")?.value || "" ).trim().toLowerCase();
+  const statusFilter=$("parentFeedbackStatusFilter")?.value || "all";
+  const priorityFilter=$("parentFeedbackPriorityFilter")?.value || "all";
+  const rows=parentFeedbackRows.filter(row=>{
+    const haystack=[row.parent_name,row.learner_grade_subject,row.admin_notes].join(" ").toLowerCase();
+    return (!term||haystack.includes(term)) && (statusFilter==="all"||row.status===statusFilter) && (priorityFilter==="all"||row.priority===priorityFilter);
+  });
+  const total=parentFeedbackRows.length;
+  const pending=parentFeedbackRows.filter(r=>r.status==="pending").length;
+  const done=parentFeedbackRows.filter(r=>r.status==="reviewed"||r.status==="resolved").length;
+  $("parentFeedbackSummary").innerHTML=`<div class="pf-count"><strong>${total}</strong>Total submissions</div><div class="pf-count"><strong>${pending}</strong>Pending</div><div class="pf-count"><strong>${done}</strong>Reviewed / Resolved</div>`;
+  if(!rows.length){host.innerHTML='<div class="pf-empty">No parent feedback matches this filter.</div>';return;}
+  const openLabels=[
+    ["positiveChange","O1 · Biggest positive change"],
+    ["shortcomings","O2 · Where we fell short"],
+    ["remainingChallenges","O3 · Remaining learner challenges"],
+    ["communicationAndAffordability","O4 · Communication and affordability"],
+    ["oneChangeToMake","O5 · One suggested change"],
+    ["honestMessageToLeadership","O6 · Message to academy leadership"]
+  ];
+  host.innerHTML=rows.map(row=>{
+    const a=row.answers||{};
+    const date=row.created_at?new Date(row.created_at).toLocaleString():"Date unavailable";
+    const stars="★".repeat(Number(row.rating)||0)+"☆".repeat(5-(Number(row.rating)||0));
+    const language=parentFeedbackLabels.language[row.language]||row.language||"Unknown";
+    const openAnswers=openLabels.map(([key,label])=>`<div class="pf-answer"><strong>${label}</strong><span>${escapeHTML(parentFeedbackText(a[key]))}</span></div>`).join("");
+    return `<article class="pf-card" data-feedback-id="${escapeHTML(row.id)}">
+      <div class="pf-card-head"><div><h3>${escapeHTML(row.parent_name)}</h3><div class="pf-meta">${escapeHTML(row.learner_grade_subject||"Learner details not supplied")} · ${escapeHTML(language)} · Submitted ${escapeHTML(date)}</div></div><div class="pf-rating" title="${Number(row.rating)||0} out of 5">${stars}</div></div>
+      <div class="pf-answer-grid">
+        <div class="pf-answer"><strong>Q2 · Improvement</strong><span>${escapeHTML(parentFeedbackLabels.improvement[row.improvement]||row.improvement)}</span></div>
+        <div class="pf-answer"><strong>Q3 · Tutor support</strong><span>${escapeHTML(parentFeedbackLabels.tutor_support[row.tutor_support]||row.tutor_support)}</span></div>
+        <div class="pf-answer"><strong>Q4 · Would recommend</strong><span>${escapeHTML(parentFeedbackLabels.recommend[row.recommend]||row.recommend)}</span></div>
+        <div class="pf-answer"><strong>Overall rating</strong><span>${Number(row.rating)||0} / 5 stars</span></div>
+      </div>
+      <details class="pf-open-answers"><summary>Read the six written responses</summary>${openAnswers}</details>
+      <div class="pf-admin-controls">
+        <div><label>Status</label><select class="pf-status"><option value="pending" ${row.status==="pending"?"selected":""}>Pending</option><option value="reviewed" ${row.status==="reviewed"?"selected":""}>Reviewed</option><option value="resolved" ${row.status==="resolved"?"selected":""}>Resolved</option></select></div>
+        <div><label>Priority</label><select class="pf-priority"><option value="normal" ${row.priority==="normal"?"selected":""}>Normal</option><option value="high" ${row.priority==="high"?"selected":""}>High</option><option value="urgent" ${row.priority==="urgent"?"selected":""}>Urgent</option></select></div>
+        <div><label>Administrator notes</label><textarea class="pf-notes" placeholder="Private admin notes...">${escapeHTML(row.admin_notes||"")}</textarea></div>
+      </div>
+      <div class="pf-save-row"><span class="pf-meta pf-save-message" aria-live="polite"></span><button type="button" class="ema-btn green" data-save-feedback="${escapeHTML(row.id)}">Save Update</button></div>
+    </article>`;
+  }).join("");
+}
+async function loadParentFeedback(){
+  const host=$("parentFeedbackList");
+  if(host)host.innerHTML='<div class="pf-empty">Loading parent feedback...</div>';
+  const {data,error}=await db.from("parent_feedback").select("*").order("created_at",{ascending:false}).limit(150);
+  if(error){
+    if(host)host.innerHTML=`<div class="pf-error">Could not load parent feedback: ${escapeHTML(error.message)}</div>`;
+    console.error("Parent feedback load failed:",error);
+    return;
+  }
+  parentFeedbackRows=data||[];
+  renderParentFeedback();
+}
+$("refreshParentFeedback")?.addEventListener("click",loadParentFeedback);
+$("parentFeedbackSearch")?.addEventListener("input",renderParentFeedback);
+$("parentFeedbackStatusFilter")?.addEventListener("change",renderParentFeedback);
+$("parentFeedbackPriorityFilter")?.addEventListener("change",renderParentFeedback);
+$("parentFeedbackList")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-save-feedback]");
+  if(!button)return;
+  const card=button.closest("[data-feedback-id]");
+  const id=button.dataset.saveFeedback;
+  const status=card.querySelector(".pf-status").value;
+  const priority=card.querySelector(".pf-priority").value;
+  const adminNotes=card.querySelector(".pf-notes").value.trim();
+  const message=card.querySelector(".pf-save-message");
+  button.disabled=true;
+  if(message)message.textContent="Saving...";
+  const reviewed=status==="pending"?null:new Date().toISOString();
+  const {data:updatedRow,error}=await db.from("parent_feedback").update({
+    status,priority,admin_notes:adminNotes||null,
+    reviewed_by:status==="pending"?null:(feedbackAdminProfile?.id||null),
+    reviewed_at:reviewed
+  }).eq("id",id).select("id").maybeSingle();
+  button.disabled=false;
+  if(error||!updatedRow){if(message)message.textContent="Save failed: "+(error?.message||"No row was updated. Check administrator access.");return;}
+  const row=parentFeedbackRows.find(r=>r.id===id);
+  if(row){row.status=status;row.priority=priority;row.admin_notes=adminNotes||null;}
+  if(message)message.textContent="Saved successfully.";
+  const total=parentFeedbackRows.length;
+  const pending=parentFeedbackRows.filter(r=>r.status==="pending").length;
+  const done=parentFeedbackRows.filter(r=>r.status==="reviewed"||r.status==="resolved").length;
+  $("parentFeedbackSummary").innerHTML=`<div class="pf-count"><strong>${total}</strong>Total submissions</div><div class="pf-count"><strong>${pending}</strong>Pending</div><div class="pf-count"><strong>${done}</strong>Reviewed / Resolved</div>`;
+});
+
+
 // ============================================================
 // LOAD EVERYTHING
 // ============================================================
@@ -2385,7 +2438,8 @@ loadLearnerDirectory(),
 loadPendingLearners(),
 loadAssessments(),
 loadResources(),
-loadAnnouncements()
+loadAnnouncements(),
+loadParentFeedback()
 ]);
 }
 
@@ -2398,6 +2452,7 @@ await loadAttendanceRegister();
 <nav class="ema-bottom-nav" aria-label="Mathematics Admin quick navigation">
  <div class="nav-inner">
   <a href="#attendanceRegister">Attendance</a>
+  <a href="#parentFeedbackAnchor">Parent Feedback</a>
   <a href="#examLibrary">Assessments</a>
   <a href="#requestsAnchor">Requests</a>
   <a href="#directoryAnchor">Learners</a>
