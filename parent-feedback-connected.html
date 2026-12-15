@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#001f66" />
+  <title>Parent Feedback Form</title>
+  <link rel="icon" type="image/png" href="logo.png.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #eef3ff;
+    }
+
+    .ema-feedback-section {
+      --royal-primary: #163a8a;
+      --royal-dark: #0c2254;
+      --royal-soft: #eef3ff;
+      --royal-tint: #f7f9ff;
+      --royal-line: #c8d7fa;
+      --star-gold: #f59e0b;
+      --star-muted: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--royal-soft) 0%, #ffffff 100%);
+      padding: 2.5rem 1rem;
+      min-height: 100vh;
+      color: var(--ink);
+    }
+
+    .ema-feedback-card {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--royal-line);
+      border-top: 6px solid var(--royal-primary);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 14px 34px rgba(22, 58, 138, 0.09);
+    }
+
+    .ema-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--royal-line);
+    }
+
+    .ema-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .ema-logo {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid var(--royal-line);
+      background: var(--royal-soft);
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .ema-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-primary);
+      background: var(--royal-soft);
+      border: 1px solid var(--royal-line);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+
+    .ema-header h2 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: var(--royal-dark);
+    }
+
+    .ema-lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--royal-soft);
+      border: 1px solid var(--royal-line);
+      padding: 0.5rem 0.8rem;
+      border-radius: 10px;
+    }
+
+    .ema-lang-switcher label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--royal-dark);
+    }
+
+    .ema-lang-switcher select {
+      border: 1px solid var(--royal-primary);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--royal-dark);
+      font-weight: 600;
+      padding: 0.4rem 0.65rem;
+      cursor: pointer;
+    }
+
+    .ema-subtitle {
+      color: var(--muted);
+      margin: 1.1rem 0 1.65rem;
+      line-height: 1.6;
+    }
+
+    .ema-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.65rem;
+    }
+
+    .ema-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .ema-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .ema-field label {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .ema-req {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .ema-part-box {
+      background: var(--royal-tint);
+      border: 1px solid var(--royal-line);
+      border-radius: 12px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .ema-part-heading {
+      margin: 0;
+      color: var(--royal-primary);
+      font-size: 1.15rem;
+    }
+
+    .ema-part-note {
+      margin: -0.4rem 0 0.2rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .ema-q-card {
+      background: #ffffff;
+      border: 1px solid var(--royal-line);
+      border-radius: 10px;
+      padding: 1.05rem 1.1rem;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .ema-q-card legend,
+    .ema-q-card > label {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--ink);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      line-height: 1.5;
+    }
+
+    .ema-q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--royal-primary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ema-star-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .ema-stars {
+      display: inline-flex;
+      flex-direction: row-reverse;
+      gap: 0.3rem;
+    }
+
+    .ema-stars input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ema-stars label {
+      font-size: 2.2rem;
+      line-height: 1;
+      color: var(--star-muted);
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+      user-select: none;
+    }
+
+    .ema-stars label:hover,
+    .ema-stars label:hover ~ label,
+    .ema-stars input[type="radio"]:checked ~ label {
+      color: var(--star-gold);
+    }
+
+    .ema-stars label:hover {
+      transform: scale(1.12);
+    }
+
+    .ema-star-readout {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--royal-primary);
+    }
+
+    .ema-choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem 1.35rem;
+    }
+
+    .ema-choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .ema-choice input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--royal-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ema-field input,
+    .ema-q-card textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.8rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .ema-q-card textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .ema-field input:focus,
+    .ema-q-card textarea:focus {
+      outline: none;
+      border-color: var(--royal-primary);
+      box-shadow: 0 0 0 3px rgba(22, 58, 138, 0.15);
+    }
+
+    .ema-submit-btn {
+      background: var(--royal-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 1rem 1.5rem;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .ema-submit-btn:hover {
+      background: var(--royal-dark);
+    }
+
+    .ema-status {
+      margin: 0;
+      font-weight: 600;
+      font-size: 0.96rem;
+      min-height: 1.4em;
+    }
+
+    /* Mobile Resizing: Longer, taller, more breathable layout on phones */
+    @media (max-width: 640px) {
+      .ema-feedback-section {
+        padding: 1rem 0.65rem 3rem;
+      }
+
+      .ema-feedback-card {
+        padding: 1.6rem 1.15rem 2.25rem;
+        border-radius: 14px;
+      }
+
+      .ema-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.1rem;
+        padding-bottom: 1.35rem;
+      }
+
+      .ema-brand-row {
+        align-items: flex-start;
+      }
+
+      .ema-header h2 {
+        font-size: 1.42rem;
+        line-height: 1.3;
+      }
+
+      .ema-lang-switcher {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.7rem 0.85rem;
+      }
+
+      .ema-lang-switcher select {
+        flex: 1;
+        max-width: 65%;
+        min-height: 44px;
+        font-size: 1rem;
+      }
+
+      .ema-subtitle {
+        margin: 1.25rem 0 1.85rem;
+        font-size: 0.98rem;
+        line-height: 1.65;
+      }
+
+      .ema-form {
+        gap: 2rem;
+      }
+
+      .ema-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 1.35rem;
+      }
+
+      .ema-field input {
+        min-height: 52px;
+        padding: 0.9rem 0.95rem;
+        font-size: 1rem;
+      }
+
+      .ema-part-box {
+        padding: 1.4rem 0.95rem;
+        gap: 1.45rem;
+      }
+
+      .ema-q-card {
+        padding: 1.35rem 1rem;
+        gap: 1rem;
+      }
+
+      .ema-star-controls {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+      }
+
+      .ema-stars label {
+        font-size: 2.55rem;
+        padding: 0.15rem 0.2rem;
+      }
+
+      .ema-choice-group {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .ema-choice {
+        width: 100%;
+        min-height: 48px;
+        padding: 0.7rem 0.85rem;
+        border: 1px solid var(--royal-line);
+        border-radius: 8px;
+        background: var(--royal-tint);
+        font-size: 0.98rem;
+      }
+
+      .ema-q-card textarea {
+        min-height: 155px;
+        padding: 0.95rem;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .ema-submit-btn {
+        width: 100%;
+        min-height: 56px;
+        padding: 1.15rem 1.5rem;
+        font-size: 1.06rem;
+        margin-top: 0.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="parent-feedback" class="ema-feedback-section" aria-labelledby="emaFeedbackTitle">
+    <div class="ema-feedback-card">
+      <header class="ema-header">
+        <div class="ema-brand-row">
+          <img
+            src="logo.png.png"
+            alt="Everything's Maths Academy Logo"
+            class="ema-logo"
+            onerror="this.style.display='none';"
+          />
+          <div>
+            <span class="ema-badge" data-i18n="badge">Everything's Maths Academy • Maths &amp; Physical Sciences</span>
+            <h2 id="emaFeedbackTitle" data-i18n="title">Parent Feedback &amp; Rating</h2>
+          </div>
+        </div>
+
+        <div class="ema-lang-switcher">
+          <label for="emaLangSelect" data-i18n="langLabel">Language:</label>
+          <select id="emaLangSelect" aria-label="Select form language">
+            <option value="en" selected>English</option>
+            <option value="ts">Xitsonga</option>
+            <option value="af">Afrikaans</option>
+            <option value="zu">IsiZulu</option>
+            <option value="st">Sesotho</option>
+            <option value="tn">Setswana</option>
+          </select>
+        </div>
+      </header>
+
+      <p class="ema-subtitle" data-i18n="subtitle">
+        Your honest feedback helps us keep improving live online tutoring for learners across South Africa.
+      </p>
+
+      <form id="emaParentFeedbackForm" class="ema-form" novalidate>
+        <!-- Parent Details -->
+        <div class="ema-grid-2">
+          <div class="ema-field">
+            <label for="parentName">
+              <span data-i18n="parentNameLabel">Parent / Guardian Name</span> <span class="ema-req">*</span>
+            </label>
+            <input
+              type="text"
+              id="parentName"
+              name="parentName"
+              data-i18n-placeholder="parentNamePlaceholder"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+
+          <div class="ema-field">
+            <label for="learnerGradeSubject">
+              <span data-i18n="gradeSubjectLabel">Learner Grade &amp; Subject(s)</span>
+            </label>
+            <input
+              type="text"
+              id="learnerGradeSubject"
+              name="learnerGradeSubject"
+              data-i18n-placeholder="gradeSubjectPlaceholder"
+              placeholder="e.g., Grade 11 — Maths &amp; Physical Sciences"
+            />
+          </div>
+        </div>
+
+        <!-- PART 1: 4 SPECIFIC QUESTIONS -->
+        <div class="ema-part-box">
+          <h3 class="ema-part-heading" data-i18n="part1Heading">1. Specific Questions (4 Required)</h3>
+
+          <!-- Specific Question 1: Star Rating -->
+          <fieldset class="ema-q-card ema-star-box">
+            <legend>
+              <span class="ema-q-num">Q1</span>
+              <span data-i18n="sq1Label">Overall, what star rating would you give Everything's Maths Academy?</span>
+              <span class="ema-req">*</span>
+            </legend>
+            <div class="ema-star-controls">
+              <div class="ema-stars" role="radiogroup" aria-label="Star rating from 1 to 5">
+                <input type="radio" id="emaStar5" name="starRating" value="5" />
+                <label for="emaStar5" title="5 stars">★</label>
+
+                <input type="radio" id="emaStar4" name="starRating" value="4" />
+                <label for="emaStar4" title="4 stars">★</label>
+
+                <input type="radio" id="emaStar3" name="starRating" value="3" />
+                <label for="emaStar3" title="3 stars">★</label>
+
+                <input type="radio" id="emaStar2" name="starRating" value="2" />
+                <label for="emaStar2" title="2 stars">★</label>
+
+                <input type="radio" id="emaStar1" name="starRating" value="1" />
+                <label for="emaStar1" title="1 star">★</label>
+              </div>
+              <span id="emaStarText" class="ema-star-readout" data-i18n="selectStarText">No star rating selected yet</span>
+            </div>
+          </fieldset>
+
+          <!-- Specific Question 2: Improvement in Understanding / Marks -->
+          <fieldset class="ema-q-card">
+            <legend>
+              <span class="ema-q-num">Q2</span>
+              <span data-i18n="sq2Label">Have you seen improvement in your child's understanding, confidence, or marks?</span>
+              <span class="ema-req">*</span>
+            </legend>
+            <div class="ema-choice-group">
+              <label class="ema-choice">
+                <input type="radio" name="improvement" value="yes_clearly" />
+                <span data-i18n="optYesClearly">Yes, clearly</span>
+              </label>
+              <label class="ema-choice">
+                <input type="radio" name="improvement" value="somewhat" />
+                <span data-i18n="optSomewhat">Somewhat / Early signs</span>
+              </label>
+              <label class="ema-choice">
+                <input type="radio" name="improvement" value="not_yet" />
+                <span data-i18n="optNotYet">Not yet</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Specific Question 3: Tutor Support & Lesson Accessibility -->
+          <fieldset class="ema-q-card">
+            <legend>
+              <span class="ema-q-num">Q3</span>
+              <span data-i18n="sq3Label">Are the live lessons, explanations, and tutor support easy for your child to follow?</span>
+              <span class="ema-req">*</span>
+            </legend>
+            <div class="ema-choice-group">
+              <label class="ema-choice">
+                <input type="radio" name="tutorSupport" value="yes_always" />
+                <span data-i18n="optYesAlways">Yes, consistently</span>
+              </label>
+              <label class="ema-choice">
+                <input type="radio" name="tutorSupport" value="mostly" />
+                <span data-i18n="optMostly">Mostly, with minor gaps</span>
+              </label>
+              <label class="ema-choice">
+                <input type="radio" name="tutorSupport" value="no" />
+                <span data-i18n="optNo">No, needs improvement</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Specific Question 4: Would You Recommend -->
+          <fieldset class="ema-q-card">
+            <legend>
+              <span class="ema-q-num">Q4</span>
+              <span data-i18n="sq4Label">Would you recommend Everything's Maths Academy to other parents and learners?</span>
+              <span class="ema-req">*</span>
+            </legend>
+            <div class="ema-choice-group">
+              <label class="ema-choice">
+                <input type="radio" name="recommend" value="yes" />
+                <span data-i18n="optYes">Yes</span>
+              </label>
+              <label class="ema-choice">
+                <input type="radio" name="recommend" value="maybe" />
+                <span data-i18n="optMaybe">Maybe</span>
+              </label>
+              <label class="ema-choice">
+                <input type="radio" name="recommend" value="no" />
+                <span data-i18n="optNoSimple">No</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- PART 2: 6 OPEN-ENDED & HONEST QUESTIONS -->
+        <div class="ema-part-box">
+          <h3 class="ema-part-heading" data-i18n="part2Heading">2. Open-Ended &amp; Honest Questions (6 Questions)</h3>
+          <p class="ema-part-note" data-i18n="part2Note">
+            Please be completely honest—your candid answers help us fix real challenges and build on what works.
+          </p>
+
+          <div class="ema-q-card">
+            <label for="oq1">
+              <span class="ema-q-num">O1</span>
+              <span data-i18n="oq1Label">Honestly, what has been the biggest positive change you have noticed in your child since joining?</span>
+            </label>
+            <textarea id="oq1" name="oq1" rows="5" data-i18n-placeholder="openPlaceholder" placeholder="Write your honest answer here..."></textarea>
+          </div>
+
+          <div class="ema-q-card">
+            <label for="oq2">
+              <span class="ema-q-num">O2</span>
+              <span data-i18n="oq2Label">Where have we fallen short or struggled to meet your expectations as a parent?</span>
+            </label>
+            <textarea id="oq2" name="oq2" rows="5" data-i18n-placeholder="openPlaceholder" placeholder="Write your honest answer here..."></textarea>
+          </div>
+
+          <div class="ema-q-card">
+            <label for="oq3">
+              <span class="ema-q-num">O3</span>
+              <span data-i18n="oq3Label">What challenges does your child still face in Mathematics or Physical Sciences?</span>
+            </label>
+            <textarea id="oq3" name="oq3" rows="5" data-i18n-placeholder="openPlaceholder" placeholder="Write your honest answer here..."></textarea>
+          </div>
+
+          <div class="ema-q-card">
+            <label for="oq4">
+              <span class="ema-q-num">O4</span>
+              <span data-i18n="oq4Label">How do you feel about our communication, updates, and affordability?</span>
+            </label>
+            <textarea id="oq4" name="oq4" rows="5" data-i18n-placeholder="openPlaceholder" placeholder="Write your honest answer here..."></textarea>
+          </div>
+
+          <div class="ema-q-card">
+            <label for="oq5">
+              <span class="ema-q-num">O5</span>
+              <span data-i18n="oq5Label">If you could change one thing about how the academy runs lessons or supports learners, what would it be?</span>
+            </label>
+            <textarea id="oq5" name="oq5" rows="5" data-i18n-placeholder="openPlaceholder" placeholder="Write your honest answer here..."></textarea>
+          </div>
+
+          <div class="ema-q-card">
+            <label for="oq6">
+              <span class="ema-q-num">O6</span>
+              <span data-i18n="oq6Label">Is there anything else you want to tell the academy leadership honestly before we move forward?</span>
+            </label>
+            <textarea id="oq6" name="oq6" rows="5" data-i18n-placeholder="openPlaceholder" placeholder="Write your honest answer here..."></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="ema-submit-btn" data-i18n="submitBtn">Submit Parent Feedback</button>
+        <p id="emaFormStatus" class="ema-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const translations = {
+        en: {
+          badge: "Everything's Maths Academy • Maths & Physical Sciences",
+          title: "Parent Feedback & Rating",
+          langLabel: "Language:",
+          subtitle: "Your honest feedback helps us keep improving live online tutoring for learners across South Africa.",
+          parentNameLabel: "Parent / Guardian Name",
+          parentNamePlaceholder: "Enter your full name",
+          gradeSubjectLabel: "Learner Grade & Subject(s)",
+          gradeSubjectPlaceholder: "e.g., Grade 11 — Maths & Physical Sciences",
+          part1Heading: "1. Specific Questions (4 Required)",
+          sq1Label: "Overall, what star rating would you give Everything's Maths Academy?",
+          selectStarText: "No star rating selected yet",
+          starSelected: (n) => `${n} / 5 stars selected`,
+          sq2Label: "Have you seen improvement in your child's understanding, confidence, or marks?",
+          optYesClearly: "Yes, clearly",
+          optSomewhat: "Somewhat / Early signs",
+          optNotYet: "Not yet",
+          sq3Label: "Are the live lessons, explanations, and tutor support easy for your child to follow?",
+          optYesAlways: "Yes, consistently",
+          optMostly: "Mostly, with minor gaps",
+          optNo: "No, needs improvement",
+          sq4Label: "Would you recommend Everything's Maths Academy to other parents and learners?",
+          optYes: "Yes",
+          optMaybe: "Maybe",
+          optNoSimple: "No",
+          part2Heading: "2. Open-Ended & Honest Questions (6 Questions)",
+          part2Note: "Please be completely honest—your candid answers help us fix real challenges and build on what works.",
+          oq1Label: "Honestly, what has been the biggest positive change you have noticed in your child since joining?",
+          oq2Label: "Where have we fallen short or struggled to meet your expectations as a parent?",
+          oq3Label: "What challenges does your child still face in Mathematics or Physical Sciences?",
+          oq4Label: "How do you feel about our communication, updates, and affordability?",
+          oq5Label: "If you could change one thing about how the academy runs lessons or supports learners, what would it be?",
+          oq6Label: "Is there anything else you want to tell the academy leadership honestly before we move forward?",
+          openPlaceholder: "Write your honest answer here...",
+          submitBtn: "Submit Parent Feedback",
+          errName: "Please enter your name before answering.",
+          errQ1: "Please select a star rating for Question 1.",
+          errQ2: "Please answer Question 2.",
+          errQ3: "Please answer Question 3.",
+          errQ4: "Please answer Question 4.",
+          successMsg: (name, stars) => `Thank you, ${name}! Your feedback (${stars}/5 stars) has been recorded.`
+        },
+        ts: {
+          badge: "Everything's Maths Academy • Tinhlayo na Sayense ya Ntumbuluko",
+          title: "Mavonelo ya Vatswari na Mpimo wa Tinyeleti",
+          langLabel: "Ririmi:",
+          subtitle: "Mavonelo ya n'wina yo tshembeka ya hi pfuna ku antswisa dyondzo ya le ka inthanete eka vadyondzi va Afrika-Dzonga hinkwaro.",
+          parentNameLabel: "Vito ra Mutswari / Muhlayisi",
+          parentNamePlaceholder: "Tsala vito ra wena hi ku hetiseka",
+          gradeSubjectLabel: "Giredi ya Mudyondzi na Tidyondzo",
+          gradeSubjectPlaceholder: "xik. Giredi 11 — Tinhlayo na Sayense ya Ntumbuluko",
+          part1Heading: "1. Swivutiso swo Kongoma (4 leswi Bohaka)",
+          sq1Label: "Hi ku angarhela, xana u nga nyika Everything's Maths Academy tinyeleti tingani?",
+          selectStarText: "A ku si hlawuriwa tinyeleti",
+          starSelected: (n) => `Ku hlawuriwile tinyeleti ta ${n} / 5`,
+          sq2Label: "Xana u vonile ku antswa eka matwisiselo, ku titshemba kumbe timaraka ta n'wana wa wena?",
+          optYesClearly: "Ina, swi le rivaleni",
+          optSomewhat: "Switsongo / Swikombiso swo sungula",
+          optNotYet: "A swi si vonaka",
+          sq3Label: "Xana tidyondzo ta le ka inthanete, tinhlamuselo na mpfuno wa mudyondzisi swa olova ku landzeleriwa hi n'wana wa wena?",
+          optYesAlways: "Ina, nkarhi hinkwawo",
+          optMostly: "Hakanyingi, ku na swiphiqo switsongo",
+          optNo: "E-e, swi lava ku antswisiwa",
+          sq4Label: "Xana u nga bumabumela Everything's Maths Academy eka vatswari van'wana na vadyondzi?",
+          optYes: "Ina",
+          optMaybe: "Kumbexana",
+          optNoSimple: "E-e",
+          part2Heading: "2. Swivutiso swo Pfuleka na swo Tshembeka (Swivutiso swa 6)",
+          part2Note: "Hi kombela u vulavula ntiyiso hi ku hetiseka—tinhlamulo ta wena to tshembeka ti hi pfuna ku lulamisa mintlhontlho ya xiviri.",
+          oq1Label: "Hi ntiyiso, hi wihi ncincano lowukulu lowunene lowu u wu voneke eka n'wana wa wena ku sukela loko a joyinile?",
+          oq2Label: "Hi kwihi laha hi tsandzekeke kumbe hi karhateke ku fikelela leswi a wu swi languterile tanihi mutswari?",
+          oq3Label: "Hi yihi mintlhontlho leyi n'wana wa wena a ha langutanaka na yona eka Tinhlayo kumbe Sayense ya Ntumbuluko?",
+          oq4Label: "Xana u titwa njhani hi mavulavulelo ya hina, mahungu yo huma eka hina na ku fikeleleka ka tihakelo?",
+          oq5Label: "Loko a wu ta cinca nchumu wun'we eka ndlela leyi xikolo xi fambisaka tidyondzo kumbe xi seketelaka vadyondzi ha yona, a ku ta va yini?",
+          oq6Label: "Xana ku na swin'wana leswi u lavaka ku swi byela varhangeri va xikolo hi ku tshembeka hi nga si ya emahlweni?",
+          openPlaceholder: "Tsala nhlamulo ya wena ya ntiyiso laha...",
+          submitBtn: "Rhumela Mavonelo ya Mutswari",
+          errName: "Hi kombela u nghenisa vito ra wena u nga si hlamula.",
+          errQ1: "Hi kombela u hlawula mpimo wa tinyeleti eka Xivutiso xa 1.",
+          errQ2: "Hi kombela u hlamula Xivutiso xa 2.",
+          errQ3: "Hi kombela u hlamula Xivutiso xa 3.",
+          errQ4: "Hi kombela u hlamula Xivutiso xa 4.",
+          successMsg: (name, stars) => `Ha khensa, ${name}! Mavonelo ya wena (tinyeleti ta ${stars}/5) ya hlayisiwile.`
+        },
+        af: {
+          badge: "Everything's Maths Academy • Wiskunde & Fisiese Wetenskappe",
+          title: "Ouers se Terugvoer & Gradering",
+          langLabel: "Taal:",
+          subtitle: "Jou eerlike terugvoer help ons om aanlyn onderrig vir leerders regoor Suid-Afrika te verbeter.",
+          parentNameLabel: "Ouer / Voog se Naam",
+          parentNamePlaceholder: "Tik jou volle naam in",
+          gradeSubjectLabel: "Leerder se Graad & Vak(ke)",
+          gradeSubjectPlaceholder: "bv. Graad 11 — Wiskunde & Fisiese Wetenskappe",
+          part1Heading: "1. Spesifieke Vrae (4 Verpligtend)",
+          sq1Label: "Watter stergradering gee jy in die geheel vir Everything's Maths Academy?",
+          selectStarText: "Nog geen stergradering gekies nie",
+          starSelected: (n) => `${n} / 5 sterre gekies`,
+          sq2Label: "Het jy verbetering gesien in jou kind se begrip, selfvertroue of punte?",
+          optYesClearly: "Ja, duidelik",
+          optSomewhat: "Tot 'n mate / Vroeë tekens",
+          optNotYet: "Nog nie",
+          sq3Label: "Is die regstreekse klasse, verduidelikings en tutorondersteuning maklik vir jou kind om te volg?",
+          optYesAlways: "Ja, deurgaans",
+          optMostly: "Meestal, met klein leemtes",
+          optNo: "Nee, verbetering is nodig",
+          sq4Label: "Sal jy Everything's Maths Academy by ander ouers en leerders aanbeveel?",
+          optYes: "Ja",
+          optMaybe: "Miskien",
+          optNoSimple: "Nee",
+          part2Heading: "2. Oop & Eerlike Vrae (6 Vrae)",
+          part2Note: "Wees asseblief heeltemal eerlik—jou opregte antwoorde help ons om werklike uitdagings reg te stel.",
+          oq1Label: "Eerlik gesproke, wat was die grootste positiewe verandering wat jy by jou kind opgemerk het sedert aansluiting?",
+          oq2Label: "Waar het ons te kort geskiet of gesukkel om aan jou verwagtinge as ouer te voldoen?",
+          oq3Label: "Watter uitdagings ervaar jou kind steeds in Wiskunde of Fisiese Wetenskappe?",
+          oq4Label: "Hoe voel jy oor ons kommunikasie, opdaterings en bekostigbaarheid?",
+          oq5Label: "As jy een ding kon verander aan hoe klasse aangebied of leerders ondersteun word, wat sou dit wees?",
+          oq6Label: "Is daar enigiets anders wat jy eerlik vir die akademie se leierskap wil sê voordat ons voortgaan?",
+          openPlaceholder: "Skryf jou eerlike antwoord hier...",
+          submitBtn: "Dien Ouers se Terugvoer In",
+          errName: "Voer asseblief jou naam in.",
+          errQ1: "Kies asseblief 'n stergradering vir Vraag 1.",
+          errQ2: "Beantwoord asseblief Vraag 2.",
+          errQ3: "Beantwoord asseblief Vraag 3.",
+          errQ4: "Beantwoord asseblief Vraag 4.",
+          successMsg: (name, stars) => `Dankie, ${name}! Jou terugvoer (${stars}/5 sterre) is aangeteken.`
+        },
+        zu: {
+          badge: "Everything's Maths Academy • Izibalo ne-Physical Sciences",
+          title: "Impendulo Yabazali Nesilinganiso Sezinkanyezi",
+          langLabel: "Ulimi:",
+          subtitle: "Impendulo yakho eqotho iyasiza ekuthuthukiseni ukufundisa okubukhoma kubafundi kulo lonke elaseNingizimu Afrika.",
+          parentNameLabel: "Igama Lomzali / Umnakekeli",
+          parentNamePlaceholder: "Faka igama lakho eliphelele",
+          gradeSubjectLabel: "Ibanga Lomfundi Nezifundo",
+          gradeSubjectPlaceholder: "isb. Ibanga 11 — Izibalo ne-Physical Sciences",
+          part1Heading: "1. Imibuzo Eqondile (4 Edingekayo)",
+          sq1Label: "Sekukonke, ungayinika izinkanyezi ezingaki i-Everything's Maths Academy?",
+          selectStarText: "Awukakhethi izinkanyezi",
+          starSelected: (n) => `Kukhethwe izinkanyezi eziyi-${n} / 5`,
+          sq2Label: "Ingabe ubonile ukuthuthuka ekuqondeni, ekuzethembeni noma emamaki enganeni yakho?",
+          optYesClearly: "Yebo, kuyabonakala",
+          optSomewhat: "Kancane / Izimpawu zokuqala",
+          optNotYet: "Akukabi bikho",
+          sq3Label: "Ingabe izifundo ezibukhoma, izincazelo kanye nosizo lothisha kulula ukuthi ingane yakho ilandela?",
+          optYesAlways: "Yebo, njalo",
+          optMostly: "Ikakhulukazi, kukhona izikhala ezincane",
+          optNo: "Cha, kudinga ukuthuthukiswa",
+          sq4Label: "Ungayinconcoma yini i-Everything's Maths Academy kwabanye abazali nabafundi?",
+          optYes: "Yebo",
+          optMaybe: "Mhlawumbe",
+          optNoSimple: "Cha",
+          part2Heading: "2. Imibuzo Evulekile Neqotho (Imibuzo engu-6)",
+          part2Note: "Sicela uqotho ngokugcwele—izimpendulo zakho eziqotho zisiza ukulungisa izinselele zangempela.",
+          oq1Label: "Eqinisweni, yiluphi ushintsho olukhulu oluhle olubonile enganeni yakho selokhu ijoyinile?",
+          oq2Label: "Yikuphi lapho sihluleke khona noma sabhekana nenselele ekuhlangabezaneni nalokho okulindele njengomzali?",
+          oq3Label: "Yiziphi izinselele ingane yakho esabhekene nazo ku-Mathematics noma ku-Physical Sciences?",
+          oq4Label: "Uzizwa kanjani ngokuxhumana kwethu, izibuyekezo kanye nokufinyeleleka kwezindleko?",
+          oq5Label: "Ukube ungashintsha into eyodwa endleleni isikole esiqhuba ngayo izifundo noma esisekela abafundi, kungaba yini?",
+          oq6Label: "Ingabe kukhona okunye ofuna ukukutshela abaholi besikole ngobuqotho ngaphambi kokuba siqhubeke?",
+          openPlaceholder: "Bhala impendulo yakho eqotho lapha...",
+          submitBtn: "Thumela Impendulo Yomzali",
+          errName: "Sicela ufake igama lakho.",
+          errQ1: "Sicela ukhethe isilinganiso sezinkanyezi embuzweni 1.",
+          errQ2: "Sicela uphendule umbuzo 2.",
+          errQ3: "Sicela uphendule umbuzo 3.",
+          errQ4: "Sicela uphendule umbuzo 4.",
+          successMsg: (name, stars) => `Ngiyabonga, ${name}! Impendulo yakho (izinkanyezi eziyi-${stars}/5) igcinwe.`
+        },
+        st: {
+          badge: "Everything's Maths Academy • Dipalo le Disaense tsa Tlhaho",
+          title: "Maikutlo a Batswadi le Tekanyo ya Dinaledi",
+          langLabel: "Puo:",
+          subtitle: "Maikutlo a hao a nnete a re thusa ho ntlafatsa thuto ya inthanete bakeng sa baithuti Afrika Borwa kaofela.",
+          parentNameLabel: "Lebitso la Motswadi / Mohlokomedi",
+          parentNamePlaceholder: "Kenya lebitso la hao le felletseng",
+          gradeSubjectLabel: "Sehlopha sa Moithuti le Dithuto",
+          gradeSubjectPlaceholder: "mohl. Sehlopha sa 11 — Dipalo le Disaense",
+          part1Heading: "1. Dipotso tse Tobaneng (4 Tse Hlokahalang)",
+          sq1Label: "Ka kakaretso, o ka fa Everything's Maths Academy dinaledi tse kae?",
+          selectStarText: "Ha ho naledi e eso kgethwe",
+          starSelected: (n) => `Dinaledi tse ${n} / 5 di kgethilwe`,
+          sq2Label: "Na o bone ntlafatso kutloisisong, boitshwarong/boikgethong kapa matshwaong a ngwana wa hao?",
+          optYesClearly: "E, ho bonahala hantle",
+          optSomewhat: "Ho se hokae / Matshwao a pele",
+          optNotYet: "Ha eso be teng",
+          sq3Label: "Na dithuto tse phelang, ditlhaloso le tshehetso ya matitjhere di a utlwahala ho ngwana wa hao?",
+          optYesAlways: "E, kamehla",
+          optMostly: "Haholo-holo, ho na le dikgeo tse nyane",
+          optNo: "Tjhe, ho hloka ntlafatso",
+          sq4Label: "Na o ka kgothalletsa Everything's Maths Academy ho batswadi le baithuti ba bang?",
+          optYes: "E",
+          optMaybe: "Mohlomong",
+          optNoSimple: "Tjhe",
+          part2Heading: "2. Dipotso tse Buletsweng le tsa Nnete (Dipotso tse 6)",
+          part2Note: "Ka kopo bua nnete ka botlalo—dikarabo tsa hao tse tshepahalang di re thusa ho lokisa diphephetso.",
+          oq1Label: "Ka nnete, ke phetoho efe e kgolo e ntle eo o e hlokometseng ho ngwana wa hao haesale a kena?",
+          oq2Label: "Ke hokae moo re hlolehileng kapa re ileng ra sokola ho fihlella seo o neng o se lebella jwalo ka motswadi?",
+          oq3Label: "Ke diphephetso dife tseo ngwana wa hao a ntseng a tobana le tsona Dipalong kapa Disaenseng tsa Tlhaho?",
+          oq4Label: "O ikutlwa jwang ka puisano ya rona, dintlafatso le ho fumana thuto ka ditjeho tse utlwahalang?",
+          oq5Label: "Haeba o ka fetola ntho e le nngwe tseleng eo sekolo se tsamaisang dithuto kapa se tshehetsang baithuti, e ka ba efe?",
+          oq6Label: "Na ho na le ho hong hape hoo o batlang ho ho bolella baetapele ba sekolo ka nnete pele re tswela pele?",
+          openPlaceholder: "Ngola karabo ya hao ya nnete mona...",
+          submitBtn: "Romela Maikutlo a Motswadi",
+          errName: "Ka kopo kenya lebitso la hao.",
+          errQ1: "Ka kopo kgetha dinaledi bakeng sa Potso ya 1.",
+          errQ2: "Ka kopo araba Potso ya 2.",
+          errQ3: "Ka kopo araba Potso ya 3.",
+          errQ4: "Ka kopo araba Potso ya 4.",
+          successMsg: (name, stars) => `Re a leboha, ${name}! Maikutlo a hao (dinaledi tse ${stars}/5) a bolokilwe.`
+        },
+        tn: {
+          badge: "Everything's Maths Academy • Dipalo le Disaense tsa Tlholego",
+          title: "Maikutlo a Batsadi le Tekanyetso ya Dinaledi",
+          langLabel: "Puo:",
+          subtitle: "Maikutlo a gago a a boammaaruri a re thusa go tokafatsa thuto ya inthanete mo Aforika Borwa yotlhe.",
+          parentNameLabel: "Leina la Motsadi / Motlhokomedi",
+          parentNamePlaceholder: "Tsenya leina la gago le le tletseng",
+          gradeSubjectLabel: "Mophato wa Moithuti le Dithuto",
+          gradeSubjectPlaceholder: "sekao, Mophato 11 — Dipalo le Disaense tsa Tlholego",
+          part1Heading: "1. Dipotso tse di Tsepameng (4 Tse di Tlhokegang)",
+          sq1Label: "Ka kakaretso, o ka naya Everything's Maths Academy dinaledi di le kae?",
+          selectStarText: "Ga go naledi e e tlhophilweng",
+          starSelected: (n) => `Dinaledi di le ${n} / 5 di tlhophilwe`,
+          sq2Label: "A o bone tokafalo mo tlhaloganyong, boikanyong kgotsa maduong a ngwana wa gago?",
+          optYesClearly: "Ee, go bonala sentle",
+          optSomewhat: "Go se kae / Matshwao a ntlha",
+          optNotYet: "Ga go ise go nne jalo",
+          sq3Label: "A dithuto tse di tshelang, ditlhaloso le kemonokeng ya barutisi di motlhofo go salwa morago ke ngwana wa gago?",
+          optYesAlways: "Ee, ka metlha",
+          optMostly: "Bontsi jwa nako, go na le diphatlha tse dinnye",
+          optNo: "Nnyaa, go tlhoka tokafalo",
+          sq4Label: "A o ka rotloetsa Everything's Maths Academy mo batsading le baithuting ba bangwe?",
+          optYes: "Ee",
+          optMaybe: "Gongwe",
+          optNoSimple: "Nnyaa",
+          part2Heading: "2. Dipotso tse di Buletsweng le tsa Boammaaruri (Dipotso di le 6)",
+          part2Note: "Tsweetswee nna boammaaruri ka botlalo—dikarabo tsa gago tse di tlhamaletseng di re thusa go baakanya dikgwetlho.",
+          oq1Label: "Ka boammaaruri, ke phetogo efe e kgolo e e siameng e o e lemogileng mo ngwaneng wa gago fa e sale a tsena?",
+          oq2Label: "Ke kae kwa re tlhaetseng teng kgotsa re neng ra sokola go fitlhelela se o neng o se solofetse jaaka motsadi?",
+          oq3Label: "Ke dikgwetlho dife tse ngwana wa gago a sa ntseng a lebana le tsone mo Dipalong kgotsa mo Disaenseng tsa Tlholego?",
+          oq4Label: "O ikutlwa jang ka tlhaeletsano ya rona, dintlafatso le ditlhwatlhwa tse di kgonegang?",
+          oq5Label: "Fa o ka fetola selo se le sengwe mo tseleng e sekolo se tsamaisang dithuto kgotsa se tshegetsang baithuti, e ka nna eng?",
+          oq6Label: "A go na le se sengwe gape se o batlang go se bolelela boeteledipele jwa sekolo ka boammaaruri pele re tswelela?",
+          openPlaceholder: "Kwala karabo ya gago ya boammaaruri fano...",
+          submitBtn: "Romela Maikutlo a Motsadi",
+          errName: "Tsweetswee tsenya leina la gago.",
+          errQ1: "Tsweetswee tlhopha dinaledi mo Potsong ya 1.",
+          errQ2: "Tsweetswee araba Potso ya 2.",
+          errQ3: "Tsweetswee araba Potso ya 3.",
+          errQ4: "Tsweetswee araba Potso ya 4.",
+          successMsg: (name, stars) => `Re a leboga, ${name}! Maikutlo a gago (dinaledi di le ${stars}/5) a kwadisitswe.`
+        }
+      };
+
+      // Public browser client: this key is safe for frontend use because table access is protected by RLS.
+      const EMA_SUPABASE_URL = "https://oqoohmwqwoztyxxazafy.supabase.co";
+      const EMA_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HqouV3tQPKXDDQw-W0Riyw_ENSiA7Yy";
+      const supabaseClient = window.supabase?.createClient ? window.supabase.createClient(EMA_SUPABASE_URL, EMA_SUPABASE_PUBLISHABLE_KEY) : null;
+
+      const form = document.getElementById("emaParentFeedbackForm");
+      const langSelect = document.getElementById("emaLangSelect");
+      const starText = document.getElementById("emaStarText");
+      const statusEl = document.getElementById("emaFormStatus");
+
+      let currentLang = "en";
+
+      function getSelectedStarValue() {
+        const checked = form.querySelector('input[name="starRating"]:checked');
+        return checked ? Number(checked.value) : null;
+      }
+
+      function refreshStarText() {
+        const t = translations[currentLang] || translations.en;
+        const val = getSelectedStarValue();
+        starText.textContent = val ? t.starSelected(val) : t.selectStarText;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = translations[lang] ? lang : "en";
+        document.documentElement.lang = currentLang;
+        const t = translations[currentLang];
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (typeof t[key] === "string") {
+            el.textContent = t[key];
+          }
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (typeof t[key] === "string") {
+            el.setAttribute("placeholder", t[key]);
+          }
+        });
+
+        refreshStarText();
+        statusEl.textContent = "";
+      }
+
+      langSelect.addEventListener("change", (e) => {
+        applyLanguage(e.target.value);
+      });
+
+      form.querySelectorAll('input[name="starRating"]').forEach((radio) => {
+        radio.addEventListener("change", refreshStarText);
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const t = translations[currentLang] || translations.en;
+
+        const parentName = document.getElementById("parentName").value.trim();
+        const learnerGradeSubject = document.getElementById("learnerGradeSubject").value.trim();
+        const starRating = getSelectedStarValue();
+        const improvement = form.querySelector('input[name="improvement"]:checked');
+        const tutorSupport = form.querySelector('input[name="tutorSupport"]:checked');
+        const recommend = form.querySelector('input[name="recommend"]:checked');
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        if (parentName.length < 2 || parentName.length > 120) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = t.errName;
+          return;
+        }
+        if (!starRating) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = t.errQ1;
+          return;
+        }
+        if (!improvement) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = t.errQ2;
+          return;
+        }
+        if (!tutorSupport) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = t.errQ3;
+          return;
+        }
+        if (!recommend) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = t.errQ4;
+          return;
+        }
+
+        const answers = {
+          positiveChange: document.getElementById("oq1").value.trim(),
+          shortcomings: document.getElementById("oq2").value.trim(),
+          remainingChallenges: document.getElementById("oq3").value.trim(),
+          communicationAndAffordability: document.getElementById("oq4").value.trim(),
+          oneChangeToMake: document.getElementById("oq5").value.trim(),
+          honestMessageToLeadership: document.getElementById("oq6").value.trim()
+        };
+
+        if (!supabaseClient) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "The feedback service could not load. Please refresh the page and try again.";
+          return;
+        }
+
+        submitButton.disabled = true;
+        const originalButtonText = submitButton.textContent;
+        submitButton.textContent = currentLang === "en" ? "Submitting..." : originalButtonText;
+        statusEl.style.color = "#163a8a";
+        statusEl.textContent = "";
+
+        try {
+          const { error } = await supabaseClient
+            .from("parent_feedback")
+            .insert({
+              parent_name: parentName,
+              learner_grade_subject: learnerGradeSubject || null,
+              language: currentLang,
+              rating: starRating,
+              improvement: improvement.value,
+              tutor_support: tutorSupport.value,
+              recommend: recommend.value,
+              answers
+            });
+
+          if (error) throw error;
+
+          statusEl.style.color = "#16834a";
+          statusEl.textContent = t.successMsg(parentName, starRating);
+          form.reset();
+          refreshStarText();
+        } catch (error) {
+          console.error("EMA parent feedback submission failed:", error);
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "We could not submit your feedback. Please check your internet connection and try again.";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = originalButtonText;
+        }
+      });
+
+      applyLanguage("en");
+    })();
+  </script>
+</body>
+</html>
