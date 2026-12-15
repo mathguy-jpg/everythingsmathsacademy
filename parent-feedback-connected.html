@@ -4,7 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#001f66" />
-  <title>Parent Feedback Form</title>
+  <meta name="description" content="Share your experience with Everything's Maths Academy. Your feedback helps us improve Mathematics and Physical Sciences tutoring." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Everything's Maths Academy | Parent Feedback Form" />
+  <meta property="og:description" content="Parents and guardians: share your feedback and help us improve your child's learning experience." />
+  <meta property="og:image" content="https://everythingsmathsacademy.website/logo.png.png" />
+  <meta property="og:image:alt" content="Everything's Maths Academy logo" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Everything's Maths Academy | Parent Feedback Form" />
+  <meta name="twitter:description" content="Share your feedback with Everything's Maths Academy." />
+  <meta name="twitter:image" content="https://everythingsmathsacademy.website/logo.png.png" />
+  <title>Everything's Maths Academy | Parent Feedback Form</title>
   <link rel="icon" type="image/png" href="logo.png.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -483,31 +493,42 @@
         <!-- Parent Details -->
         <div class="ema-grid-2">
           <div class="ema-field">
-            <label for="parentName">
-              <span data-i18n="parentNameLabel">Parent / Guardian Name</span> <span class="ema-req">*</span>
-            </label>
-            <input
-              type="text"
-              id="parentName"
-              name="parentName"
-              data-i18n-placeholder="parentNamePlaceholder"
-              placeholder="Enter your full name"
-              required
-            />
+            <label for="parentFirstName">Parent / Guardian Name <span class="ema-req">*</span></label>
+            <input type="text" id="parentFirstName" name="parentFirstName" placeholder="Enter your first name" autocomplete="given-name" required />
           </div>
-
           <div class="ema-field">
-            <label for="learnerGradeSubject">
-              <span data-i18n="gradeSubjectLabel">Learner Grade &amp; Subject(s)</span>
-            </label>
-            <input
-              type="text"
-              id="learnerGradeSubject"
-              name="learnerGradeSubject"
-              data-i18n-placeholder="gradeSubjectPlaceholder"
-              placeholder="e.g., Grade 11 — Maths &amp; Physical Sciences"
-            />
+            <label for="parentSurname">Parent / Guardian Surname <span class="ema-req">*</span></label>
+            <input type="text" id="parentSurname" name="parentSurname" placeholder="Enter your surname" autocomplete="family-name" required />
           </div>
+          <div class="ema-field">
+            <label for="parentWhatsapp">Parent / Guardian WhatsApp Number <span class="ema-req">*</span></label>
+            <input type="tel" id="parentWhatsapp" name="parentWhatsapp" placeholder="e.g. 082 123 4567" autocomplete="tel" inputmode="tel" required />
+          </div>
+        </div>
+
+        <div class="ema-part-box" style="margin-top:1rem">
+          <h3 class="ema-part-heading" data-i18n="learnerSectionHeading">Learner Selection</h3>
+          <p style="margin:.25rem 0 1rem;color:#475569" data-i18n="learnerSectionNote">Enter your child's registered full name. Select the correct learner from the results; the grade and registered subjects will be filled in automatically.</p>
+          <div class="ema-field">
+            <label for="learnerNameSearch" data-i18n="learnerNameLabel">Learner Full Name</label>
+            <input type="text" id="learnerNameSearch" placeholder="Enter learner's full registered name" autocomplete="off" required />
+          </div>
+          <button type="button" id="verifyLearnerBtn" class="ema-submit-btn" style="margin-top:.5rem;padding:.75rem 1.2rem" data-i18n="findLearnerBtn">Find Learner</button>
+          <p id="learnerLookupStatus" class="ema-status" role="status" aria-live="polite"></p>
+          <div id="learnerChoicesWrap" class="ema-field" hidden style="margin-top:.75rem">
+            <label for="learnerChoices" data-i18n="chooseLearnerLabel">Choose your learner</label>
+            <select id="learnerChoices"><option value="">Select learner</option></select>
+          </div>
+          <div id="learnerConfirmedPanel" hidden style="margin-top:.75rem;padding:1rem;border:1px solid #b9d1ff;border-radius:12px;background:#f1f6ff">
+            <strong data-i18n="learnerFoundLabel">Learner selected</strong>
+            <p id="learnerConfirmedText" style="margin:.35rem 0"></p>
+            <label style="display:flex;align-items:flex-start;gap:.55rem;margin-top:.65rem;font-weight:700;color:#164b2c">
+              <input type="checkbox" id="confirmLearner" style="width:auto;margin-top:.2rem" />
+              <span data-i18n="confirmLearnerLabel">I confirm that this is my child / learner.</span>
+            </label>
+          </div>
+          <input type="hidden" id="learnerId" />
+          <input type="hidden" id="learnerGradeSubject" />
         </div>
 
         <!-- PART 1: 4 SPECIFIC QUESTIONS -->
@@ -682,6 +703,15 @@
           title: "Parent Feedback & Rating",
           langLabel: "Language:",
           subtitle: "Your honest feedback helps us keep improving live online tutoring for learners across South Africa.",
+          learnerSectionHeading: 'Learner Selection',
+          learnerSectionNote: "Enter your child's registered full name. Select the correct learner from the results; the grade and registered subjects will be filled in automatically.",
+          learnerNameLabel: 'Learner Full Name',
+          learnerNamePlaceholder: "Enter learner's full registered name",
+          findLearnerBtn: 'Find Learner',
+          chooseLearnerLabel: 'Choose your learner',
+          selectLearnerOption: 'Select learner',
+          learnerFoundLabel: 'Learner selected',
+          confirmLearnerLabel: 'I confirm that this is my child / learner.',
           parentNameLabel: "Parent / Guardian Name",
           parentNamePlaceholder: "Enter your full name",
           gradeSubjectLabel: "Learner Grade & Subject(s)",
@@ -724,6 +754,15 @@
           title: "Mavonelo ya Vatswari na Mpimo wa Tinyeleti",
           langLabel: "Ririmi:",
           subtitle: "Mavonelo ya n'wina yo tshembeka ya hi pfuna ku antswisa dyondzo ya le ka inthanete eka vadyondzi va Afrika-Dzonga hinkwaro.",
+          learnerSectionHeading: 'Ku Hlawula Mudyondzi',
+          learnerSectionNote: 'Tsala vito leri mudyondzi a tsarisiweke ha rona. Hlawula mudyondzi loyi a faneleke; giredi na tidyondzo swi ta tatiwa hi ku tisungulela.',
+          learnerNameLabel: 'Vito leri heleleke ra Mudyondzi',
+          learnerNamePlaceholder: 'Tsala vito leri mudyondzi a tsarisiweke ha rona',
+          findLearnerBtn: 'Lava Mudyondzi',
+          chooseLearnerLabel: 'Hlawula mudyondzi wa wena',
+          selectLearnerOption: 'Hlawula mudyondzi',
+          learnerFoundLabel: 'Mudyondzi u hlawuriwile',
+          confirmLearnerLabel: 'Ndza tiyisisa leswaku loyi i n’wana / mudyondzi wa mina.',
           parentNameLabel: "Vito ra Mutswari / Muhlayisi",
           parentNamePlaceholder: "Tsala vito ra wena hi ku hetiseka",
           gradeSubjectLabel: "Giredi ya Mudyondzi na Tidyondzo",
@@ -766,6 +805,15 @@
           title: "Ouers se Terugvoer & Gradering",
           langLabel: "Taal:",
           subtitle: "Jou eerlike terugvoer help ons om aanlyn onderrig vir leerders regoor Suid-Afrika te verbeter.",
+          learnerSectionHeading: 'Kies Leerder',
+          learnerSectionNote: 'Tik jou kind se geregistreerde volle naam in. Kies die korrekte leerder uit die resultate; die graad en geregistreerde vakke word outomaties ingevul.',
+          learnerNameLabel: 'Leerder se volle naam',
+          learnerNamePlaceholder: 'Tik die leerder se geregistreerde volle naam in',
+          findLearnerBtn: 'Soek Leerder',
+          chooseLearnerLabel: 'Kies jou leerder',
+          selectLearnerOption: 'Kies leerder',
+          learnerFoundLabel: 'Leerder gekies',
+          confirmLearnerLabel: 'Ek bevestig dat hierdie my kind / leerder is.',
           parentNameLabel: "Ouer / Voog se Naam",
           parentNamePlaceholder: "Tik jou volle naam in",
           gradeSubjectLabel: "Leerder se Graad & Vak(ke)",
@@ -808,6 +856,15 @@
           title: "Impendulo Yabazali Nesilinganiso Sezinkanyezi",
           langLabel: "Ulimi:",
           subtitle: "Impendulo yakho eqotho iyasiza ekuthuthukiseni ukufundisa okubukhoma kubafundi kulo lonke elaseNingizimu Afrika.",
+          learnerSectionHeading: 'Ukukhetha Umfundi',
+          learnerSectionNote: 'Faka igama eligcwele lomfundi elibhalisiwe. Khetha umfundi ofanele emiphumeleni; ibanga nezifundo zizogcwaliswa ngokuzenzakalela.',
+          learnerNameLabel: 'Igama Eligcwele Lomfundi',
+          learnerNamePlaceholder: 'Faka igama eligcwele lomfundi elibhalisiwe',
+          findLearnerBtn: 'Thola Umfundi',
+          chooseLearnerLabel: 'Khetha umfundi wakho',
+          selectLearnerOption: 'Khetha umfundi',
+          learnerFoundLabel: 'Umfundi ukhethiwe',
+          confirmLearnerLabel: 'Ngiyaqinisekisa ukuthi lona ingane / umfundi wami.',
           parentNameLabel: "Igama Lomzali / Umnakekeli",
           parentNamePlaceholder: "Faka igama lakho eliphelele",
           gradeSubjectLabel: "Ibanga Lomfundi Nezifundo",
@@ -850,6 +907,15 @@
           title: "Maikutlo a Batswadi le Tekanyo ya Dinaledi",
           langLabel: "Puo:",
           subtitle: "Maikutlo a hao a nnete a re thusa ho ntlafatsa thuto ya inthanete bakeng sa baithuti Afrika Borwa kaofela.",
+          learnerSectionHeading: 'Kgetho ya Moithuti',
+          learnerSectionNote: 'Kenya lebitso le felletseng la ngwana wa hao le ngodisitsweng. Kgetha moithuti ya nepahetseng; sehlopha le dithuto di tla tlala ka bohona.',
+          learnerNameLabel: 'Lebitso le Felletseng la Moithuti',
+          learnerNamePlaceholder: 'Kenya lebitso le felletseng la moithuti le ngodisitsweng',
+          findLearnerBtn: 'Batla Moithuti',
+          chooseLearnerLabel: 'Kgetha moithuti wa hao',
+          selectLearnerOption: 'Kgetha moithuti',
+          learnerFoundLabel: 'Moithuti o kgethilwe',
+          confirmLearnerLabel: 'Ke netefatsa hore enwa ke ngwana / moithuti wa ka.',
           parentNameLabel: "Lebitso la Motswadi / Mohlokomedi",
           parentNamePlaceholder: "Kenya lebitso la hao le felletseng",
           gradeSubjectLabel: "Sehlopha sa Moithuti le Dithuto",
@@ -892,6 +958,15 @@
           title: "Maikutlo a Batsadi le Tekanyetso ya Dinaledi",
           langLabel: "Puo:",
           subtitle: "Maikutlo a gago a a boammaaruri a re thusa go tokafatsa thuto ya inthanete mo Aforika Borwa yotlhe.",
+          learnerSectionHeading: 'Go Tlhopha Moithuti',
+          learnerSectionNote: 'Tsenya leina le le feletseng la ngwana wa gago le le kwadisitsweng. Tlhopha moithuti yo o siameng mo diphatseng; mophato le dithuto di tla tladiwa ka bo tsona.',
+          learnerNameLabel: 'Leina le le Feletseng la Moithuti',
+          learnerNamePlaceholder: 'Tsenya leina le le feletseng la moithuti le le kwadisitsweng',
+          findLearnerBtn: 'Batla Moithuti',
+          chooseLearnerLabel: 'Tlhopha moithuti wa gago',
+          selectLearnerOption: 'Tlhopha moithuti',
+          learnerFoundLabel: 'Moithuti o tlhophilwe',
+          confirmLearnerLabel: 'Ke tlhomamisa gore yo ke ngwanake / moithuti wa me.',
           parentNameLabel: "Leina la Motsadi / Motlhokomedi",
           parentNamePlaceholder: "Tsenya leina la gago le le tletseng",
           gradeSubjectLabel: "Mophato wa Moithuti le Dithuto",
@@ -940,6 +1015,106 @@
       const langSelect = document.getElementById("emaLangSelect");
       const starText = document.getElementById("emaStarText");
       const statusEl = document.getElementById("emaFormStatus");
+      const learnerLookupStatus = document.getElementById("learnerLookupStatus");
+      const learnerConfirmedPanel = document.getElementById("learnerConfirmedPanel");
+      const learnerConfirmedText = document.getElementById("learnerConfirmedText");
+      const learnerChoicesWrap = document.getElementById("learnerChoicesWrap");
+      const learnerChoices = document.getElementById("learnerChoices");
+      const verifyLearnerBtn = document.getElementById("verifyLearnerBtn");
+      let verifiedLearner = null;
+      let learnerMatches = [];
+
+      function clearLearnerMatch() {
+        verifiedLearner = null;
+        document.getElementById("learnerId").value = "";
+        document.getElementById("learnerGradeSubject").value = "";
+        learnerConfirmedPanel.hidden = true;
+        learnerChoicesWrap.hidden = true;
+        learnerChoices.innerHTML = '<option value="">Select learner</option>';
+        const confirmation = document.getElementById("confirmLearner");
+        if (confirmation) confirmation.checked = false;
+      }
+
+      document.getElementById("learnerNameSearch").addEventListener("input", () => {
+        clearLearnerMatch();
+        learnerLookupStatus.textContent = "";
+      });
+
+      verifyLearnerBtn.addEventListener("click", async () => {
+        const learnerName = document.getElementById("learnerNameSearch").value.trim().replace(/\s+/g, " ");
+        clearLearnerMatch();
+        if (learnerName.length < 3) {
+          learnerLookupStatus.style.color = "#b91c1c";
+          learnerLookupStatus.textContent = "Please enter the learner's full registered name.";
+          return;
+        }
+        if (!supabaseClient) {
+          learnerLookupStatus.style.color = "#b91c1c";
+          learnerLookupStatus.textContent = "The learner search service could not load. Please refresh and try again.";
+          return;
+        }
+        verifyLearnerBtn.disabled = true;
+        verifyLearnerBtn.textContent = "Searching...";
+        learnerLookupStatus.style.color = "#163a8a";
+        learnerLookupStatus.textContent = "Searching active learner records...";
+        try {
+          const { data, error } = await supabaseClient.rpc("ema_search_parent_learner_by_name", {
+            p_learner_name: learnerName
+          });
+          if (error) throw error;
+          learnerMatches = Array.isArray(data) ? data : [];
+          if (!learnerMatches.length) {
+            learnerLookupStatus.style.color = "#b91c1c";
+            learnerLookupStatus.textContent = "No active learner matched that full name. Check the spelling or contact the academy.";
+            return;
+          }
+          learnerChoices.innerHTML = '<option value="">Select learner</option>';
+          learnerMatches.forEach((learner, index) => {
+            const option = document.createElement("option");
+            option.value = String(index);
+            const grade = learner.learner_grade ? `Grade ${learner.learner_grade}` : "Grade not recorded";
+            const subjects = Array.isArray(learner.learner_subjects) && learner.learner_subjects.length ? learner.learner_subjects.join(" & ") : "Subjects not recorded";
+            option.textContent = `${learner.learner_name} — ${grade} — ${subjects}`;
+            learnerChoices.appendChild(option);
+          });
+          learnerChoicesWrap.hidden = false;
+          learnerLookupStatus.style.color = "#166534";
+          learnerLookupStatus.textContent = learnerMatches.length === 1 ? "Learner found. Please select the result below." : "More than one matching learner was found. Please select the correct learner, checking the grade and subjects.";
+          if (learnerMatches.length === 1) {
+            learnerChoices.value = "0";
+            learnerChoices.dispatchEvent(new Event("change"));
+          }
+        } catch (err) {
+          console.error("EMA learner search failed:", err);
+          learnerLookupStatus.style.color = "#b91c1c";
+          learnerLookupStatus.textContent = "We could not search learner records right now. Please try again shortly.";
+        } finally {
+          verifyLearnerBtn.disabled = false;
+          verifyLearnerBtn.textContent = (translations[currentLang] || translations.en).findLearnerBtn;
+        }
+      });
+
+      learnerChoices.addEventListener("change", () => {
+        clearLearnerSelectionOnly();
+        if (learnerChoices.value === "") return;
+        const learner = learnerMatches[Number(learnerChoices.value)];
+        if (!learner) return;
+        const subjects = Array.isArray(learner.learner_subjects) && learner.learner_subjects.length ? learner.learner_subjects.join(" & ") : "Subjects not recorded";
+        const gradeText = learner.learner_grade ? `Grade ${learner.learner_grade}` : "Grade not recorded";
+        verifiedLearner = learner;
+        document.getElementById("learnerId").value = learner.learner_id;
+        document.getElementById("learnerGradeSubject").value = `${gradeText} — ${subjects}`;
+        learnerConfirmedText.textContent = `${learner.learner_name} · ${gradeText} · ${subjects}`;
+        learnerConfirmedPanel.hidden = false;
+      });
+
+      function clearLearnerSelectionOnly() {
+        verifiedLearner = null;
+        document.getElementById("learnerId").value = "";
+        document.getElementById("learnerGradeSubject").value = "";
+        learnerConfirmedPanel.hidden = true;
+        document.getElementById("confirmLearner").checked = false;
+      }
 
       let currentLang = "en";
 
@@ -974,6 +1149,10 @@
         });
 
         refreshStarText();
+        const learnerNameInput = document.getElementById("learnerNameSearch");
+        if (learnerNameInput) learnerNameInput.placeholder = t.learnerNamePlaceholder || translations.en.learnerNamePlaceholder;
+        if (verifyLearnerBtn && !verifyLearnerBtn.disabled) verifyLearnerBtn.textContent = t.findLearnerBtn || translations.en.findLearnerBtn;
+        if (learnerChoices && learnerChoices.options.length) learnerChoices.options[0].textContent = t.selectLearnerOption || translations.en.selectLearnerOption;
         statusEl.textContent = "";
       }
 
@@ -989,17 +1168,32 @@
         e.preventDefault();
         const t = translations[currentLang] || translations.en;
 
-        const parentName = document.getElementById("parentName").value.trim();
+        const parentFirstName = document.getElementById("parentFirstName").value.trim();
+        const parentSurname = document.getElementById("parentSurname").value.trim();
+        const parentName = `${parentFirstName} ${parentSurname}`.trim();
+        const parentWhatsapp = document.getElementById("parentWhatsapp").value.trim();
         const learnerGradeSubject = document.getElementById("learnerGradeSubject").value.trim();
+        const learnerId = document.getElementById("learnerId").value;
         const starRating = getSelectedStarValue();
         const improvement = form.querySelector('input[name="improvement"]:checked');
         const tutorSupport = form.querySelector('input[name="tutorSupport"]:checked');
         const recommend = form.querySelector('input[name="recommend"]:checked');
         const submitButton = form.querySelector('button[type="submit"]');
 
-        if (parentName.length < 2 || parentName.length > 120) {
+        if (parentFirstName.length < 2 || parentSurname.length < 2 || parentName.length > 120) {
           statusEl.style.color = "#b91c1c";
-          statusEl.textContent = t.errName;
+          statusEl.textContent = "Please enter both your name and surname.";
+          return;
+        }
+        const phoneDigits = parentWhatsapp.replace(/\D/g, "");
+        if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Please enter a valid WhatsApp number, including the country code if applicable.";
+          return;
+        }
+        if (!verifiedLearner || !learnerId || !document.getElementById("confirmLearner").checked) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Please find your child's details and tick the confirmation box before submitting.";
           return;
         }
         if (!starRating) {
@@ -1049,6 +1243,8 @@
             .from("parent_feedback")
             .insert({
               parent_name: parentName,
+              whatsapp: parentWhatsapp,
+              learner_id: learnerId,
               learner_grade_subject: learnerGradeSubject || null,
               language: currentLang,
               rating: starRating,
@@ -1063,6 +1259,7 @@
           statusEl.style.color = "#16834a";
           statusEl.textContent = t.successMsg(parentName, starRating);
           form.reset();
+          clearLearnerMatch();
           refreshStarText();
         } catch (error) {
           console.error("EMA parent feedback submission failed:", error);
