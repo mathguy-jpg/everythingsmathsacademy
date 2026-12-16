@@ -43,7 +43,7 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 .stage{border:1px solid #ffffff35;background:#0b3673;border-radius:12px;padding:12px 5px;text-align:center;min-height:68px}
 .stage strong{display:block;color:var(--gold);font-size:16px}.stage small{display:block;font-size:9px;color:#d7e7ff;margin-top:4px;line-height:1.25}
 .stage.open{border-color:var(--gold);background:#14539b}
-.stage.locked{opacity:.55}
+.stage.locked{opacity:.55}.stage.open{cursor:pointer}.stage.open:focus{outline:3px solid #fff;outline-offset:2px}
 #nextInfo{font-size:11px;color:#cfe1ff;line-height:1.5;margin:14px 0 0}
 @media(max-width:600px){header{padding:12px 0}main{padding-top:6px}.avatar-grid{gap:9px}.avatar{padding:9px 7px 12px;border-radius:16px}.avatar-art{height:clamp(125px,37vw,170px);border-radius:12px}.avatar h2{font-size:16px}.avatar p{font-size:10px}.sub{font-size:12px;margin-bottom:15px}.stages{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.stage{min-height:60px;padding:9px 2px}.stage strong{font-size:14px}.stage small{font-size:8px}#mapPreview{padding:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -77,12 +77,12 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 <div class="map-head"><h2>Grade 10 · Term 1</h2><strong style="color:#ffd700;font-size:12px">15 STAGES</strong></div>
 <div class="progress-line"><span></span></div><div class="map-caption">Your journey progress · New game: 0 of 15 stages completed</div>
 <div class="stages">
-<div class="stage open"><strong>01</strong><small>Rational Numbers</small></div>
+<a class="stage open" href="ema-mathquest-runner.html" style="text-decoration:none;color:inherit;display:block"><strong>01</strong><small>Rational Numbers<br>▶ PLAY</small></a>
 <div class="stage"><strong>02</strong><small>Algebraic Expressions</small></div>
 <div class="stage locked"><strong>03</strong><small>Topic 03</small></div><div class="stage locked"><strong>04</strong><small>Topic 04</small></div><div class="stage locked"><strong>05</strong><small>Topic 05</small></div>
 <div class="stage locked"><strong>06</strong><small>Topic 06</small></div><div class="stage locked"><strong>07</strong><small>Topic 07</small></div><div class="stage locked"><strong>08</strong><small>Topic 08</small></div><div class="stage locked"><strong>09</strong><small>Topic 09</small></div><div class="stage locked"><strong>10</strong><small>Topic 10</small></div>
 <div class="stage locked"><strong>11</strong><small>Topic 11</small></div><div class="stage locked"><strong>12</strong><small>Topic 12</small></div><div class="stage locked"><strong>13</strong><small>Topic 13</small></div><div class="stage locked"><strong>14</strong><small>Topic 14</small></div><div class="stage locked"><strong>15</strong><small>Topic 15</small></div>
-</div><p id="nextInfo">Your first stop is Rational Numbers. The full runner, question bank and stage unlocking will be added in the next build.</p>
+</div><p id="nextInfo">Stage 01 is ready to play. Select the highlighted Rational Numbers stage to enter the runner. Other stages will unlock as their content is built.</p>
 </section>
 </main>
 <script>
