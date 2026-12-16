@@ -463,6 +463,33 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
 <div id="announcementList"><div class="empty-state">Loading announcements...</div></div>
 </section>
 
+<!-- EMA ANNOUNCEMENT + EMAIL MODAL -->
+<div class="modal" id="announcementModal" aria-hidden="true">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <div><h2>📢 Publish Announcement</h2><p>Publish on the learner portal and optionally email opted-in subscribers.</p></div>
+      <button type="button" class="ema-btn grey" id="closeAnnouncementModal">✕ Close</button>
+    </div>
+    <div class="form-field"><label for="announcementTitle">Announcement title</label><input id="announcementTitle" maxlength="160" placeholder="e.g. New Grade 12 Mathematics Test"></div>
+    <div class="form-field"><label for="announcementBody">Message</label><textarea id="announcementBody" rows="5" placeholder="Write the announcement..."></textarea></div>
+    <div class="form-field">
+      <label for="announcementGrade">Email audience grade</label>
+      <select id="announcementGrade">
+        <option value="">All grades (9–12)</option><option value="9">Grade 9</option>
+        <option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
+      </select>
+    </div>
+    <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #dbe5f2;border-radius:12px;background:#f7faff;line-height:1.5">
+      <input type="checkbox" id="announcementSendEmail" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#1565c0">
+      <span><strong>Also send this announcement by email</strong><small style="display:block;color:#64748b;margin-top:4px">Only active learners/parents who opted in to regular EMA email updates will receive it. Leave unticked to publish on the website only.</small></span>
+    </label>
+    <div class="modal-footer">
+      <button type="button" class="ema-btn grey" id="cancelAnnouncementBtn">Cancel</button>
+      <button type="button" class="ema-btn gold" id="publishAnnouncementBtn">Publish Announcement</button>
+    </div>
+  </div>
+</div>
+
 <!-- EXAM CREATION MODAL -->
 <div class="modal" id="examCreationModal" aria-hidden="true">
 <div class="modal-panel">
@@ -2518,30 +2545,52 @@ container.appendChild(card);
 // ANNOUNCEMENTS
 // ============================================================
 
-async function addAnnouncement(){
-const title=prompt("Enter announcement title:");
-if(!title?.trim())return;
-
-const body=prompt("Enter announcement message:");
-if(!body?.trim())return;
-
-const{error}=await db.from("announcements").insert({
-title:title.trim(),
-body:body.trim(),
-subject:"Mathematics",
-created_by:profile.id
-});
-
-if(error){
-alert("Could not publish announcement: "+error.message);
-return;
-}
-
-alert("Announcement published.");
-await loadDashboard();
+function addAnnouncement(){
+$("announcementTitle").value="";
+$("announcementBody").value="";
+$("announcementGrade").value="";
+$("announcementSendEmail").checked=false;
+openModal("announcementModal");
 }
 
 $("announcementBtn").addEventListener("click",addAnnouncement);
+$("closeAnnouncementModal").addEventListener("click",()=>closeModal("announcementModal"));
+$("cancelAnnouncementBtn").addEventListener("click",()=>closeModal("announcementModal"));
+
+$("publishAnnouncementBtn").addEventListener("click",async()=>{
+const button=$("publishAnnouncementBtn");
+const title=$("announcementTitle").value.trim();
+const body=$("announcementBody").value.trim();
+const gradeValue=$("announcementGrade").value;
+const sendEmail=$("announcementSendEmail").checked;
+if(!title||!body){alert("Enter an announcement title and message.");return;}
+button.disabled=true;
+button.textContent="Publishing...";
+try{
+const{data:announcement,error}=await db.from("announcements").insert({
+title,body,subject:"Mathematics",grade:gradeValue?Number(gradeValue):null,created_by:profile.id
+}).select("id").single();
+if(error)throw error;
+if(sendEmail){
+button.textContent="Sending emails...";
+const{data:mailResult,error:mailError}=await db.functions.invoke("ema-send-announcement-email",{
+body:{announcement_id:announcement.id,grade:gradeValue||null}
+});
+if(mailError)throw new Error("The announcement was published, but the email request failed: "+mailError.message);
+if(mailResult?.error)throw new Error("The announcement was published, but emails were not sent: "+mailResult.error);
+alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s).");
+}else{
+alert("Announcement published on the website. No emails were sent.");
+}
+closeModal("announcementModal");
+await loadDashboard();
+}catch(error){
+alert(error.message||"Could not publish the announcement.");
+}finally{
+button.disabled=false;
+button.textContent="Publish Announcement";
+}
+});
 
 async function loadAnnouncements(){
 const container=$("announcementList");
