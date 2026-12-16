@@ -92,7 +92,9 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 <script>
 (() => {
  let chosen = "";
- let learnerGrade = 10;\n const gradeButtons = Array.from(document.querySelectorAll("[data-grade]"));\n gradeButtons.forEach(btn => btn.addEventListener("click", () => { learnerGrade = Number(btn.dataset.grade); gradeButtons.forEach(b => b.setAttribute("aria-pressed", String(b===btn))); continueBtn.textContent = "CONTINUE TO GRADE " + learnerGrade; notice.textContent = "Grade " + learnerGrade + " selected. Choose your character and continue."; }));
+ let learnerGrade = 10;
+ const gradeButtons = Array.from(document.querySelectorAll("[data-grade]"));
+ gradeButtons.forEach(btn => btn.addEventListener("click", () => { learnerGrade = Number(btn.dataset.grade); gradeButtons.forEach(b => b.setAttribute("aria-pressed", String(b===btn))); continueBtn.textContent = "CONTINUE TO GRADE " + learnerGrade; notice.textContent = "Grade " + learnerGrade + " selected. Choose your character and continue."; }));
  const cards = Array.from(document.querySelectorAll("[data-avatar]"));
  const continueBtn = document.getElementById("continueBtn");
  const notice = document.getElementById("notice");
