@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-ZA"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061b4d"><title>EMA Quest Worlds | EVERYTHING'S MATHS ACADEMY</title>
+<link rel="icon" type="image/png" href="logo.png.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="ema-supabase.js"></script>
+<style>
+:root{--navy:#04143c;--royal:#0754b8;--blue:#168de0;--gold:#ffd700;--white:#f7fbff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;overflow-x:hidden}
+body{min-height:100vh;color:var(--white);background:#04143c;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif}
+.quest-scene{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#1556a6 0%,#092d70 36%,#061638 72%,#020b20 100%)}
+.quest-scene:before{content:"";position:absolute;inset:-25%;background:repeating-linear-gradient(118deg,transparent 0 90px,rgba(255,215,0,.10) 92px,transparent 95px 190px),radial-gradient(circle at 16% 22%,rgba(22,169,232,.4),transparent 20%),radial-gradient(circle at 86% 70%,rgba(255,184,0,.22),transparent 22%);animation:ambient 18s linear infinite}
+.quest-scene:after{content:"";position:absolute;left:50%;top:38%;width:min(78vw,760px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,215,0,.75);border-radius:50%;box-shadow:0 0 22px #168de0,0 0 70px rgba(255,215,0,.28),inset 0 0 65px rgba(22,141,224,.25)}
+@keyframes ambient{to{transform:rotate(360deg)}}
+.topbar{width:min(1120px,94%);margin:0 auto;padding:18px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.back-link{color:white;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 15px;background:rgba(3,18,54,.55);font-size:13px}
+.player-tag{font-size:13px;color:#dceaff;text-align:right}
+.wrap{width:min(1120px,94%);margin:0 auto;padding:12px 0 48px;text-align:center}
+.logo-stage{width:clamp(116px,19vw,178px);aspect-ratio:1;margin:8px auto 15px;display:grid;place-items:center;position:relative;border-radius:50%;background:radial-gradient(circle,rgba(4,26,75,.96) 42%,rgba(6,43,106,.72) 63%,transparent 70%);filter:drop-shadow(0 0 22px rgba(22,169,232,.8))}
+.logo-stage:before{content:"";position:absolute;inset:3px;border:2px solid rgba(255,215,0,.9);border-radius:50%;box-shadow:0 0 18px rgba(255,215,0,.8),inset 0 0 20px rgba(255,215,0,.25);animation:shine 3.2s ease-in-out infinite}
+.logo-stage img{width:68%;height:68%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 0 9px rgba(255,255,255,.5))}
+@keyframes shine{50%{box-shadow:0 0 32px rgba(255,215,0,1),inset 0 0 28px rgba(255,215,0,.4);filter:brightness(1.25)}}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:3px;font-size:11px;margin:10px 0}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.05;margin:8px 0 12px;text-shadow:0 4px 22px rgba(0,0,0,.35)}
+.intro{max-width:650px;margin:0 auto 27px;color:#dceaff;line-height:1.65;font-size:15px}
+.world-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:850px;margin:0 auto}
+.world-card{position:relative;overflow:hidden;text-align:left;padding:24px;border-radius:22px;border:1px solid rgba(255,215,0,.55);background:linear-gradient(145deg,rgba(5,35,91,.94),rgba(8,91,166,.78));box-shadow:0 16px 42px rgba(0,0,0,.32);min-height:245px;display:flex;flex-direction:column}
+.world-card.science{background:linear-gradient(145deg,rgba(5,29,76,.96),rgba(9,78,116,.85))}
+.world-icon{font-size:38px;margin-bottom:12px;filter:drop-shadow(0 0 12px rgba(255,215,0,.4))}
+.world-card h2{font-size:clamp(22px,3vw,30px);color:var(--gold);margin:0 0 9px}
+.world-card p{font-size:13px;color:#e4efff;line-height:1.6;margin:0 0 18px}
+.world-status{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.access-label{font-size:11px;color:#d8e9ff}
+.world-button{border:0;border-radius:10px;padding:11px 16px;background:var(--gold);color:#061b4d;font-weight:900;font-size:12px;cursor:pointer}
+.world-button:disabled{opacity:.35;cursor:not-allowed}.world-button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,215,0,.3)}
+.note{font-size:11px;color:#c4d8f4;margin:22px auto 0;max-width:650px;line-height:1.6}#pageMessage{min-height:22px;color:#ffdf70;font-size:13px;margin:12px auto}
+@media(max-width:650px){.world-grid{grid-template-columns:1fr;max-width:460px;gap:14px}.world-card{min-height:205px;padding:20px}.topbar{padding:13px 0}.wrap{padding-top:6px}.intro{font-size:13px}.quest-scene:after{width:105vw;top:27%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="quest-scene" aria-hidden="true"></div>
+<header class="topbar"><a class="back-link" href="learner-dashboard.html">← Learner Dashboard</a><div class="player-tag" id="playerTag">Checking learner account…</div></header>
+<main class="wrap">
+<div class="logo-stage"><img src="logo.png.png" alt="Everything's Maths Academy official logo"></div>
+<div class="eyebrow">THE EMA ADVENTURE WORLDS</div><h1>Choose Your Quest</h1>
+<p class="intro">Enter a world where learning becomes an adventure. Run, jump, dodge obstacles and use what you know to overcome each challenge.</p>
+<div class="world-grid">
+<section class="world-card"><div class="world-icon" aria-hidden="true">➗</div><h2>EMA MathQuest</h2><p>Take on mathematical challenges, race through exciting stages and use your problem-solving skills to survive each level.</p><div class="world-status"><span class="access-label" id="mathAccess">Checking subject access…</span><button class="world-button" id="mathButton" type="button" disabled>ENTER MATHQUEST</button></div></section>
+<section class="world-card science"><div class="world-icon" aria-hidden="true">⚛️</div><h2>EMA ScienceQuest</h2><p>Explore a science adventure filled with physics, chemistry, experiments, energy challenges and powerful boss encounters.</p><div class="world-status"><span class="access-label" id="scienceAccess">Checking subject access…</span><button class="world-button" id="scienceButton" type="button" disabled>ENTER SCIENCEQUEST</button></div></section>
+</div>
+<div id="pageMessage" role="status" aria-live="polite"></div>
+<p class="note">Your existing EMA learner account controls which worlds are available. This entrance page does not create a second account or upload game files to Supabase. Game progress saving will be added with the first playable game.</p>
+</main>
+<script>
+(() => {
+ const byId = id => document.getElementById(id);
+ const setMessage = value => { byId("pageMessage").textContent = value || ""; };
+ async function startQuestEntrance() {
+  if (!window.EMA || typeof window.EMA.requireSession !== "function") {
+   setMessage("The EMA connection could not be loaded. Please return to the dashboard and try again.");
+   byId("playerTag").textContent = "Account connection unavailable"; return;
+  }
+  try {
+   const profile = await window.EMA.requireSession(["learner"]);
+   if (!profile) return;
+   const subjects = Array.isArray(profile.subject_access) ? profile.subject_access : [];
+   const hasMaths = subjects.includes("Mathematics");
+   const hasScience = subjects.includes("Physical Sciences");
+   const grade = Number(profile.grade);
+   byId("playerTag").textContent = (profile.full_name || "EMA Learner") + (grade ? " • Grade " + grade : "");
+   byId("mathAccess").textContent = hasMaths ? "Available with your subject access" : "Not included in your subject access";
+   byId("scienceAccess").textContent = hasScience ? "Available with your subject access" : "Not included in your subject access";
+   byId("mathButton").disabled = !hasMaths; byId("scienceButton").disabled = !hasScience;
+   if (!hasMaths && !hasScience) setMessage("No active subject access was found. Please contact EMA administration.");
+   else setMessage("Welcome to the EMA Quest Worlds. Choose an available subject.");
+   byId("mathButton").addEventListener("click", () => { if (hasMaths) setMessage("EMA MathQuest is being built. Your account is recognised; the playable Grade " + (grade || 10) + " adventure is the next development stage."); });
+   byId("scienceButton").addEventListener("click", () => { if (hasScience) setMessage("EMA ScienceQuest is being built. Your account is recognised; the playable science adventure will follow."); });
+  } catch (error) { console.error("EMA Quest entrance error:", error); setMessage("We could not verify your learner account. Please refresh or sign in again."); }
+ }
+ document.addEventListener("DOMContentLoaded", startQuestEntrance);
+})();
+</script></body></html>
