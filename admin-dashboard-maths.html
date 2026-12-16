@@ -309,8 +309,8 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
 </div>
 
 <section class="content-panel" id="examMarkingCentre">
-<h2>📝 Written Exam Marking Centre</h2>
-<p>Review learner submissions containing written responses, award partial marks question by question, and publish the final score to the learner's results.</p>
+<h2>📝 Exam Review & Marking Centre</h2>
+<p>Review every submitted answer, including multiple-choice, mathematical and written responses. Mark answers correct or incorrect, award partial marks, and publish or correct the learner's final result.</p>
 <div class="exam-actions"><button type="button" class="ema-btn" id="refreshMarkingBtn">↻ Refresh submissions</button></div>
 <div id="markingQueue" class="empty-state">Loading written submissions...</div>
 </section>
@@ -796,7 +796,7 @@ async function loadMarkingQueue(){
    const exam=examMap.get(row.assessment_id),learner=learnerMap.get(row.learner_id)||{};
    const{data:qs,error:qe}=await db.from("questions").select("id,question_text,question_content,question_type,correct_answer,marks,position").eq("assessment_id",row.assessment_id).order("position",{ascending:true});
    if(qe)throw qe;
-   const questions=qs||[],manual=questions.filter(q=>["long_answer","short_answer","math_answer"].includes(q.question_type));
+   const questions=qs||[],manual=questions.filter(q=>q.question_type!=="section");
    const answers=row.answers||{},marking=row.marking||{},isMarked=row.status==="marked";
    const autoScore=Number(row.score||0);
    const maxScore=questions.reduce((sum,q)=>sum+(q.question_type==="section"?0:Number(q.marks||0)),0);
@@ -812,14 +812,14 @@ async function loadMarkingQueue(){
     const response=answers[q.id];
     const answerText=Array.isArray(response)?response.join(", "):(response===undefined||response===null||response===""?"No answer provided":String(response));
     const isManual=manual.includes(q),existing=marking.question_marks?.[q.id];
-    const markInput=!isMarked&&isManual?"<div class='form-field'><label>Marks awarded (0–"+escapeHTML(q.marks)+")</label><input class='manual-mark-input' data-question-id='"+q.id+"' data-max='"+q.marks+"' type='number' min='0' max='"+q.marks+"' step='0.5' value='"+(existing===undefined?"":escapeHTML(existing))+"' required></div>":"";
+    const markInput=isManual?"<div class='form-field'><label>Marks awarded (0–"+escapeHTML(q.marks)+")</label><input class='manual-mark-input' data-question-id='"+q.id+"' data-max='"+q.marks+"' type='number' min='0' max='"+q.marks+"' step='0.5' value='"+(existing===undefined?"":escapeHTML(existing))+"' required></div>":"";
     html+="<div class='question-card'><h4>Question "+(index+1)+" · "+escapeHTML(q.marks)+" mark(s) · "+escapeHTML(q.question_type.replace(/_/g," "))+"</h4><div class='q-rich'>"+escapeHTML(q.question_text||"")+"</div><div class='modal-note'><strong>Learner's answer</strong><br>"+escapeHTML(answerText)+"</div>";
     if(isManual)html+="<div class='modal-note'><strong>Marking guide / expected answer</strong><br>"+escapeHTML(q.correct_answer||"No marking guide supplied")+"</div>";
     html+=markInput;
     if(isMarked&&isManual)html+="<p><strong>Marks awarded:</strong> "+escapeHTML(existing??"Not recorded")+"</p>";
     html+="</div>";
    });
-   if(!isMarked&&manual.length)html+="<div class='modal-footer'><button type='button' class='ema-btn gold save-manual-marks' data-submission-id='"+row.id+"' data-assessment-id='"+row.assessment_id+"' data-learner-id='"+row.learner_id+"' data-auto-score='"+autoScore+"'>Save marks & publish final result</button></div>";
+   if(manual.length)html+="<div class='modal-footer'><button type='button' class='ema-btn gold save-manual-marks' data-submission-id='"+row.id+"' data-assessment-id='"+row.assessment_id+"' data-learner-id='"+row.learner_id+"' data-auto-score='"+autoScore+"'>Save marks & publish final result</button></div>";
    else if(!isMarked)html+="<div class='modal-note'>This submission has no written-response questions requiring manual marks. Its recorded score is shown above.</div>";
    else html+="<div class='modal-note'><strong>Marking completed:</strong> "+escapeHTML(marking.marked_at?new Date(marking.marked_at).toLocaleString("en-ZA"):"Date recorded")+".</div>";
    card.innerHTML=html;host.appendChild(card);
@@ -835,7 +835,7 @@ async function loadMarkingQueue(){
     const{data:allQuestions,error:qErr}=await db.from("questions").select("marks,question_type").eq("assessment_id",btn.dataset.assessmentId);
     if(qErr)throw qErr;
     const totalMax=(allQuestions||[]).reduce((sum,q)=>sum+(q.question_type==="section"?0:Number(q.marks||0)),0);
-    const finalScore=Number(btn.dataset.autoScore)+manualTotal,percentage=totalMax?Math.round(finalScore/totalMax*10000)/100:0;
+    const finalScore=manualTotal,percentage=totalMax?Math.round(finalScore/totalMax*10000)/100:0;
     const markingData={question_marks:marks,marked_by:profile.id,marked_at:new Date().toISOString()};
     const{error:sErr}=await db.from("submissions").update({score:finalScore,status:"marked",marking:markingData}).eq("id",btn.dataset.submissionId);
     if(sErr)throw sErr;
