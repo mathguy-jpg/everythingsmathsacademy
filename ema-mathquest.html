@@ -67,7 +67,7 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 </div>
 <div class="action"><button class="primary" id="continueBtn" type="button" disabled>CONTINUE TO GRADE 10</button></div>
 <div class="grade-picker" role="group" aria-label="Choose your school grade" style="max-width:620px;margin:16px auto 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px">
-<button type="button" class="grade-choice" data-grade="8" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 8</button><button type="button" class="grade-choice" data-grade="9" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 9</button><button type="button" class="grade-choice" data-grade="10" aria-pressed="true" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:linear-gradient(135deg,#ffd700,#f5a900);color:#071b42;font-weight:900;font-size:15px;cursor:pointer">Grade 10</button><button type="button" class="grade-choice" data-grade="11" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 11</button><button type="button" class="grade-choice" data-grade="12" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 12</button>
+<button type="button" class="grade-choice" data-grade="8" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 8</button><button type="button" class="grade-choice" data-grade="9" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 9</button><button type="button" class="grade-choice" data-grade="10" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:linear-gradient(135deg,#ffd700,#f5a900);color:#071b42;font-weight:900;font-size:15px;cursor:pointer">Grade 10</button><button type="button" class="grade-choice" data-grade="11" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 11</button><button type="button" class="grade-choice" data-grade="12" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 12</button>
 </div>
 <style>
 .grade-choice:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -92,21 +92,21 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 <script>
 (() => {
  let chosen = "";
- let learnerGrade = 10;
+ let learnerGrade = null;
  const gradeButtons = Array.from(document.querySelectorAll("[data-grade]"));
- gradeButtons.forEach(btn => btn.addEventListener("click", () => { learnerGrade = Number(btn.dataset.grade); gradeButtons.forEach(b => b.setAttribute("aria-pressed", String(b===btn))); continueBtn.textContent = "CONTINUE TO GRADE " + learnerGrade; notice.textContent = "Grade " + learnerGrade + " selected. Choose your character and continue."; }));
+ gradeButtons.forEach(btn => btn.addEventListener("click", () => { learnerGrade = Number(btn.dataset.grade); gradeButtons.forEach(b => b.setAttribute("aria-pressed", String(b===btn))); continueBtn.textContent = "CONTINUE TO GRADE " + learnerGrade; continueBtn.disabled = !chosen; notice.textContent = "Grade " + learnerGrade + " selected. Choose your character and continue."; }));
  const cards = Array.from(document.querySelectorAll("[data-avatar]"));
  const continueBtn = document.getElementById("continueBtn");
  const notice = document.getElementById("notice");
  cards.forEach(card => card.addEventListener("click", () => {
   chosen = card.dataset.avatar;
   cards.forEach(item => item.setAttribute("aria-pressed", String(item === card)));
-  continueBtn.disabled = false;
+  continueBtn.disabled = !Number.isInteger(learnerGrade);
   try { localStorage.setItem("emaMathQuestCharacter", chosen); } catch(e) {}
   notice.textContent = chosen === "male" ? "Blue Ball selected." : "Pink Ball selected.";
  }));
  continueBtn.addEventListener("click", () => {
-  if (!chosen) return;
+  if (!chosen || !Number.isInteger(learnerGrade)) { notice.textContent = "Please choose your character and your grade first."; return; }
   try { localStorage.setItem("emaMathQuestCharacter", chosen); } catch(e) {}
   notice.textContent = "Your ball character is selected. Your Grade " + learnerGrade + " Term 1 route is ready.";
   document.getElementById("mapPreview").classList.remove("show");
@@ -136,12 +136,10 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
     notice.textContent = "This game is available to learners with Mathematics subject access."; return;
    }
    const grade = Number(profile.grade);
-   learnerGrade = grade;
-   continueBtn.textContent = "CONTINUE TO GRADE " + (grade || "10");
-   label.textContent = (profile.full_name || "EMA Learner") + (grade ? " · Grade " + grade : "");
-   if (grade !== 10 && grade !== 11) {
-    notice.textContent = "The MathQuest route for your grade is being prepared. Grade 10 and Grade 11 routes are currently available.";
-   }
+   continueBtn.textContent = learnerGrade ? "CONTINUE TO GRADE " + learnerGrade : "CHOOSE YOUR GRADE";
+   label.textContent = (profile.full_name || "EMA Learner") + (grade ? " · Account Grade " + grade : "");
+   notice.textContent = "Choose any grade from the grade buttons. Your account grade does not lock your MathQuest selection.";
+   continueBtn.disabled = !chosen || !Number.isInteger(learnerGrade);
   } catch (error) {
    console.error("MathQuest account verification:", error);
    label.textContent = "Please sign in again"; continueBtn.disabled = true;
