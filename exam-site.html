@@ -959,11 +959,15 @@ math-field.ema-math-field{display:block;min-height:54px;touch-action:manipulatio
 @media(max-width:600px){.ema-keyboard.is-visible{padding:6px!important;gap:4px!important;max-height:40vh!important}.ema-keyboard button{min-height:42px!important;font-size:15px!important}}
 </style>
 <script type="module">
-import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
+import { MathfieldElement, initVirtualKeyboardInCurrentBrowsingContext } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
 
 // Set the explicit CDN font directory before any math-field is created.
 // This avoids the malformed /mathlive@0.109.0//fonts/ URL from the +esm import.
 MathfieldElement.fontsDirectory = "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/fonts/";
+
+// Explicitly initialise MathLive in this page context. This is essential
+// when the academy page is hosted inside an embedded browsing context.
+window.mathVirtualKeyboard = initVirtualKeyboardInCurrentBrowsingContext();
 if(!customElements.get("math-field"))customElements.define("math-field",MathfieldElement);
 </script>
 </head>
