@@ -948,7 +948,9 @@ footer strong { color:var(--gold); }
 .ema-keyboard{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;width:min(560px,calc(100vw - 14px))!important;max-height:42vh!important;overflow-y:auto!important;z-index:2147483647!important;margin:0!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .ema-keyboard.is-visible{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .ema-keyboard button{min-height:44px!important;touch-action:manipulation!important;pointer-events:auto!important;-webkit-user-select:none!important;user-select:none!important}
-math-field.ema-math-field{display:block;min-height:54px;touch-action:manipulation;cursor:text}
+math-field.ema-math-field{display:block;min-height:54px;touch-action:manipulation;cursor:text;scroll-margin-bottom:45vh}
+.ema-math-wrap{position:relative;touch-action:manipulation}
+@media(max-width:600px){.ema-math-field{font-size:18px!important}.ema-keyboard.is-visible{padding-bottom:max(6px,env(safe-area-inset-bottom))!important}}
 @media(max-width:600px){.ema-keyboard.is-visible{padding:6px!important;gap:4px!important;max-height:40vh!important}.ema-keyboard button{min-height:42px!important;font-size:15px!important}}
 </style>
 <script type="module">
@@ -1452,7 +1454,7 @@ function renderExamCover(assessment){
   area.replaceChildren();
   $("googleFormArea").classList.add("hidden");
   $("googleFormFrame").src="about:blank";
-  $("timerDisplay").textContent=String(assessment.duration_minutes||45).padStart(2,"0")+":00";
+  $("timerDisplay").textContent="";
   const total=Number(assessment.max_score||0);
   const cover=document.createElement("section");
   cover.className="ema-exam-cover";
@@ -1474,15 +1476,22 @@ function renderExamCover(assessment){
       <p><b>STUDENT NUMBER:</b> ${escapeCoverText(profile?.student_number||"")}</p>
     </div>
     <div class="ema-cover-instructions">
-      <h3>CALCULATOR</h3>
-      <p>Use the scientific calculator provided on your phone for numerical calculations. It should appear automatically when you enter numbers. Show your working in your answers.</p>
+      <h3>EXAMINATION RULES</h3>
+      <ol>
+        <li>Read each question carefully before answering.</li>
+        <li>Use an approved electronic/scientific calculator where permitted.</li>
+        <li>Show all calculations and working clearly in your answer book.</li>
+        <li>Enter your final answers in the matching answer spaces in this Exam Centre.</li>
+        <li>Include correct units, signs and mathematical notation where required.</li>
+      </ol>
     </div>
-    <p class="ema-cover-declaration">Use the provided scientific calculator when needed and show your working.</p>
+    <p class="ema-cover-declaration">By beginning, you agree to follow these examination instructions and work independently.</p>
     <button type="button" class="ema-cover-start" id="emaBeginExam">BEGIN EXAMINATION</button>
     <small class="ema-cover-note">Your examination timer starts only when you select “Begin Examination”.</small>
   `;
   area.appendChild(cover);
   examMode.classList.add("cover-mode");
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
   $("timerDisplay").textContent="";
   $("examInstructions").textContent="Read the calculator note before beginning.";
   $("emaBeginExam").addEventListener("click",beginExam);
@@ -1532,6 +1541,7 @@ async function beginExam(){
   timerInterval=setInterval(updateTimer,1000);
 }
 async function startAssessment(assessment){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
   activeAssessment=assessment;
   answers={};
   questions=[];
@@ -1620,9 +1630,27 @@ function createLearnerMathKeyboard(){
 }
 function connectKeyboardToField(mathField,wrap){
   const keyboard=createLearnerMathKeyboard();
-  const reveal=()=>{activeMathField=mathField;keyboard.classList.add('is-visible');};
-  ['focus','click','pointerdown','touchstart'].forEach(type=>mathField.addEventListener(type,reveal,{passive:type==='focus'||type==='click'}));
-  mathField.addEventListener('input',()=>{activeMathField=mathField;answers[mathField.dataset.questionId]=mathField.value;keyboard.classList.add('is-visible');});
+  const reveal=()=>{
+    activeMathField=mathField;
+    keyboard.classList.add('is-visible');
+    mathField.setAttribute('virtual-keyboard-mode','off');
+    if(window.matchMedia('(max-width: 600px)').matches){
+      requestAnimationFrame(()=>mathField.scrollIntoView({block:'center',behavior:'smooth'}));
+    }
+  };
+  // Catch the first tap as well as the focus event; mobile browsers can differ
+  // in the order in which MathLive emits these events.
+  ['pointerdown','touchstart','focus','click'].forEach(type=>{
+    mathField.addEventListener(type,reveal,{passive:type!=='pointerdown'});
+  });
+  wrap.addEventListener('pointerdown',event=>{
+    if(event.target===wrap||event.composedPath?.().includes(mathField))reveal();
+  },{passive:true});
+  mathField.addEventListener('input',()=>{
+    activeMathField=mathField;
+    answers[mathField.dataset.questionId]=mathField.value;
+    keyboard.classList.add('is-visible');
+  });
 }
 document.addEventListener('pointerdown',event=>{const path=event.composedPath?event.composedPath():[];const inMath=path.some(node=>node?.classList?.contains?.('ema-math-wrap')||node?.tagName==='MATH-FIELD');const inKeyboard=path.some(node=>node?.classList?.contains?.('ema-keyboard'));if(!inMath&&!inKeyboard&&sharedLearnerKeyboard)sharedLearnerKeyboard.classList.remove('is-visible');},true);
 document.addEventListener('focusin',event=>{const path=event.composedPath?event.composedPath():[];const field=path.find(node=>node?.tagName==='MATH-FIELD'&&node.dataset?.questionId);if(field){activeMathField=field;createLearnerMathKeyboard().classList.add('is-visible');}},true);
