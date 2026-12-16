@@ -485,7 +485,7 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
     </label>
     <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;margin-top:10px;border:1px solid #f0d58a;border-radius:12px;background:#fffaf0;line-height:1.5">
       <input type="checkbox" id="announcementTestOnly" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#b7791f">
-      <span><strong>TEST EMAIL ONLY — send to hbilankulu08@gmail.com</strong><small style="display:block;color:#64748b;margin-top:4px">Only this test inbox receives the email. Learners and parents will not receive it. The announcement is still published on the portal.</small></span>
+      <span><strong>TEST EMAIL ONLY — send to Hbilankulu0@gmail.com</strong><small style="display:block;color:#64748b;margin-top:4px">Only this test inbox receives the email. Learners and parents will not receive it. The announcement is still published on the portal.</small></span>
     </label>
     <div class="modal-footer">
       <button type="button" class="ema-btn grey" id="cancelAnnouncementBtn">Cancel</button>
@@ -2585,7 +2585,7 @@ body:{announcement_id:announcement.id,grade:gradeValue||null,test_only:testOnly}
 });
 if(mailError)throw new Error("The announcement was published, but the email request failed: "+mailError.message);
 if(mailResult?.error)throw new Error("The announcement was published, but emails were not sent: "+mailResult.error);
-if(testOnly)alert("Test email sent only to hbilankulu08@gmail.com. No learners or parents were emailed.");
+if(testOnly)alert("Test email sent only to Hbilankulu0@gmail.com. No learners or parents were emailed.");
  else alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s).");
 }else{
 alert("Announcement published on the website. No emails were sent.");
