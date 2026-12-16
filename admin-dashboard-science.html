@@ -259,7 +259,13 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
 <div class="attendance-form-grid">
 
 </div>
-<div class="modal-actions"><button class="btn light" data-close="announcementModal">Cancel</button><button type="button" class="btn light" id="testAnnouncementEmailBtn">Send Test Email</button><button class="btn gold" id="saveAnnouncement">Publish</button></div>
+<div class="modal-actions"><button class="btn light" data-close="announcementModal">Cancel</button><div class="field" style="padding:13px;border:1px solid #dbe5f2;border-radius:12px;background:#f7faff">
+<label style="display:flex;gap:10px;align-items:flex-start;line-height:1.5;cursor:pointer">
+<input type="checkbox" id="announcementSendEmail" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#1565c0">
+<span><strong>Also send this announcement by email</strong><small style="display:block;color:#64748b;margin-top:4px">Only active learners/parents who opted in to regular EMA email updates will receive it. Leave unticked to publish on the website only.</small></span>
+</label>
+</div>
+<button type="button" class="btn light" id="testAnnouncementEmailBtn">Send Test Email</button><button class="btn gold" id="saveAnnouncement">Publish</button></div>
 </div></div>
 
 <div class="modal" id="editModal"><div class="modal-box">
