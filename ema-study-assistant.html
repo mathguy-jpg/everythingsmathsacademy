@@ -64,18 +64,20 @@ window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['
   let cursor=0,match,diagramNodes=[];
   while((match=pattern.exec(text))!==null){
     if(match.index>cursor)container.appendChild(document.createTextNode(text.slice(cursor,match.index)));
-    const code=match[1].trim(),card=document.createElement("div");card.className="diagram-card";
+    let code=match[1].trim().replace(/^mermaid\s*/i,"").replace(/\r/g,"");
+    const card=document.createElement("div");card.className="diagram-card";
     const label=document.createElement("div");label.className="diagram-label";label.textContent="VISUAL EXPLANATION";
     const pre=document.createElement("pre");pre.className="mermaid";pre.textContent=code;card.append(label,pre);container.appendChild(card);
-    const safe=/^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram-v2|stateDiagram|erDiagram|mindmap|xychart-beta|block-beta)\b/i.test(code)&&code.length<=5000&&!/%%\{|\bclick\s+|\bhref\s+/i.test(code);
-    if(safe)diagramNodes.push(pre);else{pre.remove();const fallback=document.createElement("div");fallback.className="diagram-fallback";fallback.textContent="This visual could not be displayed safely. The written explanation is still available.";card.appendChild(fallback);}
+    const safe=/^(flowchart|graph)\s+(TD|TB|LR|RL|BT)\b/i.test(code)&&code.length<=3500&&!/%%|\bclick\s+|\bhref\s+|<script|<iframe|%%\{/i.test(code);
+    if(safe)diagramNodes.push(pre);else{pre.remove();const fallback=document.createElement("div");fallback.className="diagram-fallback";fallback.textContent="A diagram was suggested, but it could not be displayed. The written explanation is still available.";card.appendChild(fallback);}
     cursor=pattern.lastIndex;
   }
   if(cursor<text.length)container.appendChild(document.createTextNode(text.slice(cursor)));
+  const showFallback=node=>{const note=document.createElement("div");note.className="diagram-fallback";note.textContent="This diagram could not be displayed clearly. The written explanation is still available.";node.replaceWith(note);};
   if(diagramNodes.length){
-    if(window.mermaid&&typeof window.mermaid.run==="function"){
-      window.mermaid.run({nodes:diagramNodes,suppressErrors:true}).then(()=>{diagramNodes.forEach(node=>{if(!node.querySelector("svg")){const note=document.createElement("div");note.className="diagram-fallback";note.textContent="This diagram could not be rendered. The written explanation is still available.";node.replaceWith(note);}});messagesEl.scrollTop=messagesEl.scrollHeight;}).catch(()=>diagramNodes.forEach(node=>{const note=document.createElement("div");note.className="diagram-fallback";note.textContent="This diagram could not be rendered. The written explanation is still available.";node.replaceWith(note);}));
-    }else diagramNodes.forEach(node=>{const note=document.createElement("div");note.className="diagram-fallback";note.textContent="Visual diagrams need an internet connection to load. The written explanation is still available.";node.replaceWith(note);});
+    if(window.mermaid&&typeof window.mermaid.parse==="function"&&typeof window.mermaid.run==="function"){
+      (async()=>{const valid=[];for(const node of diagramNodes){try{await window.mermaid.parse(node.textContent);valid.push(node);}catch(_){showFallback(node);}}if(valid.length){try{await window.mermaid.run({nodes:valid,suppressErrors:true});valid.forEach(node=>{if(!node.querySelector("svg"))showFallback(node);});}catch(_){valid.forEach(showFallback);}}messagesEl.scrollTop=messagesEl.scrollHeight;})();
+    }else diagramNodes.forEach(showFallback);
   }
 }
 function bubble(role,text){const n=document.createElement("div");n.className="bubble "+(role==="user"?"user":"bot");const w=document.createElement("span");w.className="who";w.textContent=role==="user"?"YOU":"EMA AI TUTOR";const b=document.createElement("span");if(role==="user")b.textContent=text;else renderAssistantContent(b,String(text));n.append(w,b);messagesEl.appendChild(n);if(role!=="user")typeset(n);messagesEl.scrollTop=messagesEl.scrollHeight;return n}
