@@ -66,6 +66,14 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 </button>
 </div>
 <div class="action"><button class="primary" id="continueBtn" type="button" disabled>CONTINUE TO GRADE 10</button></div>
+<div class="grade-picker" role="group" aria-label="Choose your school grade" style="max-width:620px;margin:16px auto 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px">
+<button type="button" class="grade-choice" data-grade="8" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 8</button><button type="button" class="grade-choice" data-grade="9" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 9</button><button type="button" class="grade-choice" data-grade="10" aria-pressed="true" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:linear-gradient(135deg,#ffd700,#f5a900);color:#071b42;font-weight:900;font-size:15px;cursor:pointer">Grade 10</button><button type="button" class="grade-choice" data-grade="11" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 11</button><button type="button" class="grade-choice" data-grade="12" aria-pressed="false" style="min-height:48px;border:1px solid #ffd70088;border-radius:12px;background:#08265b;color:#fff;font-weight:900;font-size:15px;cursor:pointer">Grade 12</button>
+</div>
+<style>
+.grade-choice:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.grade-choice[aria-pressed="true"]{background:linear-gradient(135deg,#ffd700,#f5a900)!important;color:#071b42!important;box-shadow:0 0 0 2px #fff4}
+@media(max-width:420px){.grade-picker{gap:5px!important}.grade-choice{font-size:12px!important;min-height:44px!important}}
+</style>
 <div id="notice" role="status" aria-live="polite"></div>
 <section id="mapPreview" aria-label="Grade 10 Term 1 stage preview">
 <div class="map-head"><h2>Grade 10 · Term 1</h2><strong style="color:#ffd700;font-size:12px">15 STAGES</strong></div>
@@ -84,7 +92,7 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 <script>
 (() => {
  let chosen = "";
- let learnerGrade = 10;
+ let learnerGrade = 10;\n const gradeButtons = Array.from(document.querySelectorAll("[data-grade]"));\n gradeButtons.forEach(btn => btn.addEventListener("click", () => { learnerGrade = Number(btn.dataset.grade); gradeButtons.forEach(b => b.setAttribute("aria-pressed", String(b===btn))); continueBtn.textContent = "CONTINUE TO GRADE " + learnerGrade; notice.textContent = "Grade " + learnerGrade + " selected. Choose your character and continue."; }));
  const cards = Array.from(document.querySelectorAll("[data-avatar]"));
  const continueBtn = document.getElementById("continueBtn");
  const notice = document.getElementById("notice");
@@ -99,12 +107,17 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
   if (!chosen) return;
   try { localStorage.setItem("emaMathQuestCharacter", chosen); } catch(e) {}
   notice.textContent = "Your ball character is selected. Your Grade " + learnerGrade + " Term 1 route is ready.";
-  if (learnerGrade === 11) {
-   document.getElementById("grade11Preview").style.display = "block";
-   document.getElementById("grade11Preview").scrollIntoView({behavior:"smooth",block:"nearest"});
-  } else {
+  document.getElementById("mapPreview").classList.remove("show");
+  document.getElementById("grade11Preview").style.display = "none";
+  const target = document.getElementById("grade" + learnerGrade + "Preview");
+  if (target) {
+   target.style.display = "block";
+   target.scrollIntoView({behavior:"smooth",block:"nearest"});
+  } else if (learnerGrade === 10) {
    document.getElementById("mapPreview").classList.add("show");
    document.getElementById("mapPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
+  } else {
+   notice.textContent = "Grade " + learnerGrade + " is selected. Its MathQuest stages are coming soon. Grade 10 and Grade 11 currently have playable stages.";
   }
  });
  async function verifyLearner() {
