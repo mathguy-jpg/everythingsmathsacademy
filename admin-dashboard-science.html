@@ -294,7 +294,7 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
 </section>
 
 <section class="section">
-<div class="section-heading"><h2>Pending Account Requests</h2></div>
+<div class="section-heading"><h2>Pending Account Requests (All Subjects)</h2><button class="btn gold" id="refreshPending">↻ Refresh Requests</button></div>
 <div id="pendingLearners" class="item-list"><div class="loading">Loading requests...</div></div>
 </section>
 
@@ -684,7 +684,7 @@ $("parentFeedbackList")?.addEventListener("click",async event=>{
             db.from("profiles").select("id",{count:"exact",head:true})
                 .eq("role","learner").eq("status","active").contains("subject_access",[SUBJECT]),
             db.from("pending_registrations").select("id",{count:"exact",head:true})
-                .eq("status","pending").in("subject_access",["Physical Sciences","Both"]),
+                .eq("status","pending"),
             db.from("assessments").select("id",{count:"exact",head:true}).eq("subject",SUBJECT),
             db.from("resources").select("id",{count:"exact",head:true}).eq("subject",SUBJECT)
         ]);
@@ -709,7 +709,6 @@ $("parentFeedbackList")?.addEventListener("click",async event=>{
         const {data,error}=await db.from("pending_registrations")
             .select("id,full_name,email,whatsapp,grade,subject_access,username,status,created_at")
             .eq("status","pending")
-            .in("subject_access",["Physical Sciences","Both"])
             .order("created_at",{ascending:true});
 
         if(error){
@@ -722,7 +721,7 @@ $("parentFeedbackList")?.addEventListener("click",async event=>{
         container.innerHTML="";
 
         if(!requests.length){
-            container.innerHTML='<div class="empty">No pending Physical Sciences or Both learner requests.</div>';
+            container.innerHTML='<div class="empty">No pending learner account requests.</div>';
             return;
         }
 
@@ -1194,6 +1193,7 @@ function generateProofOfRegistration(learnerId){
     }
 
     $("directorySearch").addEventListener("input",renderLearnerDirectory);
+    $("refreshPending").addEventListener("click",async()=>{const button=$("refreshPending");button.disabled=true;button.textContent="Refreshing...";try{await Promise.all([loadPendingLearners(),loadStatistics()]);}finally{button.disabled=false;button.textContent="↻ Refresh Requests";}});
     $("refreshDirectory").addEventListener("click",loadLearnerDirectory);
 
     // ATTENDANCE REGISTER
