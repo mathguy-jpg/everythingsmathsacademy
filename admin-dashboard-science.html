@@ -182,7 +182,33 @@ button{cursor:pointer}
 .pf-error{color:#b91c1c;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:12px}
 @media(max-width:650px){.pf-section{padding:14px}.pf-answer-grid{grid-template-columns:1fr}.pf-admin-controls{grid-template-columns:1fr}.pf-toolbar>*{width:100%}}
 
+
+/* EMA PHYSICAL SCIENCES RICH QUESTION BUILDER + WHITE SCIENTIFIC KEYBOARD */
+.ps-admin .hidden{display:none!important}
+.ps-admin .q-rich{min-height:125px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;line-height:1.65;overflow-wrap:anywhere;outline:none}
+.ps-admin .q-rich:focus{outline:2px solid #8ac9f4;border-color:#1565c0}
+.ps-admin .ema-option-editor{border:1px solid #d6e1ef;border-radius:11px;background:#fff;padding:12px;margin:10px 0;min-width:0}
+.ps-admin .ema-option-editor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:9px}
+.ps-admin .ema-option-correct-label{display:inline-flex;align-items:center;gap:7px;color:#14532d;font-size:13px;font-weight:700}
+.ps-admin .ema-option-correct-label input{width:18px;height:18px;accent-color:#16834a}
+.ps-admin .q-option-math-field{display:block;width:100%;min-height:48px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:21px;color:#172033}
+.ps-admin .q-option-math-field:focus{border-color:#1565c0;box-shadow:0 0 0 3px #1565c020}
+.ps-admin .q-option-image-preview img{max-width:100%;height:auto;display:block;margin:8px 0;border-radius:7px}
+.ps-admin .q-option-tools{margin-top:7px}
+.ps-admin .q-option-tools button,.ps-admin .q-rich-tools button{border:1px solid #d5dfed;background:#f7faff;color:#001f66;border-radius:7px;padding:8px 10px;font-weight:700}
+.ps-admin .q-option-help{color:#64748b;font-size:13px;line-height:1.5;margin:5px 0 12px}
+.ps-admin .ema-admin-keyboard{display:none!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#16458f;padding:7px;border-radius:10px}
+.ps-admin .ema-admin-keyboard.is-visible{display:grid!important;position:fixed!important;left:50%!important;bottom:14px!important;top:auto!important;transform:translateX(-50%)!important;width:min(560px,calc(100vw - 20px))!important;max-height:min(42vh,260px);overflow:auto;z-index:2147483000!important;margin:0!important;box-shadow:0 12px 36px #00143d55!important}
+.ps-admin .ema-admin-keyboard button{min-width:0;min-height:43px;border:1px solid #dbe4ef;border-radius:7px;background:#fff;color:#102c5c;font-weight:800;font-size:17px;cursor:pointer;touch-action:manipulation}
+.ps-admin .ema-admin-keyboard button small{display:block;font-size:9px;font-weight:700;color:#64748b;line-height:1.1;margin-top:2px}
+.ps-admin .ema-media-input{display:none}
+@media(max-width:600px){.ps-admin .ema-admin-keyboard.is-visible{bottom:8px!important;max-height:38vh;padding:6px!important}.ps-admin .ema-admin-keyboard.is-visible button{min-height:40px;font-size:15px}.ps-admin .q-rich{min-height:110px}}
+
 </style>
+<script type="module">
+import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
+if(!customElements.get("math-field"))customElements.define("math-field",MathfieldElement);
+</script>
 </head>
 
 <body class="ps-admin">
@@ -383,8 +409,8 @@ button{cursor:pointer}
 <div class="field"><label>Duration (minutes)</label><input type="number" id="builderDuration" min="1" value="60"></div>
 <div class="field"><label>Assessment topic</label><input id="builderTopic" placeholder="e.g. Mechanics"></div>
 </div>
-<div class="notice">Built-in MCQ questions can be automatically marked. Written questions require manual marking.</div>
-<div class="section-heading"><h2>Questions</h2><button class="btn small" id="addQuestion">+ Add Question</button></div>
+<div class="notice">Create flexible Physical Sciences questions, including calculations and mathematical answer choices. Select the correct answer for automatic marking. Written questions require manual marking.</div>
+<div class="section-heading"><h2>Questions</h2><button class="btn small" id="addQuestion" type="button">＋ Add Question</button></div>
 <div id="questionContainer"></div>
 <div class="modal-actions"><button class="btn light" data-close="builderModal">Cancel</button><button class="btn gold" id="saveBuiltAssessment">Save Assessment Draft</button></div>
 </div></div>
@@ -1726,112 +1752,95 @@ function generateProofOfRegistration(learnerId){
         await loadDashboard();
     };
 
-    // QUESTION BUILDER
-    function addQuestion(){
-        const index=document.querySelectorAll(".question-card").length;
-        const card=document.createElement("div");
-        card.className="question-card";
-        card.innerHTML=`
-            <button class="btn red small remove-question" type="button">Remove</button>
-            <h4>Question ${index+1}</h4>
-            <div class="field"><label>Question</label><textarea class="q-text" placeholder="Enter the question"></textarea></div>
-            <div class="form-grid">
-                <div class="field"><label>Question Type</label><select class="q-type">
-                    <option value="mcq">Multiple Choice (MCQ)</option>
-                    <option value="short_answer">Short Answer</option>
-                    <option value="long_answer">Long Answer / Written</option>
-                </select></div>
-                <div class="field"><label>Marks</label><input class="q-marks" type="number" min="1" value="1"></div>
-            </div>
-            <div class="q-options">
-                <div class="field"><label>Option A</label><input class="option-a"></div>
-                <div class="field"><label>Option B</label><input class="option-b"></div>
-                <div class="field"><label>Option C</label><input class="option-c"></div>
-                <div class="field"><label>Option D</label><input class="option-d"></div>
-                <div class="field full"><label>Correct Answer (A, B, C or D)</label><input class="q-answer" placeholder="A"></div>
-            </div>`;
-        card.querySelector(".remove-question").onclick=()=>{
-            card.remove();
-            renumberQuestions();
-        };
-        card.querySelector(".q-type").onchange=event=>{
-            card.querySelector(".q-options").style.display=event.target.value==="mcq"?"grid":"none";
-        };
-        $("questionContainer").appendChild(card);
+    // PHYSICAL SCIENCES QUESTION BUILDER — same flexible structure as Mathematics.
+    function makeOptionId(){return crypto.randomUUID?crypto.randomUUID():"opt-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);}
+    function addScienceKeyboard(mathField){
+        const keys=[["a/b","\\frac{#@}{#?}","Fraction"],["√","\\sqrt{#@}","Square root"],["ⁿ√","\\sqrt[#@]{#?}","Nth root"],["x²","^{#?}","Superscript"],["xₙ","_{#?}","Subscript"],["<","\\lt","Less than"],[">","\\gt","Greater than"],["≤","\\leq","Less than or equal"],["≥","\\geq","Greater than or equal"],["=","=","Equal to"]];
+        const keyboard=document.createElement("div");keyboard.className="ema-admin-keyboard";keyboard.setAttribute("role","group");keyboard.setAttribute("aria-label","EMA scientific mathematics keyboard");
+        keys.forEach(([label,latex,hint])=>{const button=document.createElement("button");button.type="button";button.tabIndex=-1;button.setAttribute("aria-label",hint);const symbol=document.createElement("span");symbol.textContent=label;const small=document.createElement("small");small.textContent=hint;button.append(symbol,small);button.addEventListener("pointerdown",event=>event.preventDefault());button.addEventListener("click",()=>{mathField.focus();mathField.insert(latex);});keyboard.appendChild(button);});
+        document.body.appendChild(keyboard);mathField._emaKeyboard=keyboard;
+        mathField.addEventListener("focus",()=>{document.querySelectorAll(".ema-admin-keyboard.is-visible").forEach(other=>other.classList.remove("is-visible"));keyboard.classList.add("is-visible");});
+        mathField.addEventListener("blur",()=>setTimeout(()=>{if(!keyboard.matches(":hover")&&!keyboard.contains(document.activeElement))keyboard.classList.remove("is-visible");},160));
     }
-
-    function renumberQuestions(){
-        document.querySelectorAll(".question-card h4").forEach((heading,index)=>{
-            heading.textContent=`Question ${index+1}`;
-        });
+    async function uploadScienceExamImage(file){
+        if(!file||!file.type.startsWith("image/"))throw new Error("Choose an image file.");
+        if(file.size>10*1024*1024)throw new Error("Images must be 10 MB or smaller.");
+        const ext=(file.name.split(".").pop()||"png").toLowerCase().replace(/[^a-z0-9]/g,""),path=adminProfile.id+"/"+crypto.randomUUID()+"."+ext;
+        const {error}=await db.storage.from("ema-exam-media").upload(path,file,{contentType:file.type,upsert:false});
+        if(error)throw error;return db.storage.from("ema-exam-media").getPublicUrl(path).data.publicUrl;
     }
-    $("addQuestion").onclick=addQuestion;
-
+    function addQuestion(question={}){
+        const index=$("questionContainer").querySelectorAll(".question-card").length+1,card=document.createElement("div");card.className="question-card";
+        card.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h4>Question '+index+'</h4><div class="q-rich-tools"><button type="button" class="q-up btn light small">↑ Move up</button><button type="button" class="q-down btn light small">↓ Move down</button><button type="button" class="q-duplicate btn light small">Duplicate</button><button type="button" class="remove-question btn red small">Remove</button></div></div><div class="field"><label>Question text and content</label><div class="q-rich-tools"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" class="q-image">🖼 Insert image</button><button type="button" class="q-math">∑ Insert maths</button></div><div class="q-rich" contenteditable="true" spellcheck="true"></div><input class="ema-media-input q-file" type="file" accept="image/*"><small>Paste a copied diagram or image directly into the question, or use Insert image.</small></div><div class="form-grid"><div class="field"><label>Question Type</label><select class="q-type"><option value="section">Section heading / instructions</option><option value="mcq">Multiple Choice (one answer)</option><option value="checkbox">Checkboxes (select all correct)</option><option value="short_answer">Short Answer</option><option value="math_answer">Mathematical Answer</option><option value="long_answer">Long Answer / Written</option></select></div><div class="field"><label>Marks</label><input class="q-marks" type="number" min="0.5" step="0.5" value="1"></div></div><div class="field q-options-wrap"><label>Answer choices</label><p class="q-option-help">Type directly into each answer-choice box. Click inside it to open the EMA Scientific Keyboard. Add as many choices as needed and select the correct answer.</p><div class="q-options-list"></div><button type="button" class="btn light q-add-option">＋ Add option</button></div><div class="field q-answer-wrap"><label class="q-answer-label">Correct answer / marking guide</label><textarea class="q-answer" placeholder="For short answers, separate accepted alternatives with |. For written answers, provide the marking guide."></textarea><div class="q-math-answer hidden"><math-field class="q-math-answer-field" virtual-keyboard-mode="off" placeholder="Enter the mathematical answer"></math-field></div></div><div class="notice q-manual-note hidden">Written answers are saved for teacher marking.</div>';
+        const rich=card.querySelector(".q-rich");rich.innerHTML=question.question_content?.html||escapeHTML(question.question_text||"").replace(/\n/g,"<br>");
+        const type=card.querySelector(".q-type");type.value=question.question_type||"mcq";card.querySelector(".q-marks").value=question.marks??1;
+        card.querySelector(".q-answer").value=type.value==="math_answer"?"":question.correct_answer||"";
+        const answerMath=card.querySelector(".q-math-answer-field");if(type.value==="math_answer")answerMath.value=question.correct_answer||"";addScienceKeyboard(answerMath);
+        const options=Array.isArray(question.options)?question.options.map(item=>typeof item==="string"?{id:makeOptionId(),text:item,html:"",math:""}:{id:String(item.id||makeOptionId()),text:String(item.text||""),html:String(item.html||""),math:String(item.math||"")}):[];
+        let correctIds=String(question.correct_answer||"").split("|").filter(Boolean);const list=card.querySelector(".q-options-list");
+        function renderOptions(){
+            list.querySelectorAll(".q-option-math-field").forEach(field=>field._emaKeyboard?.remove());
+            if(list.children.length){correctIds=[...list.querySelectorAll(".q-option-correct:checked")].map(input=>input.value);options.forEach(option=>{const row=[...list.children].find(el=>el.dataset.optionId===option.id);if(!row)return;option.math=row.querySelector(".q-option-math-field")?.value||"";option.html=row.querySelector(".q-option-image-preview")?.innerHTML||"";option.text="";});}
+            list.replaceChildren();
+            options.forEach((option,optionIndex)=>{
+                const row=document.createElement("div");row.className="ema-option-editor";row.dataset.optionId=option.id;
+                const head=document.createElement("div");head.className="ema-option-editor-head";const title=document.createElement("strong");title.textContent="Choice "+(optionIndex+1);
+                const label=document.createElement("label");label.className="ema-option-correct-label";const selector=document.createElement("input");selector.type=type.value==="checkbox"?"checkbox":"radio";selector.name="science-correct-"+index;selector.className="q-option-correct";selector.value=option.id;selector.checked=correctIds.includes(option.id);const labelText=document.createElement("span");labelText.textContent="Correct answer";label.append(selector,labelText);
+                const remove=document.createElement("button");remove.type="button";remove.className="btn red small";remove.textContent="Remove choice";remove.addEventListener("click",()=>{options.splice(optionIndex,1);correctIds=correctIds.filter(id=>id!==option.id);renderOptions();});head.append(title,label,remove);
+                const math=document.createElement("math-field");math.className="q-option-math-field";math.setAttribute("virtual-keyboard-mode","off");math.setAttribute("smart-mode","");math.setAttribute("placeholder","Type this answer choice directly here");math.value=option.math||option.text||"";
+                const tools=document.createElement("div");tools.className="q-option-tools";const imageButton=document.createElement("button");imageButton.type="button";imageButton.textContent="🖼 Add image";const file=document.createElement("input");file.type="file";file.accept="image/*";file.className="ema-media-input";const preview=document.createElement("div");preview.className="q-option-image-preview";preview.innerHTML=option.html||"";
+                imageButton.addEventListener("click",()=>file.click());file.addEventListener("change",async event=>{const imageFile=event.target.files?.[0];if(!imageFile)return;try{const url=await uploadScienceExamImage(imageFile);const img=document.createElement("img");img.src=url;img.alt="Answer choice image";preview.appendChild(img);}catch(error){alert("Image upload failed: "+error.message);}event.target.value="";});
+                tools.append(imageButton,file);row.append(head,math,tools,preview);list.appendChild(row);addScienceKeyboard(math);
+            });
+        }
+        card.querySelector(".q-add-option").addEventListener("click",()=>{options.push({id:makeOptionId(),text:"",html:"",math:""});renderOptions();});
+        function updateFields(){const current=type.value;card.querySelector(".q-options-wrap").classList.toggle("hidden",!["mcq","checkbox"].includes(current));card.querySelector(".q-answer").classList.toggle("hidden",["section","mcq","checkbox","math_answer"].includes(current));card.querySelector(".q-math-answer").classList.toggle("hidden",current!=="math_answer");card.querySelector(".q-answer-wrap").classList.toggle("hidden",current==="section"||current==="mcq"||current==="checkbox");card.querySelector(".q-manual-note").classList.toggle("hidden",current!=="long_answer");card.querySelector(".q-marks").disabled=current==="section";if(current==="section")card.querySelector(".q-marks").value=0;if(["mcq","checkbox"].includes(current))renderOptions();}
+        type.addEventListener("change",updateFields);
+        card.querySelectorAll("[data-cmd]").forEach(button=>button.addEventListener("click",()=>{rich.focus();document.execCommand(button.dataset.cmd,false,null);}));
+        card.querySelector(".q-image").addEventListener("click",()=>card.querySelector(".q-file").click());
+        async function insertQuestionImage(file){try{const url=await uploadScienceExamImage(file);rich.focus();document.execCommand("insertHTML",false,'<img src="'+url+'" alt="Physical Sciences question diagram" style="max-width:100%;height:auto">');}catch(error){alert("Question image upload failed: "+error.message);}}
+        card.querySelector(".q-file").addEventListener("change",event=>{if(event.target.files?.[0])insertQuestionImage(event.target.files[0]);event.target.value="";});
+        rich.addEventListener("paste",event=>{const item=[...(event.clipboardData?.items||[])].find(entry=>entry.type.startsWith("image/"));if(item){event.preventDefault();insertQuestionImage(item.getAsFile());}});
+        card.querySelector(".q-math").addEventListener("click",()=>{const field=document.createElement("math-field");field.setAttribute("virtual-keyboard-mode","off");field.setAttribute("placeholder","Type a mathematical expression");field.value="\\\\frac{#@}{#?}";field.setAttribute("value",field.value);field.addEventListener("input",()=>field.setAttribute("value",field.value));rich.appendChild(field);addScienceKeyboard(field);});
+        card.querySelector(".remove-question").addEventListener("click",()=>{card.querySelectorAll("math-field").forEach(field=>field._emaKeyboard?.remove());card.remove();renumberQuestions();});
+        card.querySelector(".q-up").addEventListener("click",()=>{if(card.previousElementSibling)card.parentNode.insertBefore(card,card.previousElementSibling);renumberQuestions();});
+        card.querySelector(".q-down").addEventListener("click",()=>{if(card.nextElementSibling)card.parentNode.insertBefore(card.nextElementSibling,card);renumberQuestions();});
+        card.querySelector(".q-duplicate").addEventListener("click",()=>{const cloned=options.map(o=>({...o,id:makeOptionId()}));const selectedIndices=options.map((o,i)=>correctIds.includes(o.id)?i:-1).filter(i=>i>=0);const copy={question_text:rich.innerText,question_content:{html:rich.innerHTML},question_type:type.value,marks:Number(card.querySelector(".q-marks").value),options:cloned,correct_answer:selectedIndices.map(i=>cloned[i].id).join("|")};addQuestion(copy);});
+        card._emaOptions=()=>options.map(option=>{const row=[...list.children].find(el=>el.dataset.optionId===option.id);return{id:option.id,text:"",html:row?.querySelector(".q-option-image-preview")?.innerHTML||option.html||"",math:row?.querySelector(".q-option-math-field")?.value||option.math||""};});
+        card._emaCorrect=()=>[...list.querySelectorAll(".q-option-correct:checked")].map(input=>input.value).join("|");
+        $("questionContainer").appendChild(card);updateFields();renumberQuestions();
+    }
+    function renumberQuestions(){$("questionContainer").querySelectorAll(".question-card h4").forEach((heading,index)=>heading.textContent="Question "+(index+1));}
+    $("addQuestion").onclick=()=>addQuestion();
     async function saveAssessment({title,grade,paper,marks,duration,type,url=null}){
-        const {data,error}=await db.from("assessments").insert({
-            title,subject:SUBJECT,grade:Number(grade),paper,
-            duration_minutes:Number(duration),max_score:Number(marks),
-            assessment_type:type,google_form_url:url,published:false,
-            created_by:adminProfile.id
-        }).select("id").single();
-        if(error)throw error;
-        return data.id;
+        const {data,error}=await db.from("assessments").insert({title,subject:SUBJECT,grade:Number(grade),paper,duration_minutes:Number(duration),max_score:Number(marks),assessment_type:type,google_form_url:url,published:false,created_by:adminProfile.id}).select("id").single();
+        if(error)throw error;return data.id;
     }
-
     $("saveBuiltAssessment").onclick=async()=>{
-        const title=$("builderTitle").value.trim();
-        const cards=[...document.querySelectorAll(".question-card")];
-        if(!title)return alert("Enter an assessment title.");
-        if(!cards.length)return alert("Add at least one question.");
-
+        const title=$("builderTitle").value.trim();const cards=[...$("questionContainer").querySelectorAll(".question-card")];
+        if(!title)return alert("Enter an assessment title.");if(!cards.length)return alert("Add at least one question.");
         const prepared=[];
-        for(const card of cards){
-            const question=card.querySelector(".q-text").value.trim();
-            const type=card.querySelector(".q-type").value;
-            const marks=Number(card.querySelector(".q-marks").value);
-            if(!question||marks<=0)return alert("Complete every question and its marks.");
-
-            const options=type==="mcq"?{
-                A:card.querySelector(".option-a").value.trim(),
-                B:card.querySelector(".option-b").value.trim(),
-                C:card.querySelector(".option-c").value.trim(),
-                D:card.querySelector(".option-d").value.trim()
-            }:null;
-            const answer=type==="mcq"?card.querySelector(".q-answer").value.trim().toUpperCase():null;
-
-            if(type==="mcq"&&(!options.A||!options.B||!options.C||!options.D||!["A","B","C","D"].includes(answer))){
-                return alert("For each MCQ, complete all four options and enter the correct answer as A, B, C or D.");
-            }
-            prepared.push({
-                question_text:question,question_type:type,options,
-                correct_answer:answer,marks,position:prepared.length+1
-            });
+        for(let i=0;i<cards.length;i++){
+            const card=cards[i],rich=card.querySelector(".q-rich"),question=rich.innerText.trim(),type=card.querySelector(".q-type").value,marks=Number(card.querySelector(".q-marks").value);
+            if(!question)return alert("Enter the content for question "+(i+1)+".");if(type!=="section"&&(!Number.isFinite(marks)||marks<=0))return alert("Enter valid marks for question "+(i+1)+".");
+            let options=[],answer="";
+            if(["mcq","checkbox"].includes(type)){
+                options=card._emaOptions();answer=card._emaCorrect();
+                if(options.length<2||options.some(o=>!o.math&&!o.text&&!/<img\b/i.test(o.html||"")))return alert("Complete or remove every answer choice in question "+(i+1)+".");
+                const selected=answer.split("|").filter(Boolean);if(!selected.length)return alert("Select the correct answer for question "+(i+1)+".");if(type==="mcq"&&selected.length!==1)return alert("Select exactly one correct answer for question "+(i+1)+".");
+            }else if(type==="math_answer")answer=card.querySelector(".q-math-answer-field").value;
+            else if(type!=="section")answer=card.querySelector(".q-answer").value.trim();
+            if(type!=="section"&&!answer&&type!=="mcq"&&type!=="checkbox")return alert("Enter the correct answer or marking guide for question "+(i+1)+".");
+            prepared.push({question_text:question||"Section",question_content:{html:rich.innerHTML},question_type:type,options,correct_answer:answer,marks:type==="section"?0:marks,position:i+1});
         }
-
-        const totalMarks=prepared.reduce((sum,q)=>sum+q.marks,0);
-        const button=$("saveBuiltAssessment");
-        button.disabled=true;
-        button.textContent="Saving...";
+        const totalMarks=prepared.reduce((sum,q)=>sum+q.marks,0),button=$("saveBuiltAssessment");button.disabled=true;button.textContent="Saving...";
         try{
-            const assessmentId=await saveAssessment({
-                title,grade:$("builderGrade").value,paper:$("builderPaper").value,
-                marks:totalMarks,duration:$("builderDuration").value,type:"built_in"
-            });
-            const rows=prepared.map(q=>({...q,assessment_id:assessmentId}));
-            const {error}=await db.from("questions").insert(rows);
-            if(error){
-                await db.from("assessments").delete().eq("id",assessmentId);
-                throw error;
-            }
-            alert("Assessment draft and questions saved successfully. Review it in the assessment library before publishing.");
-            closeModal("builderModal");
-            await loadDashboard();
-        }catch(error){
-            alert("Could not save assessment: "+error.message);
-        }finally{
-            button.disabled=false;
-            button.textContent="Save Assessment Draft";
-        }
+            const assessmentId=await saveAssessment({title,grade:$("builderGrade").value,paper:$("builderPaper").value,marks:totalMarks,duration:$("builderDuration").value,type:"built_in"});
+            const {error}=await db.from("questions").insert(prepared.map(question=>({...question,assessment_id:assessmentId})));
+            if(error){await db.from("assessments").delete().eq("id",assessmentId);throw error;}
+            alert("Physical Sciences assessment draft and questions saved successfully.");closeModal("builderModal");await loadDashboard();
+        }catch(error){alert("Could not save assessment: "+error.message);}
+        finally{button.disabled=false;button.textContent="Save Assessment Draft";}
     };
 
     // GOOGLE FORMS
