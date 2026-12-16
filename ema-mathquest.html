@@ -128,10 +128,20 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
    label.textContent = "EMA account connection unavailable"; continueBtn.disabled = true; return;
   }
   try {
-   const profile = await window.EMA.requireSession(["learner"]);
-   if (!profile) return;
-   const subjects = Array.isArray(profile.subject_access) ? profile.subject_access : [];
-   if (!subjects.includes("Mathematics")) {
+   // Never leave the page stuck on "Verifying" if the network stalls.
+   const profile = await Promise.race([
+    window.EMA.requireSession(["learner"]),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("Learner verification timed out. Please check your connection and refresh.")), 12000))
+   ]);
+   if (!profile) {
+    label.textContent = "Please sign in again";
+    continueBtn.disabled = true;
+    return;
+   }
+   const rawSubjects = profile.subject_access;
+   const subjects = (Array.isArray(rawSubjects) ? rawSubjects : String(rawSubjects || "").split(","))
+    .map(subject => String(subject).trim().toLowerCase());
+   if (!subjects.includes("mathematics")) {
     label.textContent = "Mathematics access required"; continueBtn.disabled = true;
     notice.textContent = "This game is available to learners with Mathematics subject access."; return;
    }
@@ -145,6 +155,11 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
    label.textContent = "Please sign in again"; continueBtn.disabled = true;
   }
  }
- document.addEventListener("DOMContentLoaded", verifyLearner);
+ // Run reliably whether this script executes before or after DOMContentLoaded.
+ if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", verifyLearner, { once: true });
+ } else {
+  verifyLearner();
+ }
 })();
 </script></body></html>
