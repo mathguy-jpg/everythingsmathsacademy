@@ -66,7 +66,7 @@ function move(kind){
   if(jumpCount===2)$('runner').classList.add('double-jump');
  }else{
   slideTimer=850;jumpTimer=0;jumpCount=0;
-  $('runner').classList.remove('jump');$('runner').classList.add('slide');
+  $('runner').classList.remove('jump','double-jump');$('runner').classList.add('slide');
  }
 }
 function spawnObstacle(){
