@@ -986,18 +986,21 @@ math-field.ema-math-field{display:block;min-height:54px;touch-action:manipulatio
 .ema-exam-math-toolbar{display:flex;align-items:center;gap:6px;margin:0 0 7px}
 .ema-exam-math-toggle{border:1px solid #cbd7e8;background:#f3f7ff;color:#061b4d;border-radius:10px;width:43px;min-width:43px;height:40px;font-size:19px;font-weight:bold;cursor:pointer}
 .ema-exam-math-toggle[aria-expanded="true"]{background:#061b4d;color:#ffd700}
-.ema-exam-math-popup{display:none;position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 18px))!important;height:auto;max-height:36vh;overflow:hidden;z-index:2147483647!important;background:#f7faff;border:2px solid #16458f;border-radius:12px;box-shadow:0 12px 32px #00143d55;padding:6px}
+.ema-exam-math-popup{display:none;position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 18px))!important;max-height:36vh;overflow:hidden;z-index:2147483647!important;background:#f7faff;border:2px solid #16458f;border-radius:12px;box-shadow:0 12px 32px #00143d55;padding:6px}
 .ema-exam-math-popup.is-visible{display:block!important}
-.ema-exam-math-popup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 5px;color:#061b4d;font-size:10px;letter-spacing:.5px}
-.ema-exam-math-close{width:27px;height:25px;border:1px solid #d5dfed;border-radius:7px;background:#fff;color:#061b4d;font-size:20px;line-height:1;cursor:pointer}
-.ema-exam-qwerty{display:flex;flex-direction:column;gap:3px;padding:1px 0 5px;border-bottom:1px solid #d9e4f2;margin-bottom:5px}
+.ema-exam-math-popup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 4px;color:#061b4d;font-size:10px;letter-spacing:.5px}
+.ema-exam-math-close{width:27px;height:25px;border:1px solid #d5dfed;border-radius:7px;background:#fff;color:#061b4d;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+.ema-exam-keyboard-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 5px;padding:3px;background:#e5eefb;border-radius:8px}
+.ema-exam-keyboard-mode{min-height:27px;border:0;border-radius:6px;background:transparent;color:#23436f;font-size:11px;font-weight:900;cursor:pointer}
+.ema-exam-keyboard-mode.active{background:#16458f;color:#fff;box-shadow:0 1px 3px #00143d30}
+.ema-exam-qwerty{display:flex;flex-direction:column;gap:4px;padding:2px 0}
 .ema-exam-qwerty-row{display:flex;justify-content:center;gap:3px;width:100%}
-.ema-exam-qwerty .ema-exam-math-key{flex:1 1 0;min-width:0;min-height:29px;height:29px;padding:0 2px;font-size:12px;border-radius:5px}
-.ema-exam-qwerty .ema-exam-math-key.space{flex:4 1 0}
-.ema-exam-math-keys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-height:calc(36vh - 145px);min-height:54px;overflow-y:auto;overscroll-behavior:contain;padding:1px}
-.ema-exam-math-key{min-width:0;min-height:29px;padding:2px;border:1px solid #d5dfed;border-radius:6px;background:#fff;color:#061b4d;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 2px #00143d12}
+.ema-exam-qwerty .ema-exam-math-key{flex:1 1 0;min-width:0;min-height:31px;height:31px;padding:0 2px;font-size:13px;border-radius:5px}
+.ema-exam-qwerty .ema-exam-math-key.space{flex:5 1 0}
+.ema-exam-math-keys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-height:calc(36vh - 82px);overflow-y:auto;overscroll-behavior:contain;padding:1px}
+.ema-exam-math-key{min-width:0;min-height:30px;padding:2px;border:1px solid #d5dfed;border-radius:6px;background:#fff;color:#061b4d;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 2px #00143d12}
 .ema-exam-math-key:active{background:#e4efff;transform:translateY(1px)}
-@media(max-width:560px){.ema-exam-math-popup{width:calc(100vw - 10px)!important;max-height:38vh;padding:5px;border-radius:10px}.ema-exam-qwerty{gap:2px;padding-bottom:4px;margin-bottom:4px}.ema-exam-qwerty-row{gap:2px}.ema-exam-qwerty .ema-exam-math-key{min-height:27px;height:27px;font-size:11px;padding:0 1px}.ema-exam-math-keys{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:calc(38vh - 138px);min-height:48px}.ema-exam-math-key{min-height:27px;font-size:11px;padding:1px}.ema-exam-math-toggle{width:40px;min-width:40px}}
+@media(max-width:560px){.ema-exam-math-popup{width:calc(100vw - 10px)!important;max-height:38vh;padding:5px;border-radius:10px}.ema-exam-keyboard-mode{min-height:25px;font-size:10px}.ema-exam-qwerty{gap:3px}.ema-exam-qwerty-row{gap:2px}.ema-exam-qwerty .ema-exam-math-key{min-height:29px;height:29px;font-size:12px;padding:0 1px}.ema-exam-math-keys{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:calc(38vh - 76px)}.ema-exam-math-key{min-height:28px;font-size:11px;padding:1px}.ema-exam-math-toggle{width:40px;min-width:40px}}
 </style>
 <script type="module">
 import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
@@ -1691,12 +1694,13 @@ function addLearnerMathKeyboard(mathField){
  toolbar.appendChild(toggle);
  wrap.insertBefore(toolbar,mathField);
 
- // A floating panel is attached to BODY so it remains above the full-screen exam.
+ // One compact floating panel with two full-panel modes: scientific and typing.
  const popup=document.createElement("section");
  popup.className="ema-exam-math-popup";
  popup.setAttribute("role","dialog");
- popup.setAttribute("aria-label","EMA scientific mathematics keyboard");
+ popup.setAttribute("aria-label","EMA typing and scientific keyboard");
  popup.setAttribute("aria-hidden","true");
+
  const head=document.createElement("div");
  head.className="ema-exam-math-popup-head";
  const caption=document.createElement("strong");
@@ -1705,36 +1709,72 @@ function addLearnerMathKeyboard(mathField){
  close.type="button";close.className="ema-exam-math-close";
  close.textContent="×";close.title="Close keyboard";close.setAttribute("aria-label","Close keyboard");
  head.append(caption,close);
+
+ const modes=document.createElement("div");
+ modes.className="ema-exam-keyboard-modes";
+ const scienceMode=document.createElement("button");
+ scienceMode.type="button";scienceMode.className="ema-exam-keyboard-mode active";scienceMode.textContent="123  SCIENTIFIC";
+ const typingMode=document.createElement("button");
+ typingMode.type="button";typingMode.className="ema-exam-keyboard-mode";typingMode.textContent="ABC  TYPING";
+ modes.append(scienceMode,typingMode);
+
  const qwerty=document.createElement("div");
  qwerty.className="ema-exam-qwerty";
- const qwertyRows=["qwertyuiop","asdfghjkl","zxcvbnm"];
- qwertyRows.forEach(rowText=>{
-  const row=document.createElement("div");
-  row.className="ema-exam-qwerty-row";
-  [...rowText].forEach(letter=>{
-   const button=document.createElement("button");
-   button.type="button";button.className="ema-exam-math-key";button.textContent=letter;
-   button.setAttribute("aria-label","Type "+letter);
-   button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();insert(letter);},{passive:false});
-   button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
-   row.appendChild(button);
-  });
-  qwerty.appendChild(row);
- });
- const bottomRow=document.createElement("div");
- bottomRow.className="ema-exam-qwerty-row";
- [["⌫","__DELETE__","Backspace"],["space"," ","Space"]].forEach(([label,value,aria])=>{
-  const button=document.createElement("button");
-  button.type="button";button.className="ema-exam-math-key"+(label==="space"?" space":"");
-  button.textContent=label==="space"?"SPACE":label;
-  button.setAttribute("aria-label",aria);
-  button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();insert(value);},{passive:false});
-  button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
-  bottomRow.appendChild(button);
- });
- qwerty.appendChild(bottomRow);
  const keysArea=document.createElement("div");
  keysArea.className="ema-exam-math-keys";
+
+ const insert=value=>{
+  try{mathField.focus({preventScroll:true});}catch(error){mathField.focus();}
+  try{
+   if(value==="__DELETE__")mathField.executeCommand("deleteBackward");
+   else mathField.insert(value,{selectionMode:"placeholder"});
+  }catch(error){console.error("EMA keyboard insertion failed",error);}
+ };
+ const makeKey=(label,value,ariaLabel)=>{
+  const button=document.createElement("button");
+  button.type="button";button.className="ema-exam-math-key";button.textContent=label;
+  button.setAttribute("aria-label",ariaLabel||label);
+  button.addEventListener("pointerdown",event=>{
+   event.preventDefault();event.stopPropagation();insert(value);
+  },{passive:false});
+  button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
+  return button;
+ };
+
+ // Typing layout: number row, familiar QWERTY letter rows, punctuation and space.
+ const typingRows=[
+  "1234567890",
+  "qwertyuiop",
+  "asdfghjkl",
+  "zxcvbnm"
+ ];
+ typingRows.forEach((rowText,rowIndex)=>{
+  const row=document.createElement("div");
+  row.className="ema-exam-qwerty-row";
+  [...rowText].forEach(character=>row.appendChild(makeKey(character,character,"Type "+character)));
+  if(rowIndex===3){
+   row.appendChild(makeKey(", ",",","Comma"));
+   row.appendChild(makeKey(".",".","Full stop"));
+  }
+  qwerty.appendChild(row);
+ });
+ const typingBottom=document.createElement("div");
+ typingBottom.className="ema-exam-qwerty-row";
+ typingBottom.append(
+  makeKey("⌫","__DELETE__","Backspace"),
+  makeKey("?","?","Question mark"),
+  makeKey("SPACE"," ","Space").classList.add("space")||makeKey("SPACE"," ","Space")
+ );
+ // Replace the temporary spacebar expression with a single wide space key.
+ typingBottom.replaceChildren(
+  makeKey("⌫","__DELETE__","Backspace"),
+  makeKey("?","?","Question mark"),
+  makeKey("SPACE"," ","Space")
+ );
+ typingBottom.lastElementChild.classList.add("space");
+ typingBottom.appendChild(makeKey("−","-","Minus"));
+ qwerty.appendChild(typingBottom);
+
  const keys=[
   ["7","7"],["8","8"],["9","9"],["÷","\\div "],["(","("],[")",")"],["4","4"],["5","5"],["6","6"],["×","\\times "],
   ["1","1"],["2","2"],["3","3"],["−","-"],["+","+"],["=","="],["0","0"],[".","."],[",",","],["⌫","__DELETE__"],
@@ -1745,6 +1785,19 @@ function addLearnerMathKeyboard(mathField){
   ["≤","\\leq "],["≥","\\geq "],["≠","\\neq "],["±","\\pm "],["∞","\\infty "],["∠","\\angle "],
   ["∑","\\sum "],["∫","\\int "],["∝","\\propto "],["∴","\\therefore "]
  ];
+ keys.forEach(([label,latex])=>keysArea.appendChild(makeKey(label,latex,label==="⌫"?"Delete previous character":label)));
+
+ const setMode=mode=>{
+  const scientific=mode==="science";
+  qwerty.style.display=scientific?"none":"flex";
+  keysArea.style.display=scientific?"grid":"none";
+  scienceMode.classList.toggle("active",scientific);
+  typingMode.classList.toggle("active",!scientific);
+  caption.textContent=scientific?"EMA SCIENTIFIC KEYBOARD":"EMA QWERTY TYPING KEYBOARD";
+ };
+ scienceMode.addEventListener("click",()=>setMode("science"));
+ typingMode.addEventListener("click",()=>setMode("typing"));
+
  const hide=()=>{
   popup.classList.remove("is-visible");
   popup.setAttribute("aria-hidden","true");
@@ -1756,26 +1809,10 @@ function addLearnerMathKeyboard(mathField){
   popup.classList.add("is-visible");
   popup.setAttribute("aria-hidden","false");
   toggle.setAttribute("aria-expanded","true");
-  toggle.title="Close scientific maths keyboard";
+  toggle.title="Close keyboard";
  };
- const insert=value=>{
-  try{mathField.focus({preventScroll:true});}catch(error){mathField.focus();}
-  try{
-   if(value==="__DELETE__")mathField.executeCommand("deleteBackward");
-   else mathField.insert(value,{selectionMode:"placeholder"});
-  }catch(error){console.error("EMA scientific keyboard insertion failed",error);}
- };
- keys.forEach(([label,latex])=>{
-  const button=document.createElement("button");
-  button.type="button";button.className="ema-exam-math-key";button.textContent=label;
-  button.setAttribute("aria-label",label==="__DELETE__"?"Delete previous character":label);
-  button.addEventListener("pointerdown",event=>{
-   event.preventDefault();event.stopPropagation();insert(latex);
-  },{passive:false});
-  button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
-  keysArea.appendChild(button);
- });
- popup.append(head,qwerty,keysArea);
+ popup.append(head,modes,qwerty,keysArea);
+ setMode("science");
  document.body.appendChild(popup);
  toggle.addEventListener("click",()=>{
   if(popup.classList.contains("is-visible"))hide();
@@ -1783,7 +1820,6 @@ function addLearnerMathKeyboard(mathField){
  });
  close.addEventListener("click",hide);
  popup.addEventListener("pointerdown",event=>event.stopPropagation());
- mathField.addEventListener("focus",()=>{});
  mathField._emaKeyboard=popup;
  mathField._emaShowKeyboard=show;
  mathField._emaHideKeyboard=hide;
