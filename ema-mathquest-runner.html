@@ -199,9 +199,12 @@ async function verify(){
  try{
   if(!window.EMA?.requireSession)throw Error('EMA login is unavailable.');
   const p=await window.EMA.requireSession(['learner']);if(!p)return;
-  const subjects=Array.isArray(p.subject_access)?p.subject_access:[];
-  if(!subjects.includes('Mathematics'))throw Error('Mathematics subject access is required.');
-  if(Number(p.grade)!==10)throw Error('This first route is currently for Grade 10 learners.');
+  const rawSubjects=p.subject_access;
+  const subjects=Array.isArray(rawSubjects)?rawSubjects:(typeof rawSubjects==='string'?rawSubjects.split(','):[]);
+  const hasMath=subjects.some(v=>String(v).trim().toLowerCase()==='mathematics');
+  if(!hasMath)throw Error('This learner profile does not currently include Mathematics access. Please ask the EMA administrator to check the subject access on the profile.');
+  const gradeMatch=String(p.grade??'').match(/\d+/);
+  if(Number(gradeMatch?.[0])!==10)throw Error('Stage 01 is currently built for Grade 10 learners. Your profile grade is '+(p.grade??'not set')+'.');
   $('learner').textContent=p.full_name||'EMA Learner';
  }catch(e){
   $('learner').textContent='Access check failed';$('start').disabled=true;
