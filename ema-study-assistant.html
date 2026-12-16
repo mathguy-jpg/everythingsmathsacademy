@@ -22,6 +22,8 @@ window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['
 .chat{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 28px #001f6610;display:flex;flex-direction:column;flex:1;min-height:390px;overflow:hidden}.chat-head{padding:12px 16px;background:#f9fbff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.tutor-id{display:flex;align-items:center;gap:10px}.orb{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#fff;border:2px solid var(--gold);box-shadow:0 2px 8px #001f6620;display:grid;place-items:center;overflow:hidden}.orb img{display:block;width:100%;height:100%;object-fit:contain;padding:3px;border-radius:50%}.tutor-id strong{font-size:13px;color:var(--navy)}.tutor-id small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.status{font-size:10px;color:#16804a;font-weight:bold}.messages{padding:18px;display:flex;flex-direction:column;gap:13px;overflow-y:auto;flex:1;min-height:250px}.bubble{max-width:min(82%,680px);padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.65;overflow-wrap:break-word;word-break:normal;white-space:pre-wrap}.bot{align-self:flex-start;background:#eef4fc;color:#24354f;border-bottom-left-radius:4px}.user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}.bubble .who{font-size:10px;font-weight:bold;display:block;margin-bottom:5px;opacity:.72}
 .bubble mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .diagram-card{margin:12px 0 3px;padding:12px;background:#fff;border:1px solid #d8e4f5;border-radius:12px;max-width:100%;overflow:hidden}.diagram-label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#174a9b;margin:0 0 9px}.diagram-card pre.mermaid{margin:0;white-space:pre-wrap;text-align:center;max-width:100%;overflow-x:auto}.diagram-card svg{max-width:100%;height:auto}.diagram-fallback{font-size:11px;color:#68758a;padding:8px}
+
+.ema-visual-svg{display:block;width:100%;height:auto;max-height:440px;background:#fff;border-radius:8px}.ema-visual-svg text{font-family:Arial,sans-serif;fill:#17345f;font-size:13px}.ema-visual-svg .axis{stroke:#344b6b;stroke-width:1.7}.ema-visual-svg .grid{stroke:#e7edf5;stroke-width:1}.ema-visual-svg .curve{fill:none;stroke:#1769d2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ema-visual-svg .shape{fill:#eaf2ff;fill-opacity:.65;stroke:#1769d2;stroke-width:3}.ema-visual-svg .point{fill:#d69a00;stroke:#fff;stroke-width:2}.ema-visual-svg .measure{stroke:#d69a00;stroke-width:2;stroke-dasharray:5 4}
 .composer-wrap{position:relative;background:#fff;border-top:1px solid var(--line)}
 .math-toggle{border:1px solid #cbd7e8;background:#f3f7ff;color:var(--navy);border-radius:10px;width:43px;min-width:43px;font-size:19px;font-weight:bold;cursor:pointer}
 .math-toggle[aria-expanded="true"]{background:var(--navy);color:var(--gold)}
@@ -57,23 +59,73 @@ window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['
 (() => {
  const messagesEl=document.getElementById("messages"),form=document.getElementById("chatForm"),input=document.getElementById("question"),send=document.getElementById("send"),subjectEl=document.getElementById("subject"),languageEl=document.getElementById("language"),gradeLabel=document.getElementById("gradeLabel"),errorEl=document.getElementById("error"),mathPad=document.getElementById("mathPad"),mathToggle=document.getElementById("mathToggle"),mathInput=document.getElementById("mathInput"),mathEditorWrap=document.getElementById("mathEditorWrap"),voiceButton=document.getElementById("voiceButton"),photoButton=document.getElementById("photoButton"),imageInput=document.getElementById("imageInput"),imagePreview=document.getElementById("imagePreview"),previewImage=document.getElementById("previewImage"),imageName=document.getElementById("imageName"),removeImage=document.getElementById("removeImage");
  let profile=null,conversation=[],selectedImageData=null,recognition=null,isRecording=false;
- const configureMermaid=()=>{if(window.mermaid&&typeof window.mermaid.initialize==="function"){window.mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",themeVariables:{primaryColor:"#eef4fc",primaryTextColor:"#18263d",primaryBorderColor:"#9bb8e7",lineColor:"#1565c0",secondaryColor:"#fff8d6",tertiaryColor:"#f4f7fc",fontFamily:"Arial, sans-serif"}});}};configureMermaid();window.addEventListener("load",configureMermaid,{once:true});
- function typeset(node){if(!node)return;const run=()=>{if(window.MathJax&&typeof window.MathJax.typesetPromise==="function")window.MathJax.typesetPromise([node]).catch(err=>console.warn("EMA math rendering:",err));};if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)window.MathJax.startup.promise.then(run);else window.addEventListener("load",run,{once:true});}
- function renderAssistantContent(container,text){
-  const pattern=/```mermaid\s*([\s\S]*?)```/gi;
+ const configureMermaid=()=>{if(window.mermaid&&typeof window.mermaid.initialize==="function"){window.mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",themeVariables:{primaryColor:"#eef4fc",primaryTextCfunction makeEmaVisual(spec){
+  const ns="http://www.w3.org/2000/svg",W=620,H=360,pad=48;
+  const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("role","img");svg.setAttribute("class","ema-visual-svg");
+  const el=(tag,attrs={},parent=svg)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));parent.appendChild(n);return n;};
+  const txt=(x,y,s,attrs={})=>{const n=el("text",{x,y,...attrs});n.textContent=String(s);return n;};
+  const line=(x1,y1,x2,y2,cls="axis")=>el("line",{x1,y1,x2,y2,class:cls});
+  const title=String(spec.title||"").slice(0,90);if(title)txt(W/2,24,title,{"text-anchor":"middle","font-weight":"700","font-size":"16"});
+  if(spec.type==="parabola"||spec.type==="line-graph"){
+    const a=Number(spec.a),b=Number(spec.b||0),c=Number(spec.c||0);
+    if(!Number.isFinite(a)||!Number.isFinite(b)||!Number.isFinite(c)||Math.abs(a)>100||Math.abs(b)>1000||Math.abs(c)>10000)throw Error("Invalid graph coefficients");
+    let xmin=Number.isFinite(Number(spec.xMin))?Number(spec.xMin):-6,xmax=Number.isFinite(Number(spec.xMax))?Number(spec.xMax):6;
+    if(xmin>=xmax||xmax-xmin>100)throw Error("Invalid graph range");
+    const fn=x=>a*x*x+b*x+c,ys=Array.from({length:121},(_,i)=>fn(xmin+(xmax-xmin)*i/120));
+    let ymin=Number.isFinite(Number(spec.yMin))?Number(spec.yMin):Math.min(0,...ys),ymax=Number.isFinite(Number(spec.yMax))?Number(spec.yMax):Math.max(0,...ys);
+    if(ymin===ymax){ymin-=1;ymax+=1;}const extra=(ymax-ymin)*.12;ymin-=extra;ymax+=extra;
+    const X=x=>pad+(x-xmin)/(xmax-xmin)*(W-2*pad),Y=y=>H-pad-(y-ymin)/(ymax-ymin)*(H-2*pad);
+    for(let i=0;i<=10;i++){const x=xmin+(xmax-xmin)*i/10,y=ymin+(ymax-ymin)*i/10;line(X(x),pad,X(x),H-pad,"grid");line(pad,Y(y),W-pad,Y(y),"grid");}
+    if(xmin<=0&&xmax>=0)line(X(0),pad,X(0),H-pad);if(ymin<=0&&ymax>=0)line(pad,Y(0),W-pad,Y(0));
+    let d="";for(let i=0;i<=240;i++){const x=xmin+(xmax-xmin)*i/240;d+=(i?"L":"M")+X(x).toFixed(2)+" "+Y(fn(x)).toFixed(2)+" ";}
+    el("path",{d,class:"curve"});
+    txt(W-12,H-12,"x",{"text-anchor":"end"});txt(18,pad+4,"y");
+    const vx=-b/(2*a||1),vy=fn(vx);
+    if(spec.showVertex!==false&&Number.isFinite(vx)&&vx>=xmin&&vx<=xmax&&vy>=ymin&&vy<=ymax){el("circle",{cx:X(vx),cy:Y(vy),r:6,class:"point"});txt(Math.min(W-95,Math.max(65,X(vx)+12)),Math.max(42,Y(vy)-12),`Turning point (${Number(vx.toFixed(2))}, ${Number(vy.toFixed(2))})`);}
+    const disc=b*b-4*a*c;if(a!==0&&disc>=0){const r=Math.sqrt(disc),roots=[(-b-r)/(2*a),(-b+r)/(2*a)];roots.forEach((x,i)=>{if(x>=xmin&&x<=xmax){el("circle",{cx:X(x),cy:Y(0),r:5,class:"point"});if(i===0||Math.abs(roots[1]-roots[0])>.01)txt(X(x),Math.min(H-16,Y(0)+20),Number(x.toFixed(2)),{"text-anchor":"middle"});}});}
+    txt(W/2,H-5,`y = ${a}x² ${b<0?"−":"+"} ${Math.abs(b)}x ${c<0?"−":"+"} ${Math.abs(c)}`,{"text-anchor":"middle","font-weight":"700"});
+  }else if(spec.type==="triangle"||spec.type==="right-triangle"){
+    let pts;
+    if(spec.type==="right-triangle"){const base=Number(spec.base||8),height=Number(spec.height||5);if(!(base>0&&height>0&&base<=100&&height<=100))throw Error("Invalid triangle dimensions");pts=[[0,0],[base,0],[0,height]];}
+    else{pts=spec.points;if(!Array.isArray(pts)||pts.length!==3||pts.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(Number(v)))))throw Error("Triangle needs three coordinate points");pts=pts.map(p=>p.map(Number));}
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);if(maxx-minx<.001||maxy-miny<.001)throw Error("Triangle has no area");
+    const scale=Math.min((W-180)/(maxx-minx),(H-120)/(maxy-miny)),ox=(W-(maxx-minx)*scale)/2-minx*scale,oy=H-65+miny*scale;
+    const P=pts.map(p=>[ox+p[0]*scale,oy-p[1]*scale]);el("polygon",{points:P.map(p=>p.join(",")).join(" "),class:"shape"});
+    P.forEach((p,i)=>{el("circle",{cx:p[0],cy:p[1],r:4,class:"point"});txt(p[0]+(i===1?10:-16),p[1]+(i===2?-10:20),["A","B","C"][i],{"font-weight":"700"});});
+    const sideLabels=Array.isArray(spec.sideLabels)?spec.sideLabels.slice(0,3):[];[[0,1],[1,2],[2,0]].forEach(([i,j],k)=>{if(sideLabels[k])txt((P[i][0]+P[j][0])/2+8,(P[i][1]+P[j][1])/2-8,String(sideLabels[k]).slice(0,24),{"font-weight":"700"});});
+    if(spec.type==="right-triangle"){const s=Math.min(18,scale*.18);el("path",{d:`M ${P[0][0]+s} ${P[0][1]} L ${P[0][0]+s} ${P[0][1]-s} L ${P[0][0]} ${P[0][1]-s}`,fill:"none",stroke:"#d69a00","stroke-width":2});}
+    if(spec.caption)txt(W/2,H-15,String(spec.caption).slice(0,80),{"text-anchor":"middle"});
+  }else if(spec.type==="circle"){
+    const r=Number(spec.radius||5);if(!(r>0&&r<=100))throw Error("Invalid circle radius");const cx=W/2,cy=H/2+8,rr=Math.min(125,Math.min(W,H)*.36);el("circle",{cx,cy,r:rr,class:"shape"});line(cx,cy,cx+rr,cy,"measure");el("circle",{cx,cy,r:4,class:"point"});txt(cx+rr/2,cy-12,String(spec.radiusLabel||"r"),{"text-anchor":"middle","font-weight":"700"});txt(cx,cy+rr+26,String(spec.caption||"Circle"),{"text-anchor":"middle"});
+  }else throw Error("Unsupported visual type");
+  return svg;
+}
+function renderAssistantContent(container,text){
+  const pattern=/```(ema-visual|mermaid)\s*([\s\S]*?)```/gi;
   let cursor=0,match,diagramNodes=[];
   while((match=pattern.exec(text))!==null){
     if(match.index>cursor)container.appendChild(document.createTextNode(text.slice(cursor,match.index)));
-    let code=match[1].trim().replace(/^mermaid\s*/i,"").replace(/\r/g,"");
-    const card=document.createElement("div");card.className="diagram-card";
-    const label=document.createElement("div");label.className="diagram-label";label.textContent="VISUAL EXPLANATION";
-    const pre=document.createElement("pre");pre.className="mermaid";pre.textContent=code;card.append(label,pre);container.appendChild(card);
-    const safe=/^(flowchart|graph)\s+(TD|TB|LR|RL|BT)\b/i.test(code)&&code.length<=3500&&!/%%|\bclick\s+|\bhref\s+|<script|<iframe|%%\{/i.test(code);
-    if(safe)diagramNodes.push(pre);else{pre.remove();const fallback=document.createElement("div");fallback.className="diagram-fallback";fallback.textContent="A diagram was suggested, but it could not be displayed. The written explanation is still available.";card.appendChild(fallback);}
+    const kind=match[1].toLowerCase(),code=match[2].trim(),card=document.createElement("div");card.className="diagram-card";
+    const label=document.createElement("div");label.className="diagram-label";label.textContent=kind==="ema-visual"?"MATHEMATICAL / SCIENTIFIC VISUAL":"VISUAL EXPLANATION";card.appendChild(label);container.appendChild(card);
+    if(kind==="ema-visual"){
+      try{const spec=JSON.parse(code);card.appendChild(makeEmaVisual(spec));}
+      catch(_){const fallback=document.createElement("div");fallback.className="diagram-fallback";fallback.textContent="This visual could not be drawn accurately. The written explanation is still available.";card.appendChild(fallback);}
+    }else{
+      const pre=document.createElement("pre");pre.className="mermaid";pre.textContent=code;card.appendChild(pre);
+      const safe=/^(flowchart|graph)\s+(TD|TB|LR|RL|BT)\b/i.test(code)&&code.length<=3500&&!/%%|\bclick\s+|\bhref\s+|<script|<iframe|%%\{/i.test(code);
+      if(safe)diagramNodes.push(pre);else{pre.remove();const fallback=document.createElement("div");fallback.className="diagram-fallback";fallback.textContent="A diagram was suggested, but it could not be displayed. The written explanation is still available.";card.appendChild(fallback);}
+    }
     cursor=pattern.lastIndex;
   }
   if(cursor<text.length)container.appendChild(document.createTextNode(text.slice(cursor)));
   const showFallback=node=>{const note=document.createElement("div");note.className="diagram-fallback";note.textContent="This diagram could not be displayed clearly. The written explanation is still available.";node.replaceWith(note);};
+  if(diagramNodes.length){
+    if(window.mermaid&&typeof window.mermaid.parse==="function"&&typeof window.mermaid.run==="function"){
+      (async()=>{const valid=[];for(const node of diagramNodes){try{await window.mermaid.parse(node.textContent);valid.push(node);}catch(_){showFallback(node);}}if(valid.length){try{await window.mermaid.run({nodes:valid,suppressErrors:true});valid.forEach(node=>{if(!node.querySelector("svg"))showFallback(node);});}catch(_){valid.forEach(showFallback);}}messagesEl.scrollTop=messagesEl.scrollHeight;})();
+    }else diagramNodes.forEach(showFallback);
+  }
+}
+;node.replaceWith(note);};
   if(diagramNodes.length){
     if(window.mermaid&&typeof window.mermaid.parse==="function"&&typeof window.mermaid.run==="function"){
       (async()=>{const valid=[];for(const node of diagramNodes){try{await window.mermaid.parse(node.textContent);valid.push(node);}catch(_){showFallback(node);}}if(valid.length){try{await window.mermaid.run({nodes:valid,suppressErrors:true});valid.forEach(node=>{if(!node.querySelector("svg"))showFallback(node);});}catch(_){valid.forEach(showFallback);}}messagesEl.scrollTop=messagesEl.scrollHeight;})();
