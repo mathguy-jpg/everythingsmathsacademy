@@ -236,8 +236,6 @@ async function verify(){
   const subjects=Array.isArray(rawSubjects)?rawSubjects:(typeof rawSubjects==='string'?rawSubjects.split(','):[]);
   const hasMath=subjects.some(v=>String(v).trim().toLowerCase()==='mathematics');
   if(!hasMath)throw Error('This learner profile does not currently include Mathematics access. Please ask the EMA administrator to check the subject access on the profile.');
-  const gradeMatch=String(p.grade??'').match(/\d+/);
-  if(Number(gradeMatch?.[0])!==11)throw Error('This stage is built for Grade 11 learners. Your profile grade is '+(p.grade??'not set')+'.');
   $('learner').textContent=p.full_name||'EMA Learner';
  }catch(e){
   $('learner').textContent='Access check failed';$('start').disabled=true;
