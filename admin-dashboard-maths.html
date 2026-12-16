@@ -473,11 +473,20 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
     <div class="form-field"><label for="announcementTitle">Announcement title</label><input id="announcementTitle" maxlength="160" placeholder="e.g. New Grade 12 Mathematics Test"></div>
     <div class="form-field"><label for="announcementBody">Message</label><textarea id="announcementBody" rows="5" placeholder="Write the announcement..."></textarea></div>
     <div class="form-field">
-      <label for="announcementGrade">Email audience grade</label>
+      <label for="announcementAudience">Who should receive this email?</label>
+      <select id="announcementAudience">
+        <option value="members">Registered learners/parents (choose grade below)</option>
+        <option value="external">External subscribers only</option>
+        <option value="all">Everyone opted in (all grades + external subscribers)</option>
+      </select>
+    </div>
+    <div class="form-field" id="announcementGradeField">
+      <label for="announcementGrade">Registered learner/parent grade</label>
       <select id="announcementGrade">
-        <option value="">All grades (9–12)</option><option value="9">Grade 9</option>
+        <option value="">All registered grades (9–12)</option><option value="9">Grade 9</option>
         <option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
       </select>
+      <small style="color:#64748b">Grade selection applies to registered learners/parents. External subscribers are not assigned grades.</small>
     </div>
     <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #dbe5f2;border-radius:12px;background:#f7faff;line-height:1.5">
       <input type="checkbox" id="announcementSendEmail" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#1565c0">
@@ -2553,11 +2562,14 @@ function addAnnouncement(){
 $("announcementTitle").value="";
 $("announcementBody").value="";
 $("announcementGrade").value="";
+$("announcementAudience").value="members";
+$("announcementGradeField").classList.remove("hidden");
 $("announcementSendEmail").checked=false;
  $("announcementTestOnly").checked=false;
 openModal("announcementModal");
 }
 
+$("announcementAudience").addEventListener("change",()=>$("announcementGradeField").classList.toggle("hidden",$("announcementAudience").value==="external"||$("announcementAudience").value==="all"));
 $("announcementBtn").addEventListener("click",addAnnouncement);
 $("closeAnnouncementModal").addEventListener("click",()=>closeModal("announcementModal"));
 $("cancelAnnouncementBtn").addEventListener("click",()=>closeModal("announcementModal"));
@@ -2567,6 +2579,7 @@ const button=$("publishAnnouncementBtn");
 const title=$("announcementTitle").value.trim();
 const body=$("announcementBody").value.trim();
 const gradeValue=$("announcementGrade").value;
+const audience=$("announcementAudience").value;
 const sendEmail=$("announcementSendEmail").checked;
  const testOnly=$("announcementTestOnly").checked;
  if(testOnly&&!sendEmail){alert("Tick the email option as well as TEST EMAIL ONLY.");return;}
@@ -2581,12 +2594,12 @@ if(error)throw error;
 if(sendEmail){
 button.textContent="Sending emails...";
 const{data:mailResult,error:mailError}=await db.functions.invoke("ema-send-announcement-email",{
-body:{announcement_id:announcement.id,grade:gradeValue||null,test_only:testOnly}
+body:{announcement_id:announcement.id,grade:gradeValue||null,audience,test_only:testOnly}
 });
 if(mailError)throw new Error("The announcement was published, but the email request failed: "+mailError.message);
 if(mailResult?.error)throw new Error("The announcement was published, but emails were not sent: "+mailResult.error);
 if(testOnly)alert("Test email sent only to Hbilankulu0@gmail.com. No learners or parents were emailed.");
- else alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s).");
+ else alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s). Audience: "+(audience==="external"?"external subscribers only":audience==="all"?"all registered grades and external subscribers":"registered learners/parents" )+".");
 }else{
 alert("Announcement published on the website. No emails were sent.");
 }
