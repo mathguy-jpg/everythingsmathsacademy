@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Email Preferences | Everything's Maths Academy</title>
+<meta name="theme-color" content="#061b4d">
+<style>
+:root{--royal:#001f66;--blue:#1565c0;--gold:#ffd700;--ink:#17243a;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#edf4ff,#fff);font-family:Arial,sans-serif;color:var(--ink);display:grid;place-items:center;padding:18px}
+.card{width:min(520px,100%);background:#fff;border:1px solid #dbe5f2;border-radius:20px;padding:26px;box-shadow:0 18px 55px #001f6618}
+.logo{display:block;width:min(100%,300px);max-height:125px;object-fit:contain;margin:0 auto 18px}
+h1{color:var(--royal);font-size:25px;margin:0 0 8px;text-align:center}p{line-height:1.6;color:var(--muted)}
+.preference{display:flex;gap:12px;align-items:flex-start;background:#f5f8ff;border:1px solid #dbe5f2;border-radius:13px;padding:16px;margin:20px 0;line-height:1.5}
+.preference input{width:21px;height:21px;flex:0 0 21px;margin-top:2px;accent-color:var(--blue)}
+button{width:100%;border:0;border-radius:12px;background:linear-gradient(110deg,var(--royal),var(--blue));color:white;font-weight:700;font-size:16px;padding:15px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}#status{min-height:24px;text-align:center;font-size:14px;margin-top:14px}
+a{color:var(--blue)}.small{text-align:center;font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<main class="card">
+<img class="logo" src="logo.png.png" alt="Everything's Maths Academy">
+<h1>Email Preferences</h1>
+<p>Choose whether you would like to receive regular EMA emails about new Mathematics and Physical Sciences lessons, resources, assessments, MathQuest updates and academy announcements.</p>
+<div class="preference">
+<input type="checkbox" id="updatesOptIn">
+<label for="updatesOptIn"><strong>Receive regular EMA email updates</strong><br><span>Optional. You can change this preference at any time.</span></label>
+</div>
+<button id="savePreference" type="button">Save Email Preferences</button>
+<div id="status" role="status" aria-live="polite">Checking your EMA login...</div>
+<p class="small">You can also return to the <a href="index.html">EMA website</a>.</p>
+</main>
+<script src="config.js"></script>
+<script src="ema-supabase.js"></script>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ const checkbox=document.getElementById("updatesOptIn");
+ const button=document.getElementById("savePreference");
+ if(!window.EMA||!EMA.db){status.textContent="EMA could not connect. Please refresh and try again.";return;}
+ try{
+  const profile=await EMA.requireSession(["learner"]);
+  if(!profile){status.textContent="Please log in to manage your email preferences.";button.disabled=true;return;}
+  const {data,error}=await EMA.db.from("profiles").select("marketing_updates_opt_in").eq("id",profile.id).single();
+  if(error)throw error;
+  checkbox.checked=data.marketing_updates_opt_in===true;
+  status.textContent="Your current preference is loaded.";
+  button.addEventListener("click",async()=>{
+   button.disabled=true;button.textContent="Saving...";
+   try{
+    const {error:updateError}=await EMA.db.from("profiles").update({marketing_updates_opt_in:checkbox.checked}).eq("id",profile.id);
+    if(updateError)throw updateError;
+    status.textContent=checkbox.checked?"You are subscribed to regular EMA email updates.":"You have opted out of regular EMA email updates.";
+   }catch(error){status.textContent=error.message||"Could not save your preference.";}
+   finally{button.disabled=false;button.textContent="Save Email Preferences";}
+  });
+ }catch(error){status.textContent=error.message||"Could not load your email preferences.";}
+})();
+</script>
+</body>
+</html>
