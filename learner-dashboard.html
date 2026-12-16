@@ -1042,6 +1042,16 @@
                 scroll-behavior: auto !important;
             }
         }
+    
+        /* EMA AI STUDY ASSISTANT ENTRY */
+        .ema-ai-entry{width:min(100%,760px);margin:18px auto 24px;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #dbe6f5;border-radius:15px;box-shadow:0 5px 18px rgba(0,31,102,.07);text-align:left}
+        .ema-ai-entry-copy{min-width:0}
+        .ema-ai-entry-copy strong{display:block;color:#001f66;font-size:16px;margin-bottom:5px}
+        .ema-ai-entry-copy span{display:block;color:#667085;font-size:12px;line-height:1.5}
+        .ema-ai-entry-link{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:10px;background:#001f66;color:#ffd700;text-decoration:none;font-weight:800;font-size:12px}
+        .ema-ai-entry-link:hover{background:#1565c0}
+        @media(max-width:520px){.ema-ai-entry{align-items:stretch;flex-direction:column;text-align:center}.ema-ai-entry-link{justify-content:center}}
+
     </style>
 </head>
 
@@ -1127,6 +1137,15 @@
             ENTER EXAM CENTRE
         </a>
 
+    </section>
+
+    <!-- EMA AI STUDY ASSISTANT: available before choosing a subject -->
+    <section class="ema-ai-entry" aria-label="EMA AI Study Assistant">
+        <div class="ema-ai-entry-copy">
+            <strong>🤖 Need help with your schoolwork?</strong>
+            <span>Ask EMA Study Assistant about Mathematics or Physical Sciences, get explanations and work through problems step by step.</span>
+        </div>
+        <a class="ema-ai-entry-link" href="ema-study-assistant.html">OPEN EMA AI CHAT <span aria-hidden="true">→</span></a>
     </section>
 
     <!-- SUBJECT PORTALS -->
