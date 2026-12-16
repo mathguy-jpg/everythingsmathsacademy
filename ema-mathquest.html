@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-ZA"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061b4d"><title>EMA MathQuest | Player Setup</title>
+<link rel="icon" type="image/png" href="logo.png.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="ema-supabase.js"></script>
+<style>
+:root{--gold:#ffd700;--blue:#168de0;--navy:#061b4d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;color:#fff;background:#041638}
+body{min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 28%,#1454a1 0%,#0a2e70 38%,#041638 78%);pointer-events:none}
+.bg:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 100px,rgba(255,215,0,.07) 102px,transparent 105px 205px)}
+header,main{position:relative;z-index:1}
+header{width:min(1050px,94%);margin:auto;padding:16px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:30px;padding:9px 13px;font-size:12px;background:#061b4d99}
+.who{font-size:12px;color:#d9eaff;text-align:right}
+main{width:min(1050px,94%);margin:0 auto;padding:12px 0 40px;text-align:center}
+.brand{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 0 12px #4cbaff);margin-bottom:5px}
+.kicker{font-size:11px;font-weight:900;letter-spacing:3px;color:var(--gold)}
+h1{font-size:clamp(30px,5vw,48px);margin:8px 0 7px}
+.sub{color:#d7e7ff;font-size:14px;margin:0 auto 22px;line-height:1.5}
+.avatar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:720px;margin:0 auto}
+.avatar{border:2px solid #ffffff40;border-radius:22px;background:linear-gradient(155deg,#0b438d,#061b4d);padding:14px 12px 16px;cursor:pointer;min-width:0;transition:.18s;box-shadow:0 12px 30px #0005;color:#fff}
+.avatar[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px #ffd70033,0 0 28px #168de077;transform:translateY(-3px)}
+.avatar-art{width:100%;height:clamp(145px,27vw,220px);display:grid;place-items:center;border-radius:16px;background:radial-gradient(circle at 50% 35%,#3a9de8,#0a3679 70%);overflow:hidden}
+.avatar-art svg{height:100%;max-width:100%}
+.avatar h2{margin:12px 0 4px;color:var(--gold);font-size:clamp(17px,3vw,23px)}
+.avatar p{margin:0;color:#dbeaff;font-size:11px}
+.select-mark{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;font-weight:800;color:#fff}
+.avatar[aria-pressed=true] .select-mark{color:var(--gold)}
+.action{margin:22px auto 0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button.primary{border:0;border-radius:12px;background:var(--gold);color:#061b4d;padding:14px 24px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 8px 22px #0004}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+#notice{min-height:22px;margin:13px auto;color:#ffe98a;font-size:12px}
+#mapPreview{display:none;max-width:800px;margin:22px auto 0;padding:18px;border:1px solid #ffd70099;border-radius:20px;background:#041a48eF;text-align:left}
+#mapPreview.show{display:block}
+.map-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.map-head h2{font-size:21px;color:var(--gold);margin:0}
+.progress-line{height:10px;border-radius:20px;background:#ffffff25;overflow:hidden;margin:13px 0 7px}
+.progress-line span{display:block;width:0;height:100%;background:linear-gradient(90deg,#168de0,#ffd700)}
+.map-caption{font-size:11px;color:#c8ddfb}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:18px}
+.stage{border:1px solid #ffffff35;background:#0b3673;border-radius:12px;padding:12px 5px;text-align:center;min-height:68px}
+.stage strong{display:block;color:var(--gold);font-size:16px}.stage small{display:block;font-size:9px;color:#d7e7ff;margin-top:4px;line-height:1.25}
+.stage.open{border-color:var(--gold);background:#14539b}
+.stage.locked{opacity:.55}
+#nextInfo{font-size:11px;color:#cfe1ff;line-height:1.5;margin:14px 0 0}
+@media(max-width:600px){header{padding:12px 0}main{padding-top:6px}.avatar-grid{gap:9px}.avatar{padding:9px 7px 12px;border-radius:16px}.avatar-art{height:clamp(125px,37vw,170px);border-radius:12px}.avatar h2{font-size:16px}.avatar p{font-size:10px}.sub{font-size:12px;margin-bottom:15px}.stages{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.stage{min-height:60px;padding:9px 2px}.stage strong{font-size:14px}.stage small{font-size:8px}#mapPreview{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="bg"></div>
+<header><a class="back" href="ema-quest.html">← Quest Worlds</a><div class="who" id="learnerLabel">Verifying EMA learner…</div></header>
+<main>
+<img class="brand" src="logo.png.png" alt="Everything's Maths Academy">
+<div class="kicker">YOUR ADVENTURE STARTS HERE</div>
+<h1>EMA MathQuest</h1>
+<p class="sub">Choose your runner. Your character will represent you as you race through Mathematics challenges.</p>
+<div class="avatar-grid" role="group" aria-label="Choose your character">
+<button class="avatar" type="button" data-avatar="male" aria-pressed="false">
+<div class="avatar-art">
+<svg viewBox="0 0 220 230" role="img" aria-label="Illustrated male game character wearing a blue and gold academy jacket">
+<defs><linearGradient id="jacketM" x2="0" y2="1"><stop stop-color="#168de0"/><stop offset="1" stop-color="#061b4d"/></linearGradient><linearGradient id="skinM"><stop stop-color="#a85f3d"/><stop offset="1" stop-color="#713a2a"/></linearGradient></defs>
+<ellipse cx="110" cy="221" rx="68" ry="8" fill="#03132f" opacity=".45"/><path d="M48 224 Q49 160 78 151 L110 143 143 151 Q173 162 174 224Z" fill="url(#jacketM)" stroke="#ffd700" stroke-width="3"/><path d="M91 151 L110 178 129 151 119 224 101 224Z" fill="#f4f7ff"/><path d="M105 178 L110 190 115 178" fill="none" stroke="#ffd700" stroke-width="4"/><rect x="99" y="125" width="22" height="32" rx="9" fill="url(#skinM)"/><ellipse cx="110" cy="83" rx="48" ry="57" fill="url(#skinM)"/><path d="M62 82 Q55 30 98 25 Q139 14 158 54 L154 76 Q140 57 122 55 Q94 66 67 58Z" fill="#171a22"/><path d="M64 75 Q72 41 97 38 Q130 27 151 57" fill="none" stroke="#292a30" stroke-width="9" stroke-linecap="round"/><path d="M81 87 Q91 80 100 87 M120 87 Q130 80 139 87" fill="none" stroke="#201b1b" stroke-width="4" stroke-linecap="round"/><ellipse cx="91" cy="96" rx="4" ry="5" fill="#171717"/><ellipse cx="130" cy="96" rx="4" ry="5" fill="#171717"/><path d="M101 119 Q110 126 120 118" fill="none" stroke="#4b211b" stroke-width="3" stroke-linecap="round"/><path d="M49 190 L77 179 86 224 48 224Z M171 190 L143 179 134 224 174 224Z" fill="#0a2c65" stroke="#ffd700" stroke-width="2"/><path d="M91 161 L110 180 129 161" fill="none" stroke="#ffd700" stroke-width="3"/>
+</svg></div><h2>Male Runner</h2><p>Blue-and-gold EMA adventure outfit</p><span class="select-mark">◉ SELECT CHARACTER</span>
+</button>
+<button class="avatar" type="button" data-avatar="female" aria-pressed="false">
+<div class="avatar-art">
+<svg viewBox="0 0 220 230" role="img" aria-label="Illustrated female game character wearing a blue and gold academy jacket">
+<defs><linearGradient id="jacketF" x2="0" y2="1"><stop stop-color="#168de0"/><stop offset="1" stop-color="#061b4d"/></linearGradient><linearGradient id="skinF"><stop stop-color="#a85f3d"/><stop offset="1" stop-color="#713a2a"/></linearGradient></defs>
+<ellipse cx="110" cy="221" rx="68" ry="8" fill="#03132f" opacity=".45"/><path d="M48 224 Q49 160 78 151 L110 143 143 151 Q173 162 174 224Z" fill="url(#jacketF)" stroke="#ffd700" stroke-width="3"/><path d="M91 151 L110 178 129 151 119 224 101 224Z" fill="#f4f7ff"/><path d="M105 178 L110 190 115 178" fill="none" stroke="#ffd700" stroke-width="4"/><rect x="99" y="125" width="22" height="32" rx="9" fill="url(#skinF)"/><ellipse cx="110" cy="84" rx="46" ry="55" fill="url(#skinF)"/><path d="M63 90 Q47 28 104 22 Q159 20 160 82 L157 163 Q146 148 143 122 L150 72 Q125 48 88 53 Q76 68 65 104Z" fill="#17151c"/><path d="M64 74 Q58 38 94 28 Q133 18 153 52" fill="none" stroke="#2a2022" stroke-width="10" stroke-linecap="round"/><path d="M81 88 Q91 81 100 88 M120 88 Q130 81 139 88" fill="none" stroke="#201b1b" stroke-width="4" stroke-linecap="round"/><ellipse cx="91" cy="97" rx="4" ry="5" fill="#171717"/><ellipse cx="130" cy="97" rx="4" ry="5" fill="#171717"/><path d="M100 119 Q110 127 121 118" fill="none" stroke="#4b211b" stroke-width="3" stroke-linecap="round"/><path d="M49 190 L77 179 86 224 48 224Z M171 190 L143 179 134 224 174 224Z" fill="#0a2c65" stroke="#ffd700" stroke-width="2"/><path d="M91 161 L110 180 129 161" fill="none" stroke="#ffd700" stroke-width="3"/>
+</svg></div><h2>Female Runner</h2><p>Blue-and-gold EMA adventure outfit</p><span class="select-mark">◉ SELECT CHARACTER</span>
+</button>
+</div>
+<div class="action"><button class="primary" id="continueBtn" type="button" disabled>CONTINUE TO GRADE 10</button></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<section id="mapPreview" aria-label="Grade 10 Term 1 stage preview">
+<div class="map-head"><h2>Grade 10 · Term 1</h2><strong style="color:#ffd700;font-size:12px">15 STAGES</strong></div>
+<div class="progress-line"><span></span></div><div class="map-caption">Your journey progress · New game: 0 of 15 stages completed</div>
+<div class="stages">
+<div class="stage open"><strong>01</strong><small>Rational Numbers</small></div>
+<div class="stage"><strong>02</strong><small>Algebraic Expressions</small></div>
+<div class="stage locked"><strong>03</strong><small>Topic 03</small></div><div class="stage locked"><strong>04</strong><small>Topic 04</small></div><div class="stage locked"><strong>05</strong><small>Topic 05</small></div>
+<div class="stage locked"><strong>06</strong><small>Topic 06</small></div><div class="stage locked"><strong>07</strong><small>Topic 07</small></div><div class="stage locked"><strong>08</strong><small>Topic 08</small></div><div class="stage locked"><strong>09</strong><small>Topic 09</small></div><div class="stage locked"><strong>10</strong><small>Topic 10</small></div>
+<div class="stage locked"><strong>11</strong><small>Topic 11</small></div><div class="stage locked"><strong>12</strong><small>Topic 12</small></div><div class="stage locked"><strong>13</strong><small>Topic 13</small></div><div class="stage locked"><strong>14</strong><small>Topic 14</small></div><div class="stage locked"><strong>15</strong><small>Topic 15</small></div>
+</div><p id="nextInfo">Your first stop is Rational Numbers. The full runner, question bank and stage unlocking will be added in the next build.</p>
+</section>
+</main>
+<script>
+(() => {
+ let chosen = "";
+ const cards = Array.from(document.querySelectorAll("[data-avatar]"));
+ const continueBtn = document.getElementById("continueBtn");
+ const notice = document.getElementById("notice");
+ cards.forEach(card => card.addEventListener("click", () => {
+  chosen = card.dataset.avatar;
+  cards.forEach(item => item.setAttribute("aria-pressed", String(item === card)));
+  continueBtn.disabled = false;
+  notice.textContent = chosen === "male" ? "Male Runner selected." : "Female Runner selected.";
+ }));
+ continueBtn.addEventListener("click", () => {
+  if (!chosen) return;
+  document.getElementById("mapPreview").classList.add("show");
+  notice.textContent = "Character selected. Your Grade 10 Term 1 route is ready to preview.";
+  document.getElementById("mapPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
+ });
+ async function verifyLearner() {
+  const label = document.getElementById("learnerLabel");
+  if (!window.EMA || typeof window.EMA.requireSession !== "function") {
+   label.textContent = "EMA account connection unavailable"; continueBtn.disabled = true; return;
+  }
+  try {
+   const profile = await window.EMA.requireSession(["learner"]);
+   if (!profile) return;
+   const subjects = Array.isArray(profile.subject_access) ? profile.subject_access : [];
+   if (!subjects.includes("Mathematics")) {
+    label.textContent = "Mathematics access required"; continueBtn.disabled = true;
+    notice.textContent = "This game is available to learners with Mathematics subject access."; return;
+   }
+   const grade = Number(profile.grade);
+   label.textContent = (profile.full_name || "EMA Learner") + (grade ? " · Grade " + grade : "");
+   if (grade !== 10) {
+    notice.textContent = "The first playable route is being prepared for Grade 10. Your grade is recognised; other grades will be added later.";
+   }
+  } catch (error) {
+   console.error("MathQuest account verification:", error);
+   label.textContent = "Please sign in again"; continueBtn.disabled = true;
+  }
+ }
+ document.addEventListener("DOMContentLoaded", verifyLearner);
+})();
+</script></body></html>
