@@ -674,6 +674,7 @@ function addQuestion(question={}){
    });
   }
   list.querySelectorAll('.q-option-math-field').forEach(field=>field._emaKeyboard?.remove());
+  list.querySelectorAll('.q-option-math-field').forEach(field=>field._emaKeyboard?.remove());
   list.replaceChildren();
   options.forEach((option,index)=>{
    const parsed=new DOMParser().parseFromString(String(option.html||''),'text/html'),legacyText=parsed.body.textContent.trim();
