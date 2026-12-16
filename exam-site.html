@@ -922,7 +922,7 @@ footer strong { color:var(--gold); }
   .timer-exit { padding:8px 9px; font-size:9px; }
 }
 
-/* EMA RICH EXAM BUILDER + WHITE SCIENTIFIC KEYBOARD */
+/* EMA COMPACT WHITE SCIENTIFIC KEYBOARD — hidden until an answer is selected */
 .q-rich{min-height:145px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;line-height:1.65;overflow-wrap:anywhere}
 .q-rich:focus{outline:2px solid #8ac9f4;border-color:#1565c0}
 .q-rich img,.ema-question-content img{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:9px}
@@ -930,15 +930,14 @@ footer strong { color:var(--gold); }
 .rich-tools button{border:1px solid #d5dfed;background:#f7faff;color:#001f66;border-radius:7px;padding:8px 10px;font-weight:700;cursor:pointer}
 .q-type-extra{padding:12px;background:#f1f6ff;border-radius:9px;margin:10px 0}
 .ema-math-wrap{border:1px solid #dbe4f0;background:#fff;border-radius:10px;padding:10px;margin:8px 0}
-.ema-math-field{display:block;width:100%;min-height:48px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:21px;color:#172033}
-.ema-keyboard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#16458f;padding:7px;border-radius:10px;margin-top:8px}
-.ema-keyboard button{min-width:0;min-height:42px;border:1px solid #dbe4ef;border-radius:6px;background:#fff;color:#102c5c;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 1px 2px #0002}
+.ema-math-field{display:block;width:100%;min-height:52px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:21px;color:#172033;--selection-background-color:#dbeafe;--contains-highlight-background-color:#eff6ff}
+.ema-keyboard{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#16458f;padding:7px;border-radius:10px;margin-top:9px;box-shadow:0 5px 15px #001f6620}
+.ema-keyboard.is-visible{display:grid}
+.ema-keyboard button{min-width:0;min-height:43px;border:1px solid #dbe4ef;border-radius:7px;background:#fff;color:#102c5c;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 1px 2px #0002;touch-action:manipulation}
 .ema-keyboard button:active{background:#e7f1ff;transform:translateY(1px)}
-.ema-keyboard math-field{display:block;min-height:23px;border:0;background:transparent;padding:0;font-size:17px;pointer-events:none}
-.ema-keyboard .wide{grid-column:span 2}
+.ema-keyboard button small{display:block;font-size:9px;font-weight:700;color:#64748b;line-height:1.1;margin-top:2px}
 .ema-media-input{display:none}
-@media(max-width:600px){.ema-keyboard{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}.ema-keyboard button{min-height:39px;font-size:14px}.q-rich{min-height:120px}}
-
+@media(max-width:600px){.ema-keyboard{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}.ema-keyboard button{min-height:42px;font-size:16px}.q-rich{min-height:120px}}
 .ema-question-content{font-size:14px;line-height:1.7;margin:10px 0}.ema-question-content math-field{font-size:1.2em}
 </style>
 <script type="module">
@@ -1139,6 +1138,8 @@ function saveSession() {
 /* RETURN TO EXAM CENTRE */
 
 function showCatalogue() {
+  if(sharedLearnerKeyboard) sharedLearnerKeyboard.classList.remove("is-visible");
+  activeMathField=null;
   document.body.classList.remove("exam-active");
 
   if (timerInterval) clearInterval(timerInterval);
@@ -1553,13 +1554,77 @@ async function loadBuiltInQuestions() {
 
 /* DISPLAY BUILT-IN QUESTIONS */
 
-function addLearnerMathKeyboard(container,mathField){
-const keys=[["7","7"],["8","8"],["9","9"],["÷","\\div"],["x²","^{2}"],["√","\\sqrt{#@}"],["4","4"],["5","5"],["6","6"],["×","\\times"],["xⁿ","^{#?}"],["∛","\\sqrt[3]{#@}"],["1","1"],["2","2"],["3","3"],["−","-"],["π","\\pi"],["( )","\\left(#@\\right)"],["0","0"],[".","."],["+","+"],["a/b","\\frac{#@}{#?}"],["aᵦ","_{#?}"],["∫","\\int_{#?}^{#?} #@"]];
-keys.forEach(([label,latex])=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);const keyMath=document.createElement("math-field");keyMath.setAttribute("read-only","");keyMath.setAttribute("virtual-keyboard-mode","off");keyMath.value=latex;b.appendChild(keyMath);b.addEventListener("click",()=>{mathField.focus();mathField.insert(latex);});container.appendChild(b);});
-[["⌫","deleteBackward"],["Undo","undo"],["Redo","redo"]].forEach(([label,cmd])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>{mathField.focus();mathField.executeCommand(cmd);});container.appendChild(b);});
+let activeMathField = null;
+let sharedLearnerKeyboard = null;
+
+function createLearnerMathKeyboard(){
+  if(sharedLearnerKeyboard) return sharedLearnerKeyboard;
+  const keyboard=document.createElement("div");
+  keyboard.className="ema-keyboard";
+  keyboard.setAttribute("role","group");
+  keyboard.setAttribute("aria-label","EMA scientific mathematics keyboard");
+  const keys=[
+    {label:"a/b",latex:"\\frac{#@}{#?}",hint:"Fraction"},
+    {label:"√",latex:"\\sqrt{#@}",hint:"Square root"},
+    {label:"ⁿ√",latex:"\\sqrt[#@]{#?}",hint:"Nth root · edit 3"},
+    {label:"x²",latex:"^{#?}",hint:"Superscript"},
+    {label:"xₙ",latex:"_{#?}",hint:"Subscript"},
+    {label:"<",latex:"\\lt",hint:"Less than"},
+    {label:">",latex:"\\gt",hint:"Greater than"},
+    {label:"≤",latex:"\\leq",hint:"Less than or equal"},
+    {label:"≥",latex:"\\geq",hint:"Greater than or equal"},
+    {label:"=",latex:"=",hint:"Equal to"}
+  ];
+  keys.forEach(item=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.tabIndex=-1;
+    button.setAttribute("aria-label",item.hint);
+    button.innerHTML="";
+    const symbol=document.createElement("span");
+    symbol.textContent=item.label;
+    const hint=document.createElement("small");
+    hint.textContent=item.hint;
+    button.append(symbol,hint);
+    button.addEventListener("pointerdown",event=>event.preventDefault());
+    button.addEventListener("click",()=>{
+      if(!activeMathField) return;
+      activeMathField.focus();
+      activeMathField.insert(item.latex);
+      answers[activeMathField.dataset.questionId]=activeMathField.value;
+    });
+    keyboard.appendChild(button);
+  });
+  sharedLearnerKeyboard=keyboard;
+  return keyboard;
 }
 
+function connectKeyboardToField(mathField,wrap){
+  const keyboard=createLearnerMathKeyboard();
+  mathField.addEventListener("focus",()=>{
+    activeMathField=mathField;
+    if(keyboard.parentElement!==wrap) wrap.appendChild(keyboard);
+    keyboard.classList.add("is-visible");
+  });
+  mathField.addEventListener("input",()=>{
+    answers[mathField.dataset.questionId]=mathField.value;
+  });
+}
+
+document.addEventListener("pointerdown",event=>{
+  if(!event.target.closest(".ema-math-wrap") && !event.target.closest(".ema-keyboard")){
+    if(sharedLearnerKeyboard) sharedLearnerKeyboard.classList.remove("is-visible");
+  }
+});
+document.addEventListener("focusin",event=>{
+  if(!event.target.closest(".ema-math-wrap") && !event.target.closest(".ema-keyboard")){
+    if(sharedLearnerKeyboard) sharedLearnerKeyboard.classList.remove("is-visible");
+  }
+});
+
 function renderQuestions() {
+  if(sharedLearnerKeyboard) sharedLearnerKeyboard.classList.remove("is-visible");
+  activeMathField=null;
   const area=$("builtInArea");area.replaceChildren();
   questions.forEach((question,index)=>{
     const card=document.createElement("article");card.className="question-card";
@@ -1573,7 +1638,15 @@ function renderQuestions() {
     if(["mcq","checkbox"].includes(question.question_type)){
       options.forEach((option,i)=>{const value=typeof option==="string"?option:(option.text||option.label||option.value||"");const label=document.createElement("label");label.className="question-option";const input=document.createElement("input");input.type=question.question_type==="checkbox"?"checkbox":"radio";input.name=question.id;input.value=value;input.addEventListener("change",()=>{if(question.question_type==="checkbox"){const selected=[...card.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);answers[question.id]=selected;}else answers[question.id]=value;});const span=document.createElement("span");span.textContent=`${String.fromCharCode(65+i)}. ${value}`;label.append(input,span);card.appendChild(label);});
     }else if(question.question_type==="math_answer"){
-      const wrap=document.createElement("div");wrap.className="ema-math-wrap";const mf=document.createElement("math-field");mf.className="ema-math-field";mf.setAttribute("virtual-keyboard-mode","off");mf.setAttribute("aria-label",`Mathematical answer for question ${index+1}`);mf.addEventListener("input",()=>answers[question.id]=mf.value);wrap.appendChild(mf);const keyboard=document.createElement("div");keyboard.className="ema-keyboard";addLearnerMathKeyboard(keyboard,mf);wrap.appendChild(keyboard);card.appendChild(wrap);
+      const wrap=document.createElement("div");wrap.className="ema-math-wrap";
+      const mf=document.createElement("math-field");mf.className="ema-math-field";
+      mf.setAttribute("virtual-keyboard-mode","off");
+      mf.setAttribute("aria-label",`Mathematical answer for question ${index+1}`);
+      mf.dataset.questionId=question.id;
+      mf.setAttribute("placeholder","Click here to type your mathematical answer");
+      wrap.appendChild(mf);
+      connectKeyboardToField(mf,wrap);
+      card.appendChild(wrap);
     }else{
       const input=document.createElement("textarea");input.className="learner-written-answer";input.placeholder=question.question_type==="long_answer"?"Write your answer here...":"Type your answer here...";input.rows=question.question_type==="long_answer"?6:2;input.style.cssText="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;resize:vertical";input.addEventListener("input",()=>answers[question.id]=input.value);card.appendChild(input);
     }
