@@ -257,238 +257,9 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
 <div class="attendance-form">
 <h3 style="margin:0 0 14px;color:var(--blue)">Manual Attendance Entry / Correction</h3>
 <div class="attendance-form-grid">
-<div class="field">
-<label>Select Learner</label>
-<select id="attendanceLearner">
-<option value="">Select a learner</option>
-</select>
-</div>
-<div class="field">
-<label>Attendance Date</label>
-<input type="date" id="attendanceDate">
-</div>
-<div class="field">
-<label>Attendance Status</label>
-<select id="attendanceStatus">
-<option value="present">Present</option>
-<option value="absent">Absent</option>
-</select>
-</div>
-<div class="field">
-<button class="btn gold" id="saveAttendance">Save Attendance</button>
-</div>
-</div>
-<p class="attendance-note">Use this section to mark a learner Present or Absent, or to correct an existing attendance entry. Only one record per learner, subject and date is allowed.</p>
-</div>
 
-<div class="attendance-toolbar">
-<button class="btn dark" id="downloadAttendancePDF">⬇ Download Combined Physical Sciences PDF</button>
 </div>
-
-<div id="attendanceStatusMessage" class="attendance-note"></div>
-<div id="attendanceGrades">
-<div class="loading">Loading attendance register...</div>
-</div>
-</div>
-</div>
-</section>
-
-<section class="section">
-<div class="section-heading"><h2>Pending Account Requests</h2></div>
-<div id="pendingLearners" class="item-list"><div class="loading">Loading requests...</div></div>
-</section>
-
-<section class="section" id="learnerDirectory">
-<div class="section-heading">
-<h2>👥 Physical Sciences Learner Directory</h2>
-<button class="btn gold" id="refreshDirectory">↻ Refresh</button>
-</div>
-<p class="directory-summary" id="directorySummary">Loading Physical Sciences learners...</p>
-<div class="directory-toolbar">
-<input type="search" id="directorySearch" placeholder="Search name, EMA number or email...">
-</div>
-<div id="directoryContent"><div class="loading">Loading learners...</div></div>
-</section>
-
-
-<section class="pf-section" id="parentFeedbackAnchor">
-  <div class="pf-card-head">
-    <div><h2 style="margin:0;color:#001f66">Parent Feedback &amp; Ratings</h2>
-    <p class="pf-meta">Private parent submissions. Only authorised administrators can view and manage these responses.</p></div>
-    <button type="button" class="btn light" id="refreshParentFeedback">↻ Refresh Feedback</button>
-  </div>
-  <div class="pf-summary" id="parentFeedbackSummary">
-    <div class="pf-count"><strong>—</strong>Total submissions</div>
-    <div class="pf-count"><strong>—</strong>Pending</div>
-    <div class="pf-count"><strong>—</strong>Reviewed / Resolved</div>
-  </div>
-  <div class="pf-toolbar">
-    <input type="search" id="parentFeedbackSearch" placeholder="Search parent or learner..." aria-label="Search parent feedback">
-    <select id="parentFeedbackStatusFilter" aria-label="Filter feedback status">
-      <option value="all">All statuses</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option>
-    </select>
-    <select id="parentFeedbackPriorityFilter" aria-label="Filter feedback priority">
-      <option value="all">All priorities</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option>
-    </select>
-  </div>
-  <div id="parentFeedbackList" class="pf-list"><div class="pf-empty">Loading parent feedback...</div></div>
-</section>
-
-<section class="section">
-<div class="section-heading"><h2>Physical Sciences Management</h2></div>
-<div class="portal-grid">
-<div class="portal-card">
-<div class="portal-icon">📝</div><h3>Assessment Centre</h3>
-<p>Create tests, build questions, publish assessments and manage your exam library.</p>
-<button class="btn" id="openCreation">Create Assessment</button>
-</div>
-<div class="portal-card">
-<div class="portal-icon">📚</div><h3>Study Resources</h3>
-<p>Register revision guides, notes, worksheets and PDF resources for learners.</p>
-<button class="btn" id="openResource">Add Resource</button>
-</div>
-<div class="portal-card">
-<div class="portal-icon">📢</div><h3>Announcements</h3>
-<p>Publish important notices for Physical Sciences learners.</p>
-<button class="btn" id="openAnnouncement">Publish Announcement</button>
-</div>
-</div>
-</section>
-
-<section class="section" id="assessments">
-<div class="section-heading"><h2>Physical Sciences Assessment Library</h2><button class="btn gold" id="openCreation2">+ New Assessment</button></div>
-<div id="assessmentList" class="item-list"><div class="loading">Loading assessments...</div></div>
-</section>
-
-<section class="section">
-<div class="section-heading"><h2>Physics & Chemistry Topics</h2></div>
-<div class="topic-grid">
-<div class="topic">Motion in One Dimension</div><div class="topic">Projectile Motion</div>
-<div class="topic">Newton's Laws</div><div class="topic">Momentum & Impulse</div>
-<div class="topic">Work, Energy & Power</div><div class="topic">Gravitation</div>
-<div class="topic">Electrostatics</div><div class="topic">Electric Circuits</div>
-<div class="topic">Electrodynamics</div><div class="topic">Waves, Sound & Light</div>
-<div class="topic">Organic Chemistry</div><div class="topic">Chemical Change</div>
-<div class="topic">Rate of Reaction</div><div class="topic">Chemical Equilibrium</div>
-<div class="topic">Acids & Bases</div><div class="topic">Atomic Combinations</div>
-<div class="topic">Chemical Systems</div><div class="topic">Matter & Materials</div>
-</div>
-</section>
-
-<section class="section" id="resources">
-<div class="section-heading"><h2>Recent Physical Sciences Resources</h2><button class="btn light" id="openResource2">+ Add Resource</button></div>
-<div id="resourceList" class="item-list"><div class="loading">Loading resources...</div></div>
-</section>
-
-<section class="section">
-<div class="section-heading"><h2>Recent Announcements</h2><button class="btn light" id="openAnnouncement2">+ Announcement</button></div>
-<div id="announcementList" class="item-list"><div class="loading">Loading announcements...</div></div>
-</section>
-
-</main>
-
-<footer>EVERYTHING'S MATHS | Physical Sciences Administration</footer>
-
-<!-- EXISTING MODALS -->
-<div class="modal" id="creationModal"><div class="modal-box">
-<div class="modal-header"><h2>Choose Assessment Creation Method</h2><button class="close" data-close="creationModal">✕</button></div>
-<div class="choice-grid">
-<button class="choice" id="chooseGoogle"><div class="portal-icon">🟢</div><strong>Google Forms Quiz</strong><span>Connect an existing Google Forms assessment and record its results.</span></button>
-<button class="choice" id="chooseBuilder"><div class="portal-icon">📝</div><strong>EMA Quiz Builder</strong><span>Create an assessment with questions, answers, marks and a timer.</span></button>
-<button class="choice" id="chooseAI"><div class="portal-icon">🤖</div><strong>AI Quiz Generator</strong><span>Generate a detailed AI prompt for a CAPS-aligned Physical Sciences test.</span></button>
-<button class="choice" id="chooseUpload"><div class="portal-icon">📄</div><strong>Upload an Exam</strong><span>Prepare an existing PDF or Word exam for registration.</span></button>
-</div>
-</div></div>
-
-<div class="modal" id="builderModal"><div class="modal-box">
-<div class="modal-header"><h2>EMA Physical Sciences Quiz Builder</h2><button class="close" data-close="builderModal">✕</button></div>
-<div class="form-grid">
-<div class="field full"><label>Assessment Title</label><input id="builderTitle" placeholder="e.g. Grade 11 Newton's Laws Test"></div>
-<div class="field"><label>Grade</label><select id="builderGrade"><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
-<div class="field"><label>Paper</label><select id="builderPaper"><option>Paper 1 - Physics</option><option>Paper 2 - Chemistry</option><option>Combined</option></select></div>
-<div class="field"><label>Duration (minutes)</label><input type="number" id="builderDuration" min="1" value="60"></div>
-<div class="field"><label>Assessment topic</label><input id="builderTopic" placeholder="e.g. Mechanics"></div>
-</div>
-<div class="notice">Create flexible Physical Sciences questions, including calculations and mathematical answer choices. Select the correct answer for automatic marking. Written questions require manual marking.</div>
-<div class="section-heading"><h2>Questions</h2><button class="btn small" id="addQuestion" type="button">＋ Add Question</button></div>
-<div id="questionContainer"></div>
-<div class="modal-actions"><button class="btn light" data-close="builderModal">Cancel</button><button class="btn gold" id="saveBuiltAssessment">Save Assessment Draft</button></div>
-</div></div>
-
-<div class="modal" id="googleModal"><div class="modal-box">
-<div class="modal-header"><h2>Register Google Forms Assessment</h2><button class="close" data-close="googleModal">✕</button></div>
-<div class="field"><label>Assessment Title</label><input id="googleTitle" placeholder="Assessment title"></div>
-<div class="form-grid">
-<div class="field"><label>Grade</label><select id="googleGrade"><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
-<div class="field"><label>Paper</label><select id="googlePaper"><option>Paper 1 - Physics</option><option>Paper 2 - Chemistry</option><option>Combined</option></select></div>
-<div class="field"><label>Total Marks</label><input id="googleMarks" type="number" min="1"></div>
-<div class="field"><label>Duration (minutes)</label><input id="googleDuration" type="number" min="1" value="60"></div>
-</div>
-<div class="field"><label>Google Form URL</label><input id="googleUrl" type="url" placeholder="https://docs.google.com/forms/..."></div>
-<div class="notice">The form must collect the learner's EMA student number to connect results to learner accounts.</div>
-<div class="modal-actions"><button class="btn light" data-close="googleModal">Cancel</button><button class="btn gold" id="saveGoogleAssessment">Save Assessment</button></div>
-</div></div>
-
-<div class="modal" id="aiModal"><div class="modal-box">
-<div class="modal-header"><h2>AI Physical Sciences Quiz Generator</h2><button class="close" data-close="aiModal">✕</button></div>
-<div class="form-grid">
-<div class="field"><label>Grade</label><select id="aiGrade"><option>10</option><option>11</option><option>12</option></select></div>
-<div class="field"><label>Paper</label><select id="aiPaper"><option>Paper 1 - Physics</option><option>Paper 2 - Chemistry</option><option>Combined</option></select></div>
-<div class="field"><label>Topic</label><input id="aiTopic" placeholder="e.g. Electricity"></div>
-<div class="field"><label>Total Marks</label><input id="aiMarks" type="number" value="50"></div>
-<div class="field"><label>Duration (minutes)</label><input id="aiDuration" type="number" value="60"></div>
-<div class="field"><label>Question count</label><input id="aiCount" type="number" value="10"></div>
-</div>
-<div class="field"><label>Additional instructions</label><textarea id="aiInstructions" placeholder="e.g. Include calculations, diagrams and application questions."></textarea></div>
-<div class="notice">This creates a ready-to-copy prompt. It does not automatically import AI-generated questions into EMA.</div>
-<div class="modal-actions"><button class="btn light" data-close="aiModal">Cancel</button><button class="btn" id="copyAIPrompt">Copy AI Prompt</button><button class="btn gold" id="openAI">Open ChatGPT</button></div>
-</div></div>
-
-<div class="modal" id="uploadModal"><div class="modal-box">
-<div class="modal-header"><h2>Register an Existing Exam</h2><button class="close" data-close="uploadModal">✕</button></div>
-<div class="notice">Direct file uploads require a configured Supabase Storage bucket. This form registers a hosted exam link.</div>
-<div class="field"><label>Exam Title</label><input id="uploadTitle" placeholder="Exam title"></div>
-<div class="form-grid">
-<div class="field"><label>Grade</label><select id="uploadGrade"><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
-<div class="field"><label>Paper</label><select id="uploadPaper"><option>Paper 1 - Physics</option><option>Paper 2 - Chemistry</option><option>Combined</option></select></div>
-<div class="field"><label>Total Marks</label><input id="uploadMarks" type="number" min="1"></div>
-<div class="field"><label>Duration (minutes)</label><input id="uploadDuration" type="number" min="1" value="60"></div>
-</div>
-<div class="field"><label>Hosted PDF/Word URL</label><input id="uploadUrl" type="url" placeholder="https://..."></div>
-<div class="modal-actions"><button class="btn light" data-close="uploadModal">Cancel</button><button class="btn gold" id="saveUploadLink">Register Exam Link</button></div>
-</div></div>
-
-<div class="modal" id="resourceModal"><div class="modal-box">
-<div class="modal-header"><h2>Register Study Resource</h2><button class="close" data-close="resourceModal">✕</button></div>
-<div class="field"><label>Resource Title</label><input id="resourceTitle" placeholder="e.g. Grade 12 Electrostatics Notes"></div>
-<div class="form-grid">
-<div class="field"><label>Grade</label><select id="resourceGrade"><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
-<div class="field"><label>Topic</label><input id="resourceTopic" placeholder="Topic"></div>
-</div>
-<div class="field"><label>Description</label><textarea id="resourceDescription" placeholder="Short description"></textarea></div>
-<div class="field"><label>PDF or Resource URL</label><input id="resourceUrl" type="url" placeholder="https://..."></div>
-<div class="modal-actions"><button class="btn light" data-close="resourceModal">Cancel</button><button class="btn gold" id="saveResource">Save Resource</button></div>
-</div></div>
-
-<div class="modal" id="announcementModal"><div class="modal-box">
-<div class="modal-header"><h2>Publish Announcement</h2><button class="close" data-close="announcementModal">✕</button></div>
-<div class="field"><label>Announcement Title</label><input id="announcementTitle" placeholder="Title"></div>
-<div class="field"><label>Message</label><textarea id="announcementBody" placeholder="Write your announcement..."></textarea></div>
-<div class="field"><label for="announcementAudience">Who should receive this email?</label><select id="announcementAudience"><option value="members">Registered learners/parents (choose grade below)</option><option value="external">External subscribers only</option><option value="all">Everyone opted in (all grades + external subscribers)</option></select></div>
- <div class="field" id="announcementGradeField"><label for="announcementGrade">Registered learner/parent grade</label><select id="announcementGrade"><option value="">All registered grades (9–12)</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select><small style="color:#64748b">Grade selection applies to registered learners/parents. External subscribers are not assigned grades.</small></div>
-<div class="field" style="padding:13px;border:1px solid #dbe5f2;border-radius:12px;background:#f7faff">
-<label style="display:flex;gap:10px;align-items:flex-start;line-height:1.5;cursor:pointer">
-<input type="checkbox" id="announcementSendEmail" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#1565c0">
-<span><strong>Also send this announcement by email</strong><small style="display:block;color:#64748b;margin-top:4px">Only active learners/parents who opted in to regular EMA email updates will receive it.</small></span>
-</label>
-</div>
-<div class="field" style="padding:13px;margin-top:10px;border:1px solid #f0d58a;border-radius:12px;background:#fffaf0">
-<label style="display:flex;gap:10px;align-items:flex-start;line-height:1.5;cursor:pointer">
-<input type="checkbox" id="announcementTestOnly" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#b7791f">
-<span><strong>TEST EMAIL ONLY — send to Hbilankulu0@gmail.com</strong><small style="display:block;color:#64748b;margin-top:4px">Only this test inbox receives the email. Learners and parents will not receive it. The announcement is still published on the portal.</small></span>
-</label>
-</div>
-<div class="modal-actions"><button class="btn light" data-close="announcementModal">Cancel</button><button class="btn gold" id="saveAnnouncement">Publish</button></div>
+<div class="modal-actions"><button class="btn light" data-close="announcementModal">Cancel</button><button type="button" class="btn light" id="testAnnouncementEmailBtn">Send Test Email</button><button class="btn gold" id="saveAnnouncement">Publish</button></div>
 </div></div>
 
 <div class="modal" id="editModal"><div class="modal-box">
@@ -550,7 +321,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     $("openCreation").onclick=$("openCreation2").onclick=()=>openModal("creationModal");
     $("openResource").onclick=$("openResource2").onclick=()=>openModal("resourceModal");
-    $("openAnnouncement").onclick=$("openAnnouncement2").onclick=()=>{$("announcementTestOnly").checked=false;openModal("announcementModal");};
 
     $("chooseGoogle").onclick=()=>{closeModal("creationModal");openModal("googleModal")};
     $("chooseBuilder").onclick=()=>{
@@ -2012,6 +1782,17 @@ Requirements:
 
     // ANNOUNCEMENTS
     $("announcementAudience").addEventListener("change",()=>$("announcementGradeField").classList.toggle("hidden",$("announcementAudience").value==="external"||$("announcementAudience").value==="all"));
+    $("testAnnouncementEmailBtn").onclick=async()=>{
+        const button=$("testAnnouncementEmailBtn"),title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim();
+        if(!title||!body)return alert("Enter an announcement title and message before testing.");
+        button.disabled=true;button.textContent="Sending test...";
+        try{
+            const {data:result,error}=await db.functions.invoke("ema-send-announcement-email",{body:{test_only:true,title,body}});
+            if(error)throw new Error(error.message);if(result?.error)throw new Error(result.error);
+            alert("Test email sent successfully to Hbilankulu0@gmail.com. Nothing was published and no learners or parents were emailed.");
+        }catch(error){alert("Test email failed: "+(error.message||"Please try again."));}
+        finally{button.disabled=false;button.textContent="Send Test Email";}
+    };
     $("saveAnnouncement").onclick=async()=>{
         const title=$("announcementTitle").value.trim();
         const body=$("announcementBody").value.trim();
@@ -2019,8 +1800,6 @@ Requirements:
         const gradeValue=$("announcementGrade").value;
         const audience=$("announcementAudience").value;
         const sendEmail=$("announcementSendEmail").checked;
-        const testOnly=$("announcementTestOnly").checked;
-        if(testOnly&&!sendEmail)return alert("Tick the email option as well as TEST EMAIL ONLY.");
         const {data:announcement,error}=await db.from("announcements").insert({
             title,body,subject:SUBJECT,
             grade:audience==="members"&&gradeValue?Number(gradeValue):null,
@@ -2029,12 +1808,11 @@ Requirements:
         if(error)return alert("Could not publish announcement: "+error.message);
         if(sendEmail){
             const {data:mailResult,error:mailError}=await db.functions.invoke("ema-send-announcement-email",{
-                body:{announcement_id:announcement.id,grade:gradeValue||null,audience,test_only:testOnly}
+                body:{announcement_id:announcement.id,grade:gradeValue||null,audience}
             });
             if(mailError)return alert("Announcement published, but the email request failed: "+mailError.message);
             if(mailResult?.error)return alert("Announcement published, but emails were not sent: "+mailResult.error);
-            if(testOnly)alert("Test email sent only to Hbilankulu0@gmail.com. No learners or parents were emailed.");
-            else alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s). Audience: "+(audience==="external"?"external subscribers only":audience==="all"?"all registered grades and external subscribers":"registered learners/parents")+".");
+alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s). Audience: "+(audience==="external"?"external subscribers only":audience==="all"?"all registered grades and external subscribers":"registered learners/parents")+".");
         }else{
             alert("Announcement published successfully. No emails were sent.");
         }
