@@ -940,6 +940,9 @@ footer strong { color:var(--gold); }
 @media(max-width:600px){.ema-keyboard{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}.ema-keyboard button{min-height:42px;font-size:16px}.q-rich{min-height:120px}}
 .ema-question-content{font-size:14px;line-height:1.7;margin:10px 0}.ema-question-content math-field{font-size:1.2em}
 .ema-answer-option{display:flex!important;align-items:flex-start!important;gap:10px!important}.ema-answer-option input{flex:0 0 auto;margin-top:4px}.ema-option-letter{flex:0 0 24px;color:#001f66}.ema-option-answer-content{display:block;min-width:0;flex:1;line-height:1.55;overflow-wrap:anywhere}.ema-option-answer-content img{max-width:100%;height:auto;display:block;margin:8px 0;border-radius:8px}.ema-option-math-display{display:block;max-width:100%;min-height:30px;margin-top:7px;border:0;background:transparent;font-size:20px;pointer-events:none}
+
+/* EMA formal examination cover page */
+.ema-exam-cover{max-width:820px;margin:18px auto 30px;padding:clamp(18px,4vw,42px);background:#fff;border:2px solid #173c78;box-shadow:0 12px 34px #001f6630;color:#17243b;font-family:Arial,sans-serif}.ema-cover-topline{text-align:center;font-size:12px;font-weight:900;letter-spacing:2px;color:#173c78}.ema-cover-logo{display:block;width:112px;height:112px;object-fit:contain;margin:14px auto}.ema-cover-rule{height:4px;background:#d7aa28;margin:12px 0 22px}.ema-cover-kicker{text-align:center;font-size:12px;font-weight:900;letter-spacing:3px;color:#53627a}.ema-exam-cover h1{text-align:center;font-size:clamp(22px,4vw,32px);margin:8px 0;color:#102d62}.ema-exam-cover h2{text-align:center;font-size:16px;letter-spacing:1px;margin:8px 0 24px;color:#183d7b}.ema-cover-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #9aa9bf;margin:20px 0}.ema-cover-meta div{padding:12px 8px;text-align:center;border-right:1px solid #cbd5e1}.ema-cover-meta div:last-child{border:0}.ema-cover-meta span{display:block;font-size:9px;font-weight:900;letter-spacing:1px;color:#5b6880;margin-bottom:6px}.ema-cover-meta strong{font-size:13px;color:#102d62}.ema-cover-candidate{border:1px solid #cbd5e1;padding:10px 14px;margin:18px 0}.ema-cover-candidate p{margin:8px 0;font-size:13px}.ema-cover-instructions{font-size:12px;line-height:1.55}.ema-cover-instructions h3{font-size:13px;color:#102d62;border-bottom:1px solid #d5deeb;padding-bottom:5px;margin:18px 0 7px}.ema-cover-instructions ol{padding-left:22px;margin:6px 0}.ema-cover-instructions li{padding:2px 0}.ema-cover-declaration{font-size:11px;font-style:italic;border-top:1px solid #cbd5e1;padding-top:12px;margin-top:20px}.ema-cover-start{display:block;width:min(100%,360px);margin:22px auto 8px;border:0;border-radius:7px;background:#123c82;color:white;font-weight:900;letter-spacing:1px;padding:15px;cursor:pointer}.ema-cover-start:active{transform:scale(.99)}.ema-cover-note{display:block;text-align:center;color:#64748b;font-size:10px}@media(max-width:600px){.ema-exam-cover{margin:8px auto 18px;padding:16px 13px;border-width:1px}.ema-cover-logo{width:82px;height:82px}.ema-cover-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.ema-cover-meta div:nth-child(2){border-right:0}.ema-cover-meta div:nth-child(-n+2){border-bottom:1px solid #cbd5e1}.ema-cover-instructions{font-size:11px}}
 </style>
 <script type="module">
 import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
@@ -1437,89 +1440,163 @@ $("enterBtn").addEventListener("click", () => {
 
 /* START ASSESSMENT */
 
-async function startAssessment(assessment) {
-  activeAssessment = assessment;
-  answers = {};
-  questions = [];
-  submitting = false;
-
-  const saved = readSavedSession();
-
-  if (saved && saved.submitted) {
-    alert("You have already submitted this assessment on this browser.");
-    return;
-  }
-
-  if (saved && saved.ended) {
-    session = saved;
-    showClosed("This assessment session has already ended.");
-    return;
-  }
-
-  if (saved && saved.endAt) {
-    session = saved;
-  } else {
-    const now = Date.now();
-    const duration = Math.max(1, Number(assessment.duration_minutes || 45));
-
-    session = {
-      assessmentId:assessment.id,
-      startedAt:now,
-      endAt:now + duration * 60 * 1000,
-      ended:false,
-      submitted:false
-    };
-
+function renderExamCover(assessment){
+  const area=$("builtInArea");
+  area.replaceChildren();
+  $("googleFormArea").classList.add("hidden");
+  $("googleFormFrame").src="about:blank";
+  $("timerDisplay").textContent=String(assessment.duration_minutes||45).padStart(2,"0")+":00";
+  const total=Number(assessment.max_score||0);
+  const cover=document.createElement("section");
+  cover.className="ema-exam-cover";
+  cover.innerHTML=`
+    <div class="ema-cover-topline">EVERYTHING'S MATHS ACADEMY</div>
+    <img src="logo.png.png" alt="Everything's Maths Academy" class="ema-cover-logo">
+    <div class="ema-cover-rule"></div>
+    <p class="ema-cover-kicker">FORMAL ASSESSMENT</p>
+    <h1>${escapeCoverText(assessment.title||"Assessment")}</h1>
+    <h2>${escapeCoverText(assessment.subject||currentSubject)} · GRADE ${escapeCoverText(assessment.grade)}</h2>
+    <div class="ema-cover-meta">
+      <div><span>SUBJECT</span><strong>${escapeCoverText(assessment.subject||currentSubject)}</strong></div>
+      <div><span>GRADE</span><strong>${escapeCoverText(assessment.grade)}</strong></div>
+      <div><span>TIME ALLOWED</span><strong>${Number(assessment.duration_minutes||45)} MINUTES</strong></div>
+      <div><span>TOTAL</span><strong>${total>0?total+" MARKS":"As indicated in the paper"}</strong></div>
+    </div>
+    <div class="ema-cover-candidate">
+      <p><b>LEARNER NAME:</b> ${escapeCoverText(profile?.full_name||"")}</p>
+      <p><b>STUDENT NUMBER:</b> ${escapeCoverText(profile?.student_number||"")}</p>
+    </div>
+    <div class="ema-cover-instructions">
+      <h3>INSTRUCTIONS TO LEARNERS</h3>
+      <ol>
+        <li>Read all instructions and questions carefully before answering.</li>
+        <li>Answer every question. Show all necessary calculations and working clearly.</li>
+        <li>Number your answers exactly as they appear in the question paper.</li>
+        <li>Use a suitable scientific calculator where calculations are required.</li>
+        <li>Give units where applicable and round off answers as instructed.</li>
+        <li>Do not communicate with or receive assistance from another person during the assessment.</li>
+        <li>Submit your answers before the allocated time expires. Once submitted, answers may not be changed.</li>
+      </ol>
+      <h3>CALCULATOR RULES</h3>
+      <ol>
+        <li>Only a non-programmable scientific calculator may be used, unless the teacher gives different instructions.</li>
+        <li>Programmable, graphing, symbolic-algebra (CAS) calculators and calculator applications on phones or smart devices are not permitted.</li>
+        <li>Do not share calculators or communicate with another learner during the assessment.</li>
+        <li>Clear stored values, programmes and previous working before the assessment begins.</li>
+        <li>The calculator may be used for numerical calculations only. You must still show the required mathematical method and working.</li>
+      </ol>
+    </div>
+    <p class="ema-cover-declaration">I confirm that I will complete this assessment independently and follow the instructions above.</p>
+    <button type="button" class="ema-cover-start" id="emaBeginExam">BEGIN EXAMINATION</button>
+    <small class="ema-cover-note">Your examination timer starts only when you select “Begin Examination”.</small>
+  `;
+  area.appendChild(cover);
+  $("examInstructions").textContent="Read the examination cover page before beginning.";
+  $("emaBeginExam").addEventListener("click",beginExam);
+}
+function escapeCoverText(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+async function beginExam(){
+  if(!activeAssessment||!session)return;
+  if(!session.endAt){
+    const now=Date.now();
+    const duration=Math.max(1,Number(activeAssessment.duration_minutes||45));
+    session.startedAt=now;
+    session.endAt=now+duration*60*1000;
+    session.ended=false;
+    session.submitted=false;
     saveSession();
   }
-
-  $("examTitle").textContent = assessment.title;
-
-  $("examInstructions").textContent =
-    `You have ${assessment.duration_minutes || 45} minutes. Your timer continues if you refresh this page.`;
-
-  if (Date.now() >= session.endAt) {
-    showClosed("Your allocated time has expired.");
-    return;
-  }
-
-  showExamScreen();
-
-  if (assessment.assessment_type === "built_in") {
+  $("builtInArea").replaceChildren();
+  if(activeAssessment.assessment_type==="built_in"){
     $("googleFormArea").classList.add("hidden");
-    $("googleFormFrame").src = "about:blank";
-    $("builtInArea").replaceChildren();
+    $("googleFormFrame").src="about:blank";
     await loadBuiltInQuestions();
-  } else {
-    $("builtInArea").replaceChildren();
+  }else{
     $("googleFormArea").classList.remove("hidden");
-
-    const formUrl = assessment.google_form_url || "";
-
-    if (!formUrl) {
-      $("googleFormArea").innerHTML =
-        "<p style='padding:20px'>The administrator has not added a Google Form link to this assessment.</p>";
-    } else {
-      try {
-        const embeddedUrl = new URL(formUrl);
-        embeddedUrl.searchParams.set("embedded", "true");
-        $("googleFormFrame").src = embeddedUrl.toString();
-
-        const directUrl = new URL(formUrl);
+    const formUrl=activeAssessment.google_form_url||"";
+    if(!formUrl){
+      $("googleFormArea").innerHTML="<p style='padding:20px'>The administrator has not added a Google Form link to this assessment.</p>";
+    }else{
+      try{
+        const embeddedUrl=new URL(formUrl);
+        embeddedUrl.searchParams.set("embedded","true");
+        $("googleFormFrame").src=embeddedUrl.toString();
+        const directUrl=new URL(formUrl);
         directUrl.searchParams.delete("embedded");
-        $("googleFormLink").href = directUrl.toString();
-      } catch (error) {
-        console.error("Invalid Google Form URL:", error);
-        $("googleFormArea").innerHTML =
-          "<p style='padding:20px'>The Google Form link is invalid. Please contact the administrator.</p>";
+        $("googleFormLink").href=directUrl.toString();
+      }catch(error){
+        console.error("Invalid Google Form URL:",error);
+        $("googleFormArea").innerHTML="<p style='padding:20px'>The Google Form link is invalid. Please contact the administrator.</p>";
       }
     }
   }
-
+  $("examInstructions").textContent="Your timer continues if you refresh this page. Work independently and submit before time expires.";
   updateTimer();
-
-  if (timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(updateTimer, 1000);
+  if(timerInterval)clearInterval(timerInterval);
+  timerInterval=setInterval(updateTimer,1000);
+}
+async function startAssessment(assessment){
+  activeAssessment=assessment;
+  answers={};
+  questions=[];
+  submitting=false;
+  const saved=readSavedSession();
+  if(saved&&saved.submitted){
+    alert("You have already submitted this assessment on this browser.");
+    return;
+  }
+  if(saved&&saved.ended){
+    session=saved;
+    showClosed("This assessment session has already ended.");
+    return;
+  }
+  if(saved&&saved.endAt){
+    session=saved;
+  }else{
+    session={assessmentId:assessment.id,startedAt:null,endAt:null,ended:false,submitted:false};
+    saveSession();
+  }
+  $("examTitle").textContent=assessment.title;
+  showExamScreen();
+  if(session.endAt&&Date.now()>=session.endAt){
+    showClosed("Your allocated time has expired.");
+    return;
+  }
+  if(session.endAt){
+    $("builtInArea").replaceChildren();
+    if(assessment.assessment_type==="built_in"){
+      $("googleFormArea").classList.add("hidden");
+      $("googleFormFrame").src="about:blank";
+      await loadBuiltInQuestions();
+    }else{
+      $("builtInArea").replaceChildren();
+      $("googleFormArea").classList.remove("hidden");
+      const formUrl=assessment.google_form_url||"";
+      if(!formUrl){
+        $("googleFormArea").innerHTML="<p style='padding:20px'>The administrator has not added a Google Form link to this assessment.</p>";
+      }else{
+        try{
+          const embeddedUrl=new URL(formUrl);
+          embeddedUrl.searchParams.set("embedded","true");
+          $("googleFormFrame").src=embeddedUrl.toString();
+          const directUrl=new URL(formUrl);
+          directUrl.searchParams.delete("embedded");
+          $("googleFormLink").href=directUrl.toString();
+        }catch(error){
+          console.error("Invalid Google Form URL:",error);
+          $("googleFormArea").innerHTML="<p style='padding:20px'>The Google Form link is invalid. Please contact the administrator.</p>";
+        }
+      }
+    }
+    $("examInstructions").textContent="Your timer continues if you refresh this page. Work independently and submit before time expires.";
+    updateTimer();
+    if(timerInterval)clearInterval(timerInterval);
+    timerInterval=setInterval(updateTimer,1000);
+  }else{
+    renderExamCover(assessment);
+  }
 }
 
 /* LOAD BUILT-IN QUESTIONS */
