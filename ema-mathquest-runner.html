@@ -111,7 +111,7 @@ function frame(t){
   }
   if(o.x<-90){o.el.remove();obstacles.splice(i,1)}
  }
- if(questionIndex<5&&!fireballPending&&elapsed>=(questionIndex+1)*8000-1000){launchFireball();return}
+ if(questionIndex===4&&!fireballPending&&elapsed>=5*8000-1000){launchFireball();return}
  raf=requestAnimationFrame(frame);
 }
 function launchFireball(){
