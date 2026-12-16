@@ -1,221 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-ZA">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>EMA Study Assistant™</title>
-
+<meta name="theme-color" content="#001f66">
+<link rel="icon" type="image/png" href="logo.png.png">
+<title>EMA AI Study Assistant | EVERYTHING'S MATHS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="ema-supabase.js"></script>
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-    font-family:Arial,sans-serif;
-    background:#f4f7fc;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
-}
-
-.header{
-    background:#1677ff;
-    color:white;
-    padding:15px;
-}
-
-.header h1{
-    font-size:24px;
-}
-
-#chatBox{
-    flex:1;
-    padding:20px;
-    overflow-y:auto;
-}
-
-.botMessage{
-    background:#eaeaea;
-    padding:12px;
-    border-radius:12px;
-    margin-bottom:10px;
-    width:fit-content;
-    max-width:80%;
-}
-
-.userMessage{
-    background:#1677ff;
-    color:white;
-    padding:12px;
-    border-radius:12px;
-    margin-bottom:10px;
-    margin-left:auto;
-    width:fit-content;
-    max-width:80%;
-}
-
-.inputArea{
-    display:flex;
-    gap:10px;
-    padding:10px;
-    background:white;
-    border-top:1px solid #ddd;
-}
-
-#question{
-    flex:1;
-    padding:12px;
-    border:1px solid #ccc;
-    border-radius:12px;
-}
-
-#sendBtn{
-    width:60px;
-    border:none;
-    border-radius:12px;
-    background:#1677ff;
-    color:white;
-    cursor:pointer;
-}
-
+:root{--navy:#001f66;--blue:#1565c0;--sky:#16a9e8;--gold:#ffd700;--ink:#18263d;--muted:#68758a;--line:#e3eaf4;--paper:#f4f7fc}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}body{min-height:100dvh;display:flex;flex-direction:column}
+.topbar{background:linear-gradient(115deg,var(--navy),#124a9c);color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 3px 14px #001f6625}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}.brand strong{display:block;font-size:16px}.brand small{display:block;color:#dbe8ff;font-size:11px;margin-top:3px}.back{color:#fff;text-decoration:none;border:1px solid #ffffff65;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:bold;white-space:nowrap}
+.shell{width:min(980px,100%);margin:0 auto;padding:20px 16px 28px;flex:1;display:flex;flex-direction:column;min-height:0}.intro{text-align:center;padding:9px 8px 15px}.intro h1{margin:0 0 7px;color:var(--navy);font-size:clamp(23px,4vw,30px)}.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}.controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 13px}.controls label{font-size:12px;font-weight:bold;color:var(--navy)}select{border:1px solid #cbd7e8;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);font-size:13px;min-width:185px}
+.chat{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 28px #001f6610;display:flex;flex-direction:column;flex:1;min-height:390px;overflow:hidden}.chat-head{padding:12px 16px;background:#f9fbff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.tutor-id{display:flex;align-items:center;gap:10px}.orb{width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,var(--blue),var(--sky));display:grid;place-items:center;color:white;font-size:18px}.tutor-id strong{font-size:13px;color:var(--navy)}.tutor-id small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.status{font-size:10px;color:#16804a;font-weight:bold}.messages{padding:18px;display:flex;flex-direction:column;gap:13px;overflow-y:auto;flex:1;min-height:250px}.bubble{max-width:min(82%,680px);padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}.bot{align-self:flex-start;background:#eef4fc;color:#24354f;border-bottom-left-radius:4px}.user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}.bubble .who{font-size:10px;font-weight:bold;display:block;margin-bottom:5px;opacity:.72}.typing{color:var(--muted);font-style:italic}.composer{border-top:1px solid var(--line);padding:12px;display:flex;gap:9px;background:#fff}.composer textarea{flex:1;resize:vertical;min-height:46px;max-height:140px;border:1px solid #cbd7e8;border-radius:11px;padding:12px;font:13px Arial;outline:none}.composer textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1565c018}.send{border:0;border-radius:11px;background:var(--navy);color:var(--gold);font-weight:bold;padding:0 18px;min-width:78px;cursor:pointer}.send:disabled{opacity:.55;cursor:wait}.hint{text-align:center;color:var(--muted);font-size:10px;padding:9px 12px 12px;line-height:1.5}.error{margin:10px 16px 0;padding:11px 12px;background:#fff4ed;border:1px solid #fed7aa;border-radius:9px;color:#9a3412;font-size:12px;line-height:1.5}.hidden{display:none!important}
+@media(max-width:560px){.shell{padding:12px 10px 20px}.intro{padding:8px 5px 12px}.chat{min-height:55vh;border-radius:13px}.messages{padding:13px}.bubble{max-width:91%}.composer{padding:9px;gap:7px}.send{min-width:58px;padding:0 11px}.topbar{padding:10px 12px}.brand img{width:36px;height:36px}.brand strong{font-size:14px}.back{padding:8px 9px}}
 </style>
 </head>
-
 <body>
-
-<div class="header">
-
-    <h1>🤖 EMA Study Assistant™</h1>
-
-</div>
-
-<div id="chatBox">
-
-    <div class="botMessage">
-
-        Hello 👋
-
-        <br><br>
-
-        I am EMA Study Assistant.
-
-    </div>
-
-</div>
-
-<div class="inputArea">
-
-    <input
-        id="question"
-        type="text"
-        placeholder="Ask a question...">
-
-    <button
-        id="sendBtn"
-        onclick="sendQuestion()">
-
-        ✈
-
-    </button>
-
-</div>
-
+<header class="topbar"><div class="brand"><img src="logo.png.png" alt="EMA"><div><strong>EMA Study Assistant™</strong><small>EVERYTHING'S MATHS ACADEMY</small></div></div><a class="back" href="learner-dashboard.html">← Dashboard</a></header>
+<main class="shell">
+<section class="intro"><h1>Your personal learning assistant</h1><p>Ask questions, request step-by-step explanations and practise Mathematics or Physical Sciences.<br>EMA will adapt its explanations to your grade.</p></section>
+<div class="controls"><label for="subject">I'm studying</label><select id="subject"><option value="Mathematics">Mathematics</option><option value="Physical Sciences">Physical Sciences</option></select><span id="gradeLabel" style="font-size:12px;color:#68758a">Grade: checking account…</span></div>
+<section class="chat" aria-label="EMA AI conversation">
+<div class="chat-head"><div class="tutor-id"><div class="orb">✦</div><div><strong>EMA AI Tutor</strong><small id="tutorSubtitle">Your step-by-step study partner</small></div></div><span class="status">● READY</span></div>
+<div class="messages" id="messages" aria-live="polite"><div class="bubble bot"><span class="who">EMA AI TUTOR</span>Hello! 👋 I'm your EMA Study Assistant. Choose a subject above, then ask me anything. I'll explain the method step by step and help you understand why it works.</div></div>
+<div id="error" class="error hidden" role="alert"></div>
+<form class="composer" id="chatForm"><textarea id="question" rows="1" maxlength="4000" placeholder="Ask your Mathematics or Physical Sciences question…" aria-label="Your question"></textarea><button class="send" id="send" type="submit">SEND ➤</button></form>
+<div class="hint">EMA is a learning aid. Always show your working and ask follow-up questions if a step is unclear.</div>
+</section>
+</main>
 <script>
-
-function sendQuestion(){
-
-    let question =
-    document.getElementById(
-        "question"
-    ).value;
-
-    if(question.trim() === ""){
-        return;
-    }
-
-    const chat =
-    document.getElementById(
-        "chatBox"
-    );
-
-    chat.innerHTML +=
-    '<div class="userMessage">' +
-    question +
-    '</div>';
-
-    chat.innerHTML +=
-    '<div class="botMessage" id="thinking">🤔 Thinking...</div>';
-
-    document.getElementById(
-        "question"
-    ).value = "";
-
-    setTimeout(function(){
-
-        let response = "";
-
-        const q =
-        question.toLowerCase();
-
-        if(q.includes("hello") || q.includes("hi")){
-
-            response =
-            "Hello! How can I help you today?";
-
-        }
-
-        else if(q.includes("how are you")){
-
-            response =
-            "I am doing well. How can I assist you with Mathematics or Physical Sciences today?";
-
-        }
-
-        else if(q.includes("newton")){
-
-            response =
-            "Newton's Second Law states that F = ma.";
-
-        }
-
-        else if(q.includes("ohm")){
-
-            response =
-            "Ohm's Law states that V = IR.";
-
-        }
-
-        else if(q.includes("quadratic")){
-
-            response =
-            "The quadratic formula is x = (-b plus or minus square root of b squared minus 4ac) divided by 2a.";
-
-        }
-
-        else{
-
-            response =
-            "I am EMA Study Assistant. Please ask a Mathematics or Physical Sciences question.";
-
-        }
-
-        document.getElementById(
-            "thinking"
-        ).innerHTML =
-        response;
-
-        chat.scrollTop =
-        chat.scrollHeight;
-
-    },2000);
-
-}
-
+(() => {
+ const messagesEl=document.getElementById("messages"),form=document.getElementById("chatForm"),input=document.getElementById("question"),send=document.getElementById("send"),subjectEl=document.getElementById("subject"),gradeLabel=document.getElementById("gradeLabel"),errorEl=document.getElementById("error");
+ let profile=null,conversation=[];
+ function bubble(role,text){const n=document.createElement("div");n.className="bubble "+(role==="user"?"user":"bot");const w=document.createElement("span");w.className="who";w.textContent=role==="user"?"YOU":"EMA AI TUTOR";const b=document.createElement("span");b.textContent=text;n.append(w,b);messagesEl.appendChild(n);messagesEl.scrollTop=messagesEl.scrollHeight;return n}
+ function showError(t){errorEl.textContent=t;errorEl.classList.remove("hidden")}function clearError(){errorEl.textContent="";errorEl.classList.add("hidden")}
+ async function initialise(){try{if(!window.EMA||typeof EMA.requireSession!=="function")throw new Error("The EMA login service did not load. Please refresh the page.");profile=await EMA.requireSession(["learner"]);if(!profile)return;const grade=Number(profile.grade)||null;gradeLabel.textContent=grade?"Grade "+grade:"Grade not assigned";if(Array.isArray(profile.subject_access)&&profile.subject_access.length===1&&profile.subject_access[0]==="Physical Sciences")subjectEl.value="Physical Sciences";messagesEl.replaceChildren();bubble("assistant","Welcome"+(profile.full_name?" "+profile.full_name.split(" ")[0]:"")+"! I can help with "+(grade?"Grade "+grade:"Grades 9–12")+" "+subjectEl.value+". What are you working on?")}catch(e){showError(e.message||"Your learner account could not be verified. Please sign in again.")}}
+ form.addEventListener("submit",async e=>{e.preventDefault();const q=input.value.trim();if(!q||send.disabled)return;if(!profile){showError("Please sign in with your EMA learner account before chatting.");return}clearError();bubble("user",q);conversation.push({role:"user",content:q});input.value="";send.disabled=true;send.textContent="…";const pending=bubble("assistant","EMA is working through your question…");pending.classList.add("typing");try{if(!EMA.db||!EMA.db.functions)throw new Error("The secure EMA AI service is not connected yet.");const {data,error}=await EMA.db.functions.invoke("ema-ai-study-assistant",{body:{subject:subjectEl.value,grade:Number(profile.grade)||null,messages:conversation.slice(-12)}});if(error)throw error;const answer=data&&(data.answer||data.reply||data.output_text);if(!answer)throw new Error(data&&data.error?data.error:"The AI service returned an empty answer.");pending.remove();bubble("assistant",String(answer));conversation.push({role:"assistant",content:String(answer)})}catch(e){pending.remove();conversation.pop();showError((e.message||"EMA could not answer just now.")+" The secure AI service may still need its provider key and deployment.")}finally{send.disabled=false;send.textContent="SEND ➤";input.focus()}});
+ subjectEl.addEventListener("change",()=>{document.getElementById("tutorSubtitle").textContent="Helping with "+subjectEl.value+" • Grade "+(profile&&profile.grade||"9–12")});input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});initialise();
+})();
 </script>
-
 </body>
 </html>
