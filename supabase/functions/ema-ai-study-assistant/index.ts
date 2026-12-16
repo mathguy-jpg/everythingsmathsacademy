@@ -37,12 +37,12 @@ Deno.serve(async (req: Request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const openaiKey = Deno.env.get("OPENAI_API_KEY");
-    const model = Deno.env.get("EMA_OPENAI_MODEL") || "gpt-5-mini";
+    const groqKey = Deno.env.get("GROQ_API_KEY");
+    const model = Deno.env.get("EMA_GROQ_MODEL") || "openai/gpt-oss-120b";
     if (!supabaseUrl || !supabaseAnonKey) {
       return json({ error: "EMA authentication is not configured on the server." }, 503);
     }
-    if (!openaiKey) {
+    if (!groqKey) {
       return json({ error: "EMA AI is prepared, but its secure AI provider key has not been added to Supabase yet." }, 503);
     }
 
@@ -85,18 +85,19 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Your latest message must be a question." }, 400);
     }
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${openaiKey}`,
+        "Authorization": `Bearer ${groqKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         model,
-        instructions: systemInstructions(Number(profile.grade) || null, subject),
-        input: safeMessages,
-        max_output_tokens: 1200,
-        store: false,
+        messages: [
+          { role: "system", content: systemInstructions(Number(profile.grade) || null, subject) },
+          ...safeMessages,
+        ],
+        max_tokens: 1200,
       }),
     });
 
@@ -106,15 +107,9 @@ Deno.serve(async (req: Request) => {
       return json({ error: "EMA could not reach its AI tutor just now. Please try again shortly." }, 502);
     }
 
-    const answer = typeof result.output_text === "string"
-      ? result.output_text
-      : (result.output || [])
-          .filter((item: any) => item.type === "message")
-          .flatMap((item: any) => item.content || [])
-          .filter((item: any) => item.type === "output_text")
-          .map((item: any) => item.text)
-          .join("\n")
-          .trim();
+    const answer = typeof result.choices?.[0]?.message?.content === "string"
+      ? result.choices[0].message.content.trim()
+      : "";
 
     if (!answer) return json({ error: "The AI tutor returned an empty response. Please try again." }, 502);
     return json({ answer });
