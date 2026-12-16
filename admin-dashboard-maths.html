@@ -1241,7 +1241,7 @@ card.innerHTML=`
 <div class="exam-actions">
 <button class="ema-btn light edit-exam">Edit</button>
 ${!exam.published?'<button class="ema-btn gold assign-exam">Assign Test</button>':""}
-${!exam.published?'<button class="ema-btn red delete-exam">Delete Draft</button>':""}
+<button class="ema-btn red delete-exam">${!exam.published?"Delete Draft":"Delete Assessment & All Data"}</button>
 ${exam.assessment_type==="google_form"&&exam.google_form_url?'<a class="ema-btn grey open-form" target="_blank" rel="noopener noreferrer">Open Form</a>':""}
 </div>`;
 
@@ -1252,17 +1252,14 @@ if(assignButton)assignButton.addEventListener("click",()=>openAssignmentForLibra
 
 const deleteButton=card.querySelector(".delete-exam");
 if(deleteButton)deleteButton.addEventListener("click",async()=>{
-if(!confirm(`Permanently delete the draft "${exam.title}"?`))return;
-const{error}=await db.from("assessments")
-.delete()
-.eq("id",exam.id)
-.eq("published",false);
-if(error){
-alert("Could not delete draft: "+error.message);
-return;
-}
-alert("Draft deleted.");
+const isPublished=!!exam.published;
+if(!confirm(`PERMANENTLY DELETE "${exam.title}"?\n\nThis removes the assessment, its questions, every learner submission, marking record and result from Supabase. This cannot be undone.`))return;
+if(isPublished&&!confirm("FINAL CONFIRMATION: Delete this published assessment and clear ALL associated learner data?"))return;
+const{error}=await db.rpc("ema_admin_delete_assessment",{p_assessment_id:exam.id});
+if(error){alert("Could not delete assessment: "+error.message);return;}
+alert("Assessment and all associated questions, submissions, marks and results have been permanently deleted.");
 await loadDashboard();
+await loadMarkingQueue();
 });
 
 const openForm=card.querySelector(".open-form");
