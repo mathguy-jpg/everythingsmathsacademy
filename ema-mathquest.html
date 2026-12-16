@@ -91,75 +91,119 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
 </main>
 <script>
 (() => {
- let chosen = "";
- let learnerGrade = null;
+ "use strict";
+ const chosenCards = Array.from(document.querySelectorAll("[data-avatar]"));
  const gradeButtons = Array.from(document.querySelectorAll("[data-grade]"));
- gradeButtons.forEach(btn => btn.addEventListener("click", () => { learnerGrade = Number(btn.dataset.grade); gradeButtons.forEach(b => b.setAttribute("aria-pressed", String(b===btn))); continueBtn.textContent = "CONTINUE TO GRADE " + learnerGrade; continueBtn.disabled = !chosen; notice.textContent = "Grade " + learnerGrade + " selected. Choose your character and continue."; }));
- const cards = Array.from(document.querySelectorAll("[data-avatar]"));
  const continueBtn = document.getElementById("continueBtn");
  const notice = document.getElementById("notice");
- cards.forEach(card => card.addEventListener("click", () => {
+ const label = document.getElementById("learnerLabel");
+ let chosen = "";
+ let learnerGrade = null;
+ let learnerVerified = false;
+
+ function updateContinueButton() {
+  continueBtn.textContent = learnerGrade ? "CONTINUE TO GRADE " + learnerGrade : "SELECT YOUR GRADE";
+  continueBtn.disabled = !(learnerVerified && chosen && Number.isInteger(learnerGrade));
+ }
+
+ gradeButtons.forEach(btn => btn.addEventListener("click", () => {
+  learnerGrade = Number(btn.dataset.grade);
+  gradeButtons.forEach(item => item.setAttribute("aria-pressed", String(item === btn)));
+  updateContinueButton();
+  notice.textContent = "Grade " + learnerGrade + " selected. Choose your character and continue.";
+ }));
+
+ chosenCards.forEach(card => card.addEventListener("click", () => {
   chosen = card.dataset.avatar;
-  cards.forEach(item => item.setAttribute("aria-pressed", String(item === card)));
-  continueBtn.disabled = !Number.isInteger(learnerGrade);
-  try { localStorage.setItem("emaMathQuestCharacter", chosen); } catch(e) {}
+  chosenCards.forEach(item => item.setAttribute("aria-pressed", String(item === card)));
+  try { localStorage.setItem("emaMathQuestCharacter", chosen); } catch (e) {}
+  updateContinueButton();
   notice.textContent = chosen === "male" ? "Blue Ball selected." : "Pink Ball selected.";
  }));
+
  continueBtn.addEventListener("click", () => {
-  if (!chosen || !Number.isInteger(learnerGrade)) { notice.textContent = "Please choose your character and your grade first."; return; }
-  try { localStorage.setItem("emaMathQuestCharacter", chosen); } catch(e) {}
-  notice.textContent = "Your ball character is selected. Your Grade " + learnerGrade + " Term 1 route is ready.";
+  if (!learnerVerified) {
+   notice.textContent = "Please wait until your EMA learner account has been verified.";
+   return;
+  }
+  if (!chosen || !Number.isInteger(learnerGrade)) {
+   notice.textContent = "Please choose your character and your grade first.";
+   return;
+  }
+  try {
+   localStorage.setItem("emaMathQuestCharacter", chosen);
+   localStorage.setItem("emaMathQuestGrade", String(learnerGrade));
+  } catch (e) {}
+  notice.textContent = "Your Grade " + learnerGrade + " Term 1 route is ready.";
   document.getElementById("mapPreview").classList.remove("show");
   document.getElementById("grade11Preview").style.display = "none";
   const target = document.getElementById("grade" + learnerGrade + "Preview");
   if (target) {
    target.style.display = "block";
-   target.scrollIntoView({behavior:"smooth",block:"nearest"});
+   target.scrollIntoView({behavior:"smooth", block:"nearest"});
   } else if (learnerGrade === 10) {
-   document.getElementById("mapPreview").classList.add("show");
-   document.getElementById("mapPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
+   const map = document.getElementById("mapPreview");
+   map.classList.add("show");
+   map.scrollIntoView({behavior:"smooth", block:"nearest"});
   } else {
    notice.textContent = "Grade " + learnerGrade + " is selected. Its MathQuest stages are coming soon. Grade 10 and Grade 11 currently have playable stages.";
   }
  });
+
  async function verifyLearner() {
-  const label = document.getElementById("learnerLabel");
+  label.textContent = "Connecting to EMA…";
+  notice.textContent = "Checking your learner account and Mathematics access.";
   if (!window.EMA || typeof window.EMA.requireSession !== "function") {
-   label.textContent = "EMA account connection unavailable"; continueBtn.disabled = true; return;
+   label.textContent = "EMA connection unavailable";
+   notice.textContent = "The EMA account scripts did not load. Please refresh the page. If this continues, contact the academy.";
+   updateContinueButton();
+   return;
   }
+
+  let timeoutId;
   try {
-   // Never leave the page stuck on "Verifying" if the network stalls.
    const profile = await Promise.race([
     window.EMA.requireSession(["learner"]),
-    new Promise((_, reject) => setTimeout(() => reject(new Error("Learner verification timed out. Please check your connection and refresh.")), 12000))
+    new Promise((_, reject) => {
+     timeoutId = setTimeout(() => reject(new Error("The EMA server did not respond within 15 seconds. Check your internet connection and refresh.")), 15000);
+    })
    ]);
+   if (timeoutId) clearTimeout(timeoutId);
+
    if (!profile) {
-    label.textContent = "Please sign in again";
-    continueBtn.disabled = true;
+    label.textContent = "Learner account not verified";
+    notice.textContent = "Your login session or learner profile could not be verified. Please sign in again.";
+    updateContinueButton();
     return;
    }
+
    const rawSubjects = profile.subject_access;
    const subjects = (Array.isArray(rawSubjects) ? rawSubjects : String(rawSubjects || "").split(","))
     .map(subject => String(subject).trim().toLowerCase());
+
    if (!subjects.includes("mathematics")) {
-    label.textContent = "Mathematics access required"; continueBtn.disabled = true;
-    notice.textContent = "This game is available to learners with Mathematics subject access."; return;
+    label.textContent = "Mathematics access required";
+    notice.textContent = "MathQuest is available to active learners with Mathematics subject access.";
+    updateContinueButton();
+    return;
    }
-   const grade = Number(profile.grade);
-   continueBtn.textContent = learnerGrade ? "CONTINUE TO GRADE " + learnerGrade : "CHOOSE YOUR GRADE";
-   label.textContent = (profile.full_name || "EMA Learner") + (grade ? " · Account Grade " + grade : "");
-   notice.textContent = "Choose any grade from the grade buttons. Your account grade does not lock your MathQuest selection.";
-   continueBtn.disabled = !chosen || !Number.isInteger(learnerGrade);
+
+   const accountGrade = Number(profile.grade);
+   label.textContent = (profile.full_name || "EMA Learner") + (accountGrade ? " · Account Grade " + accountGrade : "");
+   learnerVerified = true;
+   notice.textContent = "Account verified. Choose any grade and your character to begin.";
+   updateContinueButton();
   } catch (error) {
-   console.error("MathQuest account verification:", error);
-   label.textContent = "Please sign in again"; continueBtn.disabled = true;
+   if (timeoutId) clearTimeout(timeoutId);
+   console.error("EMA MathQuest learner verification failed:", error);
+   label.textContent = "Verification failed";
+   notice.textContent = error && error.message ? error.message : "We could not verify your account. Please refresh and try again.";
+   updateContinueButton();
   }
  }
- // Run reliably whether this script executes before or after DOMContentLoaded.
- if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", verifyLearner, { once: true });
- } else {
-  verifyLearner();
- }
+
+ // This script is placed at the end of the page, so all required page elements exist.
+ // Start verification immediately instead of relying on a DOMContentLoaded listener.
+ verifyLearner();
 })();
 </script></body></html>
