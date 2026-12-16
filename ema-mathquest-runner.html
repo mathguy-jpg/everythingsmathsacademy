@@ -15,7 +15,8 @@
 .boss-health{height:9px;border-radius:10px;background:#ffffff35;overflow:hidden;margin:10px 0}
 .boss-health span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ff4b3e,#ffd700);transition:width .25s}
 .boss-intro{color:#ffdca1;font-size:12px}@media(max-width:520px){.shell{padding:9px}.arena{height:52vh;min-height:290px}.runner{left:14%}.pill{font-size:10px;padding:7px}.controls button{padding:17px 8px}.answers{gap:6px}.answers button{font-size:12px}} 
-.runner .head:after{content:'';position:absolute;right:3px;top:11px;width:5px;height:5px;border-radius:50%;background:#172033;box-shadow:1px 0 0 #fff}.runner .legs{animation:emaRunLegs .22s linear infinite alternate}.runner .body:before{content:'';position:absolute;left:-9px;top:8px;width:12px;height:29px;border-radius:8px;background:#b97850;transform:rotate(18deg)}@keyframes emaRunLegs{from{transform:skewX(-17deg) translateY(-1px)}to{transform:skewX(17deg) translateY(1px)}}.runner{width:66px!important;height:66px!important;left:16%!important;bottom:27%;display:grid;place-items:center;transition:bottom .08s ease-out;}.runner .ball-core{width:62px;height:62px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 29% 23%,#a8edff 0 4%,#4bcaff 13%,#168de0 46%,#06417f 82%);border:3px solid #ffd700;box-shadow:inset -10px -12px 16px #001c4c99,inset 6px 6px 11px #ffffff55,0 7px 15px #00102d99;animation:emaRunnerBallBounce .34s ease-in-out infinite alternate}.runner.female-ball .ball-core{background:radial-gradient(circle at 29% 23%,#ffe0f2 0 4%,#ff9bce 13%,#ed438f 46%,#81184f 82%)}.runner .ball-core:before{content:'';position:absolute;top:13%;left:18%;width:28%;height:12%;border-radius:50%;background:#ffffffa8;filter:blur(2px);transform:rotate(-35deg)}.runner .ball-core:after{content:'EMA';font-size:12px;font-weight:1000;letter-spacing:.5px;color:#ffd700;text-shadow:0 1px 2px #001b49};display:inline-block;transform-origin:center;animation:emaTextSpin .72s linear infinite.runner.female-ball .ball-core:after{color:#fff}.runner.jump{bottom:52%!important}.runner.slide{height:66px!important;transform:none!important}.runner.slide .ball-core{transform:scaleY(.78)}@keyframes emaTextSpin{to{transform:rotate(360deg)}}@keyframes emaRunnerBallBounce{from{transform:translateY(-1px) rotate(-4deg)}to{transform:translateY(2px) rotate(4deg)}}</style></head><body><div class="shell">
+.runner .head:after{content:'';position:absolute;right:3px;top:11px;width:5px;height:5px;border-radius:50%;background:#172033;box-shadow:1px 0 0 #fff}.runner .legs{animation:emaRunLegs .22s linear infinite alternate}.runner .body:before{content:'';position:absolute;left:-9px;top:8px;width:12px;height:29px;border-radius:8px;background:#b97850;transform:rotate(18deg)}@keyframes emaRunLegs{from{transform:skewX(-17deg) translateY(-1px)}to{transform:skewX(17deg) translateY(1px)}}.runner{width:66px!important;height:66px!important;left:16%!important;bottom:27%;display:grid;place-items:center;transition:bottom .08s ease-out;}.runner .ball-core{width:62px;height:62px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 29% 23%,#a8edff 0 4%,#4bcaff 13%,#168de0 46%,#06417f 82%);border:3px solid #ffd700;box-shadow:inset -10px -12px 16px #001c4c99,inset 6px 6px 11px #ffffff55,0 7px 15px #00102d99;animation:emaRunnerBallBounce .34s ease-in-out infinite alternate}.runner.female-ball .ball-core{background:radial-gradient(circle at 29% 23%,#ffe0f2 0 4%,#ff9bce 13%,#ed438f 46%,#81184f 82%)}.runner .ball-core:before{content:'';position:absolute;top:13%;left:18%;width:28%;height:12%;border-radius:50%;background:#ffffffa8;filter:blur(2px);transform:rotate(-35deg)}.runner .ball-core:after{content:'EMA';font-size:12px;font-weight:1000;letter-spacing:.5px;color:#ffd700;text-shadow:0 1px 2px #001b49};display:inline-block;transform-origin:center;animation:emaTextSpin .72s linear infinite.runner.female-ball .ball-core:after{color:#fff}.runner.jump{bottom:52%!important}.runner.slide{height:66px!important;transform:none!important}.runner.slide .ball-core{transform:scaleY(.78)}@keyframes emaTextSpin{to{transform:rotate(360deg)}}@keyframes emaRunnerBallBounce{from{transform:translateY(-1px) rotate(-4deg)}to{transform:translateY(2px) rotate(4deg)}} .runner.jump,.runner.double-jump{bottom:calc(27% + var(--jump-rise,0px))!important;transition:none!important;}
+</style></head><body><div class="shell">
 <div class="top"><a class="back" href="ema-mathquest.html">← Stage map</a><img class="brand" src="logo.png.png" alt="EMA"><span id="learner" class="pill">Checking learner…</span></div>
 <div class="hud"><div class="pill">STAGE 01 · RATIONAL NUMBERS</div><div class="pill">Score: <b id="score">0</b></div><div class="pill">Correct: <b id="correct">0/3</b></div></div>
 <div class="arena" id="arena"><div class="stars"></div><div class="mountain"></div><div class="ground"></div><div class="track"></div>
@@ -35,7 +36,7 @@
 const $=id=>document.getElementById(id);
 try{const selected=localStorage.getItem('emaMathQuestCharacter');if(selected==='female')$('runner').classList.add('female-ball');}catch(e){}const $arena=$('arena');
 let running=false,score=0,correct=0,elapsed=0,last=0,spawnClock=0,raf=0,questionDeadline=0,questionRAF=0;
-let obstacles=[],jumpTimer=0,jumpCount=0,slideTimer=0,skipUsed=false,questionOpen=false;
+let obstacles=[],jumpTimer=0,jumpCount=0,jumpVelocity=0,jumpHeight=0,slideTimer=0,skipUsed=false,questionOpen=false;
 let questionIndex=0,questionDeck=[],bossIndex=0,bossLives=2,bossHealth=3,bossBusy=false;
 const QUESTIONS=[
  {q:'Which of these numbers is rational?',a:['√2','π','3/4','√5'],c:2,why:'A rational number can be written as a fraction of two integers.'},
@@ -56,16 +57,16 @@ function math(node,value){let s=String(value??'');s=s.replace(/\\frac\s*\{([^{}]
 
 function hud(){ $('score').textContent=score; $('correct').textContent=correct+'/3'; $('progress').style.width=(correct/3*100)+'%'; $('status').textContent=questionOpen?'Answer the checkpoint to continue.':'Reach the next checkpoint and keep moving!';}
 function removeObstacles(){obstacles.forEach(o=>o.el.remove());obstacles=[]}
-function resetRunner(){jumpTimer=0;jumpCount=0;slideTimer=0;$('runner').classList.remove('jump','double-jump','slide')}
+function resetRunner(){jumpTimer=0;jumpCount=0;jumpVelocity=0;jumpHeight=0;slideTimer=0;$('runner').style.setProperty('--jump-rise','0px');$('runner').classList.remove('jump','double-jump','slide')}
 function move(kind){
  if(!running||questionOpen)return;
  if(kind==='jump'){
   if(jumpCount>=2)return;
-  jumpCount++;jumpTimer=jumpCount===1?460:480;slideTimer=0;
+  jumpCount++;jumpTimer=900;jumpVelocity=jumpCount===1?820:760;slideTimer=0;
   $('runner').classList.remove('slide');$('runner').classList.add('jump');
   if(jumpCount===2)$('runner').classList.add('double-jump');
  }else{
-  slideTimer=850;jumpTimer=0;jumpCount=0;
+  slideTimer=850;jumpTimer=0;jumpCount=0;jumpVelocity=0;jumpHeight=0;$('runner').style.setProperty('--jump-rise','0px');
   $('runner').classList.remove('jump','double-jump');$('runner').classList.add('slide');
  }
 }
@@ -83,7 +84,7 @@ function frame(t){
  $('score').textContent=score;
  spawnClock+=dt;
  if(spawnClock>1900+Math.random()*500){spawnClock=0;spawnObstacle()}
- if(jumpTimer>0){jumpTimer-=dt;if(jumpTimer<=0){jumpTimer=0;$('runner').classList.remove('jump','double-jump');jumpCount=0}}
+ if(jumpTimer>0){jumpTimer-=dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt/1000);jumpVelocity-=1900*dt/1000;$('runner').style.setProperty('--jump-rise',jumpHeight.toFixed(1)+'px');if(jumpTimer<=0||jumpHeight<=0&&jumpVelocity<0){jumpTimer=0;jumpHeight=0;jumpVelocity=0;$('runner').style.setProperty('--jump-rise','0px');$('runner').classList.remove('jump','double-jump');jumpCount=0}}
  if(slideTimer>0){slideTimer-=dt;if(slideTimer<=0){slideTimer=0;$('runner').classList.remove('slide')}}
  const runnerRect=$('runner').getBoundingClientRect();
  for(let i=obstacles.length-1;i>=0;i--){
