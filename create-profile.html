@@ -314,6 +314,14 @@ Choose your country code and enter your number without the country code.
 
 </div>
 
+<div class="form-group full-width" style="margin-top:16px;padding:14px 16px;border:1px solid #dbe5f2;border-radius:12px;background:#f7faff">
+<label for="marketingUpdatesOptIn" style="display:flex;gap:11px;align-items:flex-start;font-weight:600;line-height:1.5;cursor:pointer">
+<input type="checkbox" id="marketingUpdatesOptIn" name="marketing_updates_opt_in" value="true" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#1565c0">
+<span>Yes, I would like to receive regular EMA updates by email, including new lessons, resources, tests, MathQuest updates and special announcements. I understand I can opt out at any time.</span>
+</label>
+<small style="display:block;margin:8px 0 0 30px;color:#64748b;line-height:1.5">Optional. Leaving this box unticked means you will not receive regular promotional or newsletter emails.</small>
+</div>
+
 <div class="info-panel">
 <div class="info-icon">ℹ️</div>
 <div>
@@ -475,7 +483,8 @@ p_full_name:fullName,
 p_email:email,
 p_whatsapp:whatsapp,
 p_grade:grade,
-p_subject_access:subjects
+p_subject_access:subjects,
+p_marketing_updates_opt_in:document.getElementById("marketingUpdatesOptIn").checked
 }
 );
 
