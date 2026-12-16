@@ -63,7 +63,7 @@ function overlay(id,on){$(id).classList.toggle('show',on)}
 const BOSS_QUESTIONS=[
  {q:"Find the next term: 1; 4; 9; 16; …",a:["20","24","25","36"],c:2,why:"These are square numbers: 1², 2², 3², 4², so the next is 5² = 25."},
  {q:"Which is the general term for 4; 7; 10; 13; …?",a:["3n + 1","4n − 1","3n − 1","n + 3"],c:0,why:"Tₙ = 4 + (n − 1)3 = 3n + 1."},
- {q:"Find T₅ if Tₙ = n² + 2n.",a:["25","30","35","40"],c:1,why:"T₅ = 5² + 2(5) = 25 + 10 = 35."}
+ {q:"Find T₅ if Tₙ = n² + 2n.",a:["25","30","35","40"],c:2,why:"T₅ = 5² + 2(5) = 25 + 10 = 35."}
 ];
 function math(node,value){let s=String(value??'');s=s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g,'<span class="frac"><span>$1</span><span>$2</span></span>');s=s.replace(/(^|[^\w])(-?\d+)\s*\/\s*(\d+)(?![\w])/g,'$1<span class="frac"><span>$2</span><span>$3</span></span>');node.innerHTML=s;if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([node]).catch(()=>{});}
 
