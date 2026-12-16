@@ -578,7 +578,7 @@ body.exam-active {
   background:#f4f7fc!important;
 }
 
-body.exam-active > *:not(#examMode) {
+body.exam-active > *:not(#examMode):not(.ema-admin-keyboard) {
   display:none!important;
 }
 
@@ -1680,8 +1680,9 @@ function addLearnerMathKeyboard(mathField){
   button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
   keyboard.appendChild(button);
  });
- // Mount inside the active exam because the page hides other BODY children.
- examMode.appendChild(keyboard);
+ // Keep the keypad as a direct BODY child so it sits above the exam layer.
+ // The exam-mode CSS explicitly exempts this keypad from the hidden page elements.
+ document.body.appendChild(keyboard);
  mathField._emaKeyboard=keyboard;
  mathField._emaShowKeyboard=show;
  mathField.addEventListener("focus",show);
