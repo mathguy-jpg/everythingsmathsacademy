@@ -1651,7 +1651,7 @@ function addLearnerMathKeyboard(mathField){
  mathField.setAttribute("virtual-keyboard-mode","off");
  mathField.setAttribute("virtual-keyboard-policy","manual");
  mathField.mathVirtualKeyboardPolicy="manual";
- const keys=[["7","7","Seven"],["8","8","Eight"],["9","9","Nine"],["÷","\\div","Divide"],["(","(","Open bracket"],["4","4","Four"],["5","5","Five"],["6","6","Six"],["×","\\times","Multiply"],[")",")","Close bracket"],["1","1","One"],["2","2","Two"],["3","3","Three"],["−","-","Subtract"],["."," .","Decimal point"],["0","0","Zero"],["+","+","Add"],["=","=","Equal to"],["⌫","\\backspace","Delete previous"],["a/b","\\frac{#@}{#?}","Fraction"],["√","\\sqrt{#@}","Square root"],["ⁿ√","\\sqrt[#@]{#?}","Nth root · edit 3"],["x²","^{#?}","Superscript"],["xₙ","_{#?}","Subscript"],["<","\\lt","Less than"],[">","\\gt","Greater than"],["≤","\\leq","Less than or equal"],["≥","\\geq","Greater than or equal"]];
+ const keys=[["7","7","Seven"],["8","8","Eight"],["9","9","Nine"],["÷","\\div","Divide"],["(","(","Open bracket"],["4","4","Four"],["5","5","Five"],["6","6","Six"],["×","\\times","Multiply"],[")",")","Close bracket"],["1","1","One"],["2","2","Two"],["3","3","Three"],["−","-","Subtract"],[".",".","Decimal point"],["0","0","Zero"],["+","+","Add"],["=","=","Equal to"],["⌫","\\backspace","Delete previous"],["a/b","\\frac{#@}{#?}","Fraction"],["√","\\sqrt{#@}","Square root"],["ⁿ√","\\sqrt[#@]{#?}","Nth root · edit 3"],["x²","^{#?}","Superscript"],["xₙ","_{#?}","Subscript"],["<","\\lt","Less than"],[">","\\gt","Greater than"],["≤","\\leq","Less than or equal"],["≥","\\geq","Greater than or equal"]];
  const keyboard=document.createElement("div");
  keyboard.className="ema-keyboard ema-admin-keyboard";
  keyboard.setAttribute("role","group");
@@ -1675,7 +1675,7 @@ function addLearnerMathKeyboard(mathField){
    event.preventDefault();event.stopPropagation();
    try{mathField.focus({preventScroll:true});}catch(error){mathField.focus();}
    show();
-   try{mathField.insert(latex);}catch(error){console.error("EMA learner keyboard insertion failed",error);}
+   try{if(hint==="Delete previous")mathField.executeCommand("deleteBackward");else mathField.insert(latex);}catch(error){console.error("EMA learner keyboard insertion failed",error);}
   },{passive:false});
   button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
   keyboard.appendChild(button);
