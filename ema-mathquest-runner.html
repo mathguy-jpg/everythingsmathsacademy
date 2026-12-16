@@ -11,7 +11,7 @@
 .obstacle.tree{width:55px;height:78px;border:0;background:transparent;box-shadow:none;font-size:58px;line-height:1}
 .obstacle.log{width:62px;height:30px}
 .obstacle.stone{width:42px;height:36px}
-.fireball{position:absolute;z-index:4;left:110%;bottom:31%;width:76px;height:76px;border-radius:50%;font-size:58px;display:grid;place-items:center;filter:drop-shadow(0 0 12px #ff4b00);animation:fireballCharge .95s cubic-bezier(.2,.7,.2,1) forwards;pointer-events:none}
+.fireball{position:absolute;z-index:4;left:110%;bottom:31%;width:76px;height:76px;border-radius:50%;font-size:58px;display:grid;place-items:center;filter:drop-shadow(0 0 12px #ff4b00);animation:fireballCharge .95s cubic-bezier(.2,.7,.2,1) forwards;pointer-events:none}.fireball[hidden]{display:none}
 .fireball:before{content:'';position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,#fff8 0 13%,#ffb000aa 35%,#ff3d00aa 60%,transparent 72%);z-index:-1;animation:firePulse .18s infinite alternate}
 @keyframes fireballCharge{to{left:calc(16% + 12px);transform:scale(1.25) rotate(360deg)}}
 @keyframes firePulse{to{transform:scale(1.22);opacity:.7}}
@@ -123,8 +123,9 @@ function launchFireball(){
 function counterAttack(){
  const ball=$('fireball');ball.hidden=true;ball.style.animation='none';
  const blast=document.createElement('div');blast.className='blast';blast.textContent='💥🔥';$('arena').appendChild(blast);
- obstacles.forEach(o=>{o.el.style.animation='blastPop .55s ease-out forwards';});
- setTimeout(()=>{removeObstacles();blast.remove()},600);
+ const cleared=obstacles.slice();obstacles=[];
+ cleared.forEach(o=>{o.el.style.animation='blastPop .55s ease-out forwards';});
+ setTimeout(()=>{cleared.forEach(o=>o.el.remove());blast.remove()},600);
 }
 function pauseQuestion(){
  running=false;questionOpen=true;cancelAnimationFrame(raf);
