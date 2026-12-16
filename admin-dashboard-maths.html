@@ -852,7 +852,6 @@ async function loadMarkingQueue(){
     markingQueueFilter="all";await loadMarkingQueue();
    }catch(e){alert("Could not save marking: "+e.message);btn.disabled=false;btn.textContent="Save marks & publish final result";}
   }));
- } 
  }catch(error){host.innerHTML="<div class='pf-error'>Could not load submissions from Supabase: "+escapeHTML(error.message)+"</div>";}
 }
 $("refreshMarkingBtn")?.addEventListener("click",loadMarkingQueue);
