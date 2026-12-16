@@ -666,21 +666,38 @@ $("parentFeedbackList")?.addEventListener("click",async event=>{
 
 
     async function loadDashboard(){
-        await Promise.all([
-            loadStatistics(),
-            loadPendingLearners(),
-            loadAssessments(),
-            loadResources(),
-            loadAnnouncements(),
-            loadLearnerDirectory(),
-            loadParentFeedback()
-        ]);
+        const tasks = [
+            ["statistics", loadStatistics],
+            ["pending approvals", loadPendingLearners],
+            ["assessments", loadAssessments],
+            ["resources", loadResources],
+            ["announcements", loadAnnouncements],
+            ["learner directory", loadLearnerDirectory],
+            ["parent feedback", loadParentFeedback]
+        ];
+
+        const results = await Promise.allSettled(
+            tasks.map(async ([name, task]) => {
+                try {
+                    await task();
+                } catch (error) {
+                    console.error("Physical Sciences dashboard " + name + " failed:", error);
+                    throw error;
+                }
+            })
+        );
+
+        results.forEach((result, index) => {
+            if (result.status === "rejected") {
+                console.error("Dashboard section unavailable:", tasks[index][0], result.reason);
+            }
+        });
     }
 
     // Pending applications are stored in pending_registrations (not profiles).
     // The registration table stores subject_access as one text value.
     async function loadStatistics(){
-        const [learners,pendingRegistrations,assessments,resources]=await Promise.all([
+        const checks = await Promise.allSettled([
             db.from("profiles").select("id",{count:"exact",head:true})
                 .eq("role","learner").eq("status","active").contains("subject_access",[SUBJECT]),
             db.from("pending_registrations").select("id",{count:"exact",head:true})
@@ -689,17 +706,20 @@ $("parentFeedbackList")?.addEventListener("click",async event=>{
             db.from("resources").select("id",{count:"exact",head:true}).eq("subject",SUBJECT)
         ]);
 
-        if(learners.error||pendingRegistrations.error||assessments.error||resources.error){
-            const error=learners.error||pendingRegistrations.error||assessments.error||resources.error;
-            console.error("Physical Sciences dashboard statistics error:",error);
-            $("pendingCount").textContent="!";
-            return;
-        }
+        const targets = ["learnerCount","pendingCount","assessmentCount","resourceCount"];
+        const labels = ["active Physical Sciences learners","pending registrations","Physical Sciences assessments","Physical Sciences resources"];
 
-        $("learnerCount").textContent=learners.count??0;
-        $("pendingCount").textContent=pendingRegistrations.count??0;
-        $("assessmentCount").textContent=assessments.count??0;
-        $("resourceCount").textContent=resources.count??0;
+        checks.forEach((result,index)=>{
+            const target=$(targets[index]);
+            if(result.status==="fulfilled" && !result.value.error){
+                target.textContent=result.value.count??0;
+            }else{
+                const error=result.status==="rejected"?result.reason:result.value.error;
+                target.textContent="!";
+                console.error("Could not load "+labels[index]+":",error);
+                target.title="Could not load this count: "+(error?.message||String(error));
+            }
+        });
     }
 
     async function loadPendingLearners(){
