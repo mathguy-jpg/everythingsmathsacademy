@@ -1320,20 +1320,14 @@ contactForm.addEventListener("submit", async function(event) {
 
     }
 
-    if (!destinationOpened) {
-        formStatus.textContent =
-            "We could not open the selected contact option. Please allow pop-ups and try again.";
-        return;
-    }
-
-    /* KEEP THE EXISTING SUPABASE ENQUIRY AND OPTIONAL MARKETING STORAGE */
+    /* Save the enquiry and consent even if the visitor's email/WhatsApp
+       application is unavailable or the browser blocks the new window. */
 
     if (!supabaseClient) {
 
-        formStatus.style.color = "#16803c";
-        formStatus.textContent = recipient === "Physical Sciences Tutor"
-            ? "WhatsApp is ready with your message pre-filled. Review it and press Send."
-            : "Your email draft is ready for everythingsmaths@gmail.com. Review it and press Send.";
+        formStatus.style.color = "#b45309";
+        formStatus.textContent = "The website could not connect to its database, so your enquiry and email preference were not saved. Please try again. " +
+            (destinationOpened ? "Your selected contact draft is open." : "The selected email/WhatsApp application could not be opened.");
 
         return;
 
@@ -1390,10 +1384,14 @@ contactForm.addEventListener("submit", async function(event) {
 
         }
 
-        formStatus.style.color = "#16803c";
-        formStatus.textContent = recipient === "Physical Sciences Tutor"
-            ? "WhatsApp is ready with your message pre-filled. Your enquiry details have also been recorded. Review it and press Send."
-            : "Your email draft is ready for everythingsmaths@gmail.com. Your enquiry details have also been recorded. Review it and press Send.";
+        formStatus.style.color = destinationOpened ? "#16803c" : "#b45309";
+        formStatus.textContent = "Your enquiry details have been recorded" +
+            (marketingConsent ? " and your email-updates consent has been saved" : "") + "." +
+            (destinationOpened
+                ? (recipient === "Physical Sciences Tutor"
+                    ? " WhatsApp is ready with your message; review it and press Send."
+                    : " Your email draft is ready for everythingsmaths@gmail.com; review it and press Send.")
+                : " However, your selected email/WhatsApp application could not be opened.");
 
         contactForm.reset();
 
