@@ -1629,31 +1629,36 @@ let sharedLearnerKeyboard = null;
 function showLearnerMathKeyboard(mathField){
   if(!mathField)return;
   activeMathField=mathField;
-  mathField.mathVirtualKeyboardPolicy="auto";
-  mathField.setAttribute("math-virtual-keyboard-policy","auto");
-  try{mathField.focus({preventScroll:true});}catch(error){try{mathField.focus();}catch(e){}}
-  // Execute the documented MathLive command directly on the active field.
-  try{mathField.executeCommand("showVirtualKeyboard");}catch(error){}
+
+  // The exam screen hides every direct BODY child except #examMode.
+  // Keep MathLive's keyboard inside #examMode so that CSS cannot hide it.
   const vk=window.mathVirtualKeyboard;
   if(vk){
+    try{vk.container=examMode;}catch(error){}
     try{vk.layouts=["numeric","symbols","alphabetic","greek"];}catch(error){}
+  }
+
+  // Manual policy prevents competing automatic show/hide behaviour.
+  mathField.mathVirtualKeyboardPolicy="manual";
+  mathField.setAttribute("math-virtual-keyboard-policy","manual");
+  try{mathField.focus({preventScroll:true});}catch(error){try{mathField.focus();}catch(e){}}
+
+  // Show from the actual shared MathLive keyboard, now mounted inside the exam.
+  if(vk){
     try{vk.show();}catch(error){}
+  }else{
+    try{mathField.executeCommand("showVirtualKeyboard");}catch(error){}
   }
 }
 
 function connectKeyboardToField(mathField,wrap){
-  mathField.mathVirtualKeyboardPolicy="auto";
-  mathField.setAttribute("math-virtual-keyboard-policy","auto");
+  mathField.mathVirtualKeyboardPolicy="manual";
+  mathField.setAttribute("math-virtual-keyboard-policy","manual");
   mathField.setAttribute("aria-label","Mathematical answer");
-  const reveal=()=>{
-    showLearnerMathKeyboard(mathField);
-    if(window.matchMedia("(max-width: 600px)").matches){
-      requestAnimationFrame(()=>mathField.scrollIntoView({block:"center",behavior:"smooth"}));
-    }
-  };
+  const reveal=()=>showLearnerMathKeyboard(mathField);
   mathField.addEventListener("focus",reveal);
   mathField.addEventListener("focusin",reveal);
-  mathField.addEventListener("pointerdown",()=>{activeMathField=mathField;mathField.mathVirtualKeyboardPolicy="auto";},{passive:true});
+  mathField.addEventListener("pointerdown",()=>{activeMathField=mathField;},{passive:true});
   mathField.addEventListener("click",()=>requestAnimationFrame(()=>showLearnerMathKeyboard(mathField)));
   mathField.addEventListener("input",()=>{
     activeMathField=mathField;
