@@ -960,6 +960,10 @@ math-field.ema-math-field{display:block;min-height:54px;touch-action:manipulatio
 </style>
 <script type="module">
 import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
+
+// Set the explicit CDN font directory before any math-field is created.
+// This avoids the malformed /mathlive@0.109.0//fonts/ URL from the +esm import.
+MathfieldElement.fontsDirectory = "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/fonts/";
 if(!customElements.get("math-field"))customElements.define("math-field",MathfieldElement);
 </script>
 </head>
