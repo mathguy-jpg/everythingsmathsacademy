@@ -997,10 +997,11 @@ math-field.ema-math-field{display:block;min-height:54px;touch-action:manipulatio
 .ema-exam-qwerty-row{display:flex;justify-content:center;gap:3px;width:100%}
 .ema-exam-qwerty .ema-exam-math-key{flex:1 1 0;min-width:0;min-height:31px;height:31px;padding:0 2px;font-size:13px;border-radius:5px}
 .ema-exam-qwerty .ema-exam-math-key.space{flex:5 1 0}
-.ema-exam-math-keys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-height:calc(36vh - 82px);overflow-y:auto;overscroll-behavior:contain;padding:1px}
+.ema-exam-math-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-height:calc(36vh - 82px);overflow-y:auto;overscroll-behavior:contain;padding:1px}
 .ema-exam-math-key{min-width:0;min-height:30px;padding:2px;border:1px solid #d5dfed;border-radius:6px;background:#fff;color:#061b4d;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 2px #00143d12}
+.ema-exam-math-key.is-number{font-size:15px;font-weight:900}
 .ema-exam-math-key:active{background:#e4efff;transform:translateY(1px)}
-@media(max-width:560px){.ema-exam-math-popup{width:calc(100vw - 10px)!important;max-height:38vh;padding:5px;border-radius:10px}.ema-exam-keyboard-mode{min-height:25px;font-size:10px}.ema-exam-qwerty{gap:3px}.ema-exam-qwerty-row{gap:2px}.ema-exam-qwerty .ema-exam-math-key{min-height:29px;height:29px;font-size:12px;padding:0 1px}.ema-exam-math-keys{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:calc(38vh - 76px)}.ema-exam-math-key{min-height:28px;font-size:11px;padding:1px}.ema-exam-math-toggle{width:40px;min-width:40px}}
+@media(max-width:560px){.ema-exam-math-popup{width:calc(100vw - 10px)!important;max-height:38vh;padding:5px;border-radius:10px}.ema-exam-keyboard-mode{min-height:25px;font-size:10px}.ema-exam-qwerty{gap:3px}.ema-exam-qwerty-row{gap:2px}.ema-exam-qwerty .ema-exam-math-key{min-height:29px;height:29px;font-size:12px;padding:0 1px}.ema-exam-math-keys{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;max-height:calc(38vh - 76px)}.ema-exam-math-key{min-height:28px;font-size:11px;padding:1px}.ema-exam-math-key.is-number{font-size:14px}.ema-exam-math-toggle{width:40px;min-width:40px}}
 </style>
 <script type="module">
 import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
@@ -1732,7 +1733,7 @@ function addLearnerMathKeyboard(mathField){
  };
  const makeKey=(label,value,ariaLabel)=>{
   const button=document.createElement("button");
-  button.type="button";button.className="ema-exam-math-key";button.textContent=label;
+  button.type="button";button.className="ema-exam-math-key";if(/^\d$/.test(label))button.classList.add("is-number");button.textContent=label;
   button.setAttribute("aria-label",ariaLabel||label);
   button.addEventListener("pointerdown",event=>{
    event.preventDefault();event.stopPropagation();insert(value);
@@ -1770,8 +1771,11 @@ function addLearnerMathKeyboard(mathField){
  qwerty.appendChild(typingBottom);
 
  const keys=[
-  ["7","7"],["8","8"],["9","9"],["÷","\\div "],["(","("],[")",")"],["4","4"],["5","5"],["6","6"],["×","\\times "],
-  ["1","1"],["2","2"],["3","3"],["−","-"],["+","+"],["=","="],["0","0"],[".","."],[",",","],["⌫","__DELETE__"],
+  // Familiar calculator order: 7–8–9, 4–5–6, 1–2–3, then zero and decimal.
+  ["7","7"],["8","8"],["9","9"],["÷","\\div "],["⌫","__DELETE__"],
+  ["4","4"],["5","5"],["6","6"],["×","\\times "],["(","("],
+  ["1","1"],["2","2"],["3","3"],["−","-"],[")",")"],
+  ["0","0"],[".","."],[",",","],["+","+"],["=","="],
   ["x²","^{2}"],["xⁿ","^{#?}"],["a⁄b","\\frac{#?}{#?}"],["√","\\sqrt{#?}"],["ⁿ√","\\sqrt[#?]{#?}"],["xₙ","_{#?}"],
   ["sin","\\sin\\left(#?\\right)"],["cos","\\cos\\left(#?\\right)"],["tan","\\tan\\left(#?\\right)"],["sin⁻¹","\\arcsin\\left(#?\\right)"],["cos⁻¹","\\arccos\\left(#?\\right)"],["tan⁻¹","\\arctan\\left(#?\\right)"],
   ["log","\\log\\left(#?\\right)"],["ln","\\ln\\left(#?\\right)"],["eˣ","e^{#?}"],["10ˣ","10^{#?}"],["|x|","\\left|#?\\right|"],["!","!"],
