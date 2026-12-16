@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en-ZA"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061b4d"><title>EMA MathQuest | Grade 11 · Stage 04</title>
+<link rel="icon" href="logo.png.png"><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="ema-supabase.js"></script>
+<style>
+:root{--gold:#ffd700;--blue:#168de0;--navy:#061b4d}*{box-sizing:border-box}body{margin:0;background:#03132f;color:#fff;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;overflow-x:hidden}.shell{max-width:950px;margin:auto;padding:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:22px;padding:8px 12px;font-size:12px}.brand{width:44px;height:44px;object-fit:contain}.hud{display:flex;justify-content:space-between;gap:8px;margin:10px 0}.pill{background:#0b3673;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;font-size:12px}.arena{position:relative;height:min(58vh,440px);min-height:300px;touch-action:none;border:2px solid #287fc5;border-radius:20px;overflow:hidden;background:linear-gradient(#08275d 0%,#1261a0 62%,#061b4d 63%,#03132f 100%);box-shadow:0 15px 40px #0008}.stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd700 1px,transparent 1.5px);background-size:73px 67px,113px 97px;background-position:0 0,32px 19px;opacity:.55}.mountain{position:absolute;bottom:36%;width:120%;height:40%;left:-10%;background:#0a3972;clip-path:polygon(0 100%,12% 50%,22% 75%,38% 15%,53% 75%,68% 28%,84% 80%,94% 42%,100% 100%);opacity:.8}.ground{position:absolute;bottom:0;height:37%;width:100%;background:repeating-linear-gradient(90deg,#0a2b61 0 45px,#124a87 46px 49px);border-top:4px solid var(--gold)}.track{position:absolute;bottom:26%;left:0;width:100%;height:5px;background:#55c8ff;box-shadow:0 0 12px #55c8ff}.controls button,.action{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}.runner{position:absolute;left:17%;bottom:27%;width:54px;height:100px;transition:bottom .08s ease-out;z-index:3}.runner .head{position:absolute;top:0;left:15px;width:29px;height:29px;border-radius:50%;background:#b97850;border:2px solid #f3c59d}.runner .hair{position:absolute;top:-3px;left:14px;width:31px;height:13px;border-radius:18px 18px 5px 5px;background:#171a24;z-index:2}.runner .body{position:absolute;top:29px;left:8px;width:42px;height:51px;border-radius:12px 12px 7px 7px;background:linear-gradient(90deg,#0b3673,#168de0);border:2px solid var(--gold)}.runner .body:after{content:'EMA';position:absolute;top:17px;left:7px;color:var(--gold);font-size:9px;font-weight:900}.runner .legs{position:absolute;bottom:0;left:11px;width:34px;height:25px;border-left:8px solid #e9efff;border-right:8px solid #e9efff}.runner.jump{bottom:47%}.runner.double-jump{bottom:63%}.runner.slide{height:55px;transform:rotate(-12deg);transform-origin:left bottom}.runner.slide .head{top:1px;left:26px}.runner.slide .hair{top:-2px;left:25px}.runner.slide .body{top:9px;left:0;width:48px;height:28px}.runner.slide .body:after{top:8px}.runner.slide .legs{bottom:-4px;left:37px;height:12px}.obstacle{position:absolute;bottom:27%;right:-60px;width:34px;height:50px;background:linear-gradient(90deg,#ffb000,#ffdf55);border:3px solid #fff0a0;border-radius:7px 7px 2px 2px;z-index:2;box-shadow:0 0 14px #ffd700}.obstacle.low{height:27px;width:58px;border-radius:18px 18px 4px 4px}
+.obstacle.log,.obstacle.stone{background:transparent;border:0;box-shadow:none;font-size:39px;line-height:1}
+.obstacle.square{width:43px;height:43px;border-radius:5px;background:linear-gradient(135deg,#ffcf65,#a85a16);border:3px solid #ffe7a0;box-shadow:0 0 12px #ffb52e}
+.obstacle.building{width:48px;height:74px;border:3px solid #a9d8ff;border-radius:5px 5px 1px 1px;background:repeating-linear-gradient(90deg,#426b9a 0 9px,#8ac5ed 10px 14px);box-shadow:0 0 12px #54baff}
+.obstacle.tree{width:55px;height:78px;border:0;background:transparent;box-shadow:none;font-size:58px;line-height:1}
+.obstacle.log{width:62px;height:30px}
+.obstacle.stone{width:42px;height:36px}
+.fireball{position:absolute;z-index:4;left:110%;bottom:31%;width:76px;height:76px;border-radius:50%;font-size:58px;display:grid;place-items:center;filter:drop-shadow(0 0 12px #ff4b00);animation:fireballCharge .95s cubic-bezier(.2,.7,.2,1) forwards;pointer-events:none}.fireball[hidden]{display:none}
+.fireball:before{content:'';position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,#fff8 0 13%,#ffb000aa 35%,#ff3d00aa 60%,transparent 72%);z-index:-1;animation:firePulse .18s infinite alternate}
+@keyframes fireballCharge{to{left:calc(16% + 12px);transform:scale(1.25) rotate(360deg)}}
+@keyframes firePulse{to{transform:scale(1.22);opacity:.7}}
+.blast{position:absolute;z-index:6;left:19%;bottom:31%;font-size:58px;pointer-events:none;animation:blastPop .72s ease-out forwards}
+@keyframes blastPop{0%{opacity:1;transform:scale(.25) rotate(0)}55%{opacity:1;transform:scale(1.5) rotate(100deg)}100%{opacity:0;transform:scale(2.3) rotate(180deg)}}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.controls button,.action{border:0;border-radius:14px;padding:15px;background:var(--gold);color:#061b4d;font-size:14px;font-weight:900;touch-action:manipulation}.controls button:nth-child(2){background:#168de0;color:#fff}.controls button:nth-child(3){background:#f4b400;color:#061b4d}.controls button:disabled{opacity:.42;cursor:not-allowed}.hint{text-align:center;color:#c8ddfb;font-size:11px;margin:8px}.overlay{position:absolute;inset:0;z-index:5;background:#03132feF;display:none;align-items:center;justify-content:center;padding:18px;text-align:center}.overlay.show{display:flex}.panel{width:min(440px,100%);background:#0a2e68;border:1px solid var(--gold);border-radius:18px;padding:20px;box-shadow:0 12px 40px #0009}.panel h2{color:var(--gold);margin:0 0 8px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.answers button{padding:13px 8px;border:1px solid #ffffff55;border-radius:10px;background:#14539b;color:white;font-weight:800}.answers button:active{background:var(--gold);color:#061b4d}.panel p{font-size:13px;line-height:1.5}.action{display:inline-block;text-decoration:none;margin-top:10px}.math-content{font-size:18px;line-height:1.8}.math-content .frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.05;margin:0 .12em}.math-content .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}.math-content .frac span:last-child{padding:0 .15em}.timerbar{height:7px;background:#ffffff30;border-radius:9px;overflow:hidden;margin:5px 0 9px}.timerbar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#ffd700)}.progress{height:8px;background:#ffffff30;border-radius:10px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#168de0,#ffd700)}
+.boss-figure{position:absolute;right:12%;bottom:27%;width:130px;height:160px;z-index:2;filter:drop-shadow(0 0 18px #36caff);animation:bossBounce .72s ease-in-out infinite alternate}
+.boss-figure .boss-head{position:absolute;top:0;left:25px;width:82px;height:76px;border-radius:46% 48% 43% 45%;background:linear-gradient(145deg,#61e3ff,#168de0 68%,#0750a5);border:5px solid #ffd700;box-shadow:inset -8px -8px 0 #0a4c91}
+.boss-figure .boss-head:before,.boss-figure .boss-head:after{content:'';position:absolute;top:25px;width:13px;height:17px;background:#fff;border-radius:50%;box-shadow:0 0 7px #fff}
+.boss-figure .boss-head:before{left:15px}.boss-figure .boss-head:after{right:15px}
+.boss-figure .boss-body{position:absolute;top:69px;left:7px;width:116px;height:83px;border-radius:45% 45% 25% 25%;background:linear-gradient(145deg,#168de0,#073b85);border:5px solid #ffd700;box-shadow:inset -8px -7px 0 #062c68}
+.boss-figure .boss-body:after{content:'MATH!';position:absolute;top:29px;left:31px;color:#ffd700;font-weight:1000;letter-spacing:1px;font-size:13px}
+@keyframes bossBounce{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-13px) rotate(3deg)}}
+.boss-health{height:9px;border-radius:10px;background:#ffffff35;overflow:hidden;margin:10px 0}
+.boss-health span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ff4b3e,#ffd700);transition:width .25s}
+.boss-intro{color:#ffdca1;font-size:12px}@media(max-width:520px){.shell{padding:9px}.arena{height:52vh;min-height:290px}.runner{left:14%}.pill{font-size:10px;padding:7px}.controls button{padding:17px 8px}.answers{gap:6px}.answers button{font-size:12px}} 
+.runner .head:after{content:'';position:absolute;right:3px;top:11px;width:5px;height:5px;border-radius:50%;background:#172033;box-shadow:1px 0 0 #fff}.runner .legs{animation:emaRunLegs .22s linear infinite alternate}.runner .body:before{content:'';position:absolute;left:-9px;top:8px;width:12px;height:29px;border-radius:8px;background:#b97850;transform:rotate(18deg)}@keyframes emaRunLegs{from{transform:skewX(-17deg) translateY(-1px)}to{transform:skewX(17deg) translateY(1px)}}.runner{width:66px!important;height:66px!important;left:16%!important;bottom:27%;display:grid;place-items:center;transition:bottom .08s ease-out;}.runner .ball-core{width:62px;height:62px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 29% 23%,#a8edff 0 4%,#4bcaff 13%,#168de0 46%,#06417f 82%);border:3px solid #ffd700;box-shadow:inset -10px -12px 16px #001c4c99,inset 6px 6px 11px #ffffff55,0 7px 15px #00102d99;animation:emaRunnerBallBounce .34s ease-in-out infinite alternate}.runner.female-ball .ball-core{background:radial-gradient(circle at 29% 23%,#ffe0f2 0 4%,#ff9bce 13%,#ed438f 46%,#81184f 82%)}.runner .ball-core:before{content:'';position:absolute;top:13%;left:18%;width:28%;height:12%;border-radius:50%;background:#ffffffa8;filter:blur(2px);transform:rotate(-35deg)}.runner .ball-core:after{content:'EMA';font-size:12px;font-weight:1000;letter-spacing:.5px;color:#ffd700;text-shadow:0 1px 2px #001b49};display:inline-block;transform-origin:center;animation:emaTextSpin .72s linear infinite.runner.female-ball .ball-core:after{color:#fff}.runner.jump{bottom:52%!important}.runner.slide{height:66px!important;transform:none!important}.runner.slide .ball-core{transform:scaleY(.78)}@keyframes emaTextSpin{to{transform:rotate(360deg)}}@keyframes emaRunnerBallBounce{from{transform:translateY(-1px) rotate(-4deg)}to{transform:translateY(2px) rotate(4deg)}} .runner.jump,.runner.double-jump{bottom:calc(27% + var(--jump-rise,0px))!important;transition:none!important;}
+</style></head><body><div class="shell">
+<div class="top"><a class="back" href="ema-mathquest.html">← Stage map</a><img class="brand" src="logo.png.png" alt="EMA"><span id="learner" class="pill">Checking learner…</span></div>
+<div class="hud"><div class="pill">GRADE 11 · STAGE 04 · ANALYTICAL GEOMETRY</div><div class="pill">Score: <b id="score">0</b></div><div class="pill">Correct: <b id="correct">0/5</b></div></div>
+<div class="arena" id="arena"><div class="stars"></div><div class="mountain"></div><div class="ground"></div><div class="track"></div>
+<div class="runner" id="runner"><div class="ball-core"></div></div><div id="fireball" class="fireball" hidden>🔥</div>
+<div class="overlay show" id="intro"><div class="panel"><h2>Ready, Runner?</h2><p>Race through the MathQuest world. Dodge logs, blocks, rocks, buildings and trees. The Math Monster's fire appears briefly before Questions 3 and 5 only. Answer correctly to blast hazards away!</p><button class="action" id="start">START RUN</button></div></div>
+<div class="overlay" id="question"><div class="panel"><h2>Math checkpoint!</h2><p id="questionText" class="math-content"></p><div class="pill" id="questionClock">Time: 25s</div><div class="timerbar"><span id="questionTimerFill"></span></div><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></div></div>
+
+<div class="boss-figure" id="bossFigure" hidden><div class="boss-head"></div><div class="boss-body"></div></div>
+<div class="overlay" id="boss"><div class="panel"><div class="boss-intro">FINAL CHALLENGE · ANALYTICAL GEOMETRY</div><h2>THE BOUNCY MATH MONSTER</h2><p>Defeat the Grade 11 Math Monster with three correct answers on exponents and surds. You have two lives.</p><div class="boss-health"><span id="bossHealth"></span></div><p id="bossHealthText">Boss shield: 3/3 · Your lives: ♥ ♥</p><p id="bossQuestion"></p><div class="answers" id="bossAnswers"></div><p id="bossFeedback" aria-live="polite"></p></div></div>
+<div class="overlay" id="end"><div class="panel"><h2 id="endTitle">Run over!</h2><p id="endText"></p><button class="action" id="restart">TRY AGAIN</button><a class="action" href="ema-mathquest.html">STAGE MAP</a></div></div>
+</div>
+<div class="controls"><button id="jump">⬆ JUMP / DOUBLE</button><button id="slide">⬇ SLIDE</button><button id="skip">⚡ SKIP (1)</button></div><div class="hint">Tap Jump to leap · Tap Slide to duck · Swipe up/down also works. A checkpoint pauses the run for a question.</div>
+<div class="progress"><span id="progress"></span></div><div class="hint" id="status">Complete five Grade 11 checkpoints and defeat the Math Monster to clear Stage 04.</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+try{const selected=localStorage.getItem('emaMathQuestCharacter');if(selected==='female')$('runner').classList.add('female-ball');}catch(e){}const $arena=$('arena');
+let running=false,score=0,correct=0,elapsed=0,last=0,spawnClock=0,raf=0,questionDeadline=0,questionRAF=0;
+let obstacles=[],jumpTimer=0,jumpCount=0,jumpVelocity=0,jumpHeight=0,slideTimer=0,skipUsed=false,questionOpen=false;
+let questionIndex=0,questionDeck=[],bossIndex=0,bossLives=2,bossHealth=3,bossBusy=false,fireballPending=false,fireballEncounter=false,fireballTimer=0;
+const QUESTIONS=[
+ {q:"Find the gradient of the line through A(2; 3) and B(6; 11).",a:["1","2","3","4"],c:1,why:"m = (11 − 3)/(6 − 2) = 8/4 = 2."},
+ {q:"Find the midpoint of A(2; 4) and B(8; 10).",a:["(5; 7)","(6; 6)","(10; 14)","(3; 3)"],c:0,why:"Midpoint = ((2 + 8)/2 ; (4 + 10)/2) = (5; 7)."},
+ {q:"A line has gradient 2 and passes through (1; 3). Find its equation.",a:["y = 2x − 1","y = 2x + 1","y = x + 2","y = −2x + 5"],c:1,why:"Use y − 3 = 2(x − 1), giving y = 2x + 1."},
+ {q:"A line is perpendicular to a line with gradient 3. What is its gradient?",a:["3","−3","1/3","−1/3"],c:3,why:"Perpendicular non-vertical lines have gradients whose product is −1. The gradient is −1/3."},
+ {q:"A line has gradient √3. What is its inclination θ, where 0° ≤ θ < 180°?",a:["30°","45°","60°","120°"],c:2,why:"m = tan θ. Since tan 60° = √3, the inclination is 60°."}
+];
+function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function overlay(id,on){$(id).classList.toggle('show',on)}
+const BOSS_QUESTIONS=[
+ {q:"Find the gradient through (−1; 2) and (3; 10).",a:["1","2","3","4"],c:1,why:"m = (10 − 2)/(3 − (−1)) = 8/4 = 2."},
+ {q:"Which line is parallel to y = −3x + 5?",a:["y = 3x + 1","y = −3x − 2","y = ⅓x + 4","y = −⅓x + 7"],c:1,why:"Parallel lines have equal gradients. Both gradients are −3."},
+ {q:"A line has gradient 1. What is its inclination?",a:["30°","45°","60°","90°"],c:1,why:"tan 45° = 1, so the inclination is 45°."}
+];
+function math(node,value){let s=String(value??'');s=s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g,'<span class="frac"><span>$1</span><span>$2</span></span>');s=s.replace(/(^|[^\w])(-?\d+)\s*\/\s*(\d+)(?![\w])/g,'$1<span class="frac"><span>$2</span><span>$3</span></span>');node.innerHTML=s;if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([node]).catch(()=>{});}
+
+function hud(){ $('score').textContent=score; $('correct').textContent=correct+'/5'; $('progress').style.width=(correct/5*100)+'%'; $('status').textContent=questionOpen?'Answer the checkpoint to continue.':'Reach the next checkpoint and keep moving!';}
+function removeObstacles(){obstacles.forEach(o=>o.el.remove());obstacles=[]}
+function resetRunner(){jumpTimer=0;jumpCount=0;jumpVelocity=0;jumpHeight=0;slideTimer=0;$('runner').style.setProperty('--jump-rise','0px');$('runner').classList.remove('jump','double-jump','slide')}
+function move(kind){
+ if(!running||questionOpen)return;
+ if(kind==='jump'){
+  if(jumpCount>=2)return;
+  jumpCount++;jumpTimer=900;jumpVelocity=jumpCount===1?820:760;slideTimer=0;
+  $('runner').classList.remove('slide');$('runner').classList.add('jump');
+  if(jumpCount===2)$('runner').classList.add('double-jump');
+ }else{
+  slideTimer=850;jumpTimer=0;jumpCount=0;jumpVelocity=0;jumpHeight=0;$('runner').style.setProperty('--jump-rise','0px');
+  $('runner').classList.remove('jump','double-jump');$('runner').classList.add('slide');
+ }
+}
+function spawnObstacle(){
+ const el=document.createElement('div');
+ const kinds=[{name:'log',low:true,emoji:'🪵'},{name:'square',low:false,emoji:''},{name:'stone',low:true,emoji:'🪨'},{name:'building',low:false,emoji:''},{name:'tree',low:false,emoji:'🌳'}];
+ const kind=kinds[Math.floor(Math.random()*kinds.length)];
+ el.className='obstacle '+kind.name+(kind.low?' low':'');
+ if(kind.emoji)el.textContent=kind.emoji;
+ $('arena').appendChild(el);
+ obstacles.push({el,x:$('arena').clientWidth+65,low:kind.low});
+}
+function intersects(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}
+function frame(t){
+ if(!running)return;
+ const dt=Math.min(40,t-last||16);last=t;elapsed+=dt;score=Math.floor(elapsed/100);
+ $('score').textContent=score;
+ spawnClock+=dt;
+ if(spawnClock>1900+Math.random()*500){spawnClock=0;spawnObstacle()}
+ if(jumpTimer>0){jumpTimer-=dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt/1000);jumpVelocity-=1900*dt/1000;$('runner').style.setProperty('--jump-rise',jumpHeight.toFixed(1)+'px');if(jumpTimer<=0||jumpHeight<=0&&jumpVelocity<0){jumpTimer=0;jumpHeight=0;jumpVelocity=0;$('runner').style.setProperty('--jump-rise','0px');$('runner').classList.remove('jump','double-jump');jumpCount=0}}
+ if(slideTimer>0){slideTimer-=dt;if(slideTimer<=0){slideTimer=0;$('runner').classList.remove('slide')}}
+ const runnerRect=$('runner').getBoundingClientRect();
+ for(let i=obstacles.length-1;i>=0;i--){
+  const o=obstacles[i];o.x-=dt*.31;o.el.style.left=o.x+'px';
+  const obstacleRect=o.el.getBoundingClientRect();
+  if(intersects(runnerRect,obstacleRect)){
+   const safe=o.low?slideTimer>0:jumpTimer>0;
+   if(!safe){gameOver('You collided with an energy barrier. Time your jump or slide and try again.');return}
+   o.el.remove();obstacles.splice(i,1);continue;
+  }
+  if(o.x<-90){o.el.remove();obstacles.splice(i,1)}
+ }
+ const checkpoint=questionIndex+1;
+ if(!fireballPending&&(checkpoint===3||checkpoint===5)&&elapsed>=checkpoint*8000-1000){launchFireball();return}
+ if(!fireballPending&&checkpoint!==3&&checkpoint!==5&&elapsed>=checkpoint*8000){pauseQuestion();return}
+ raf=requestAnimationFrame(frame);
+}
+function launchFireball(){
+ if(fireballPending||!running)return;
+ fireballPending=true;fireballEncounter=true;running=false;cancelAnimationFrame(raf);
+ const ball=$('fireball');ball.hidden=false;ball.style.animation='none';void ball.offsetWidth;ball.style.animation='fireballCharge .95s cubic-bezier(.2,.7,.2,1) forwards';
+ fireballTimer=setTimeout(()=>{fireballPending=false;ball.hidden=true;ball.style.animation='none';pauseQuestion()},1000);
+}
+function counterAttack(){
+ if(!fireballEncounter)return;
+ fireballEncounter=false;
+ const ball=$('fireball');ball.hidden=true;ball.style.animation='none';
+ const blast=document.createElement('div');blast.className='blast';blast.textContent='💥🔥';$('arena').appendChild(blast);
+ const cleared=obstacles.slice();obstacles=[];
+ cleared.forEach(o=>{o.el.style.animation='blastPop .55s ease-out forwards';});
+ setTimeout(()=>{cleared.forEach(o=>o.el.remove());blast.remove()},600);
+}
+function pauseQuestion(){
+ running=false;questionOpen=true;cancelAnimationFrame(raf);
+ const item=questionDeck[questionIndex]||questionDeck[questionDeck.length-1];questionIndex++;
+ math($('questionText'),item.q);$('feedback').textContent='';
+ const choices=$('answers');choices.innerHTML='';
+ const options=shuffle(item.a.map((value,index)=>({value,correct:index===item.c})));
+ options.forEach(option=>{
+  const b=document.createElement('button');b.type='button';math(b,option.value);b.classList.add('math-content');
+  b.addEventListener('click',()=>{
+   Array.from(choices.children).forEach(x=>x.disabled=true);
+   if(option.correct){
+    correct++;hud();$('feedback').textContent='Correct! '+item.why;
+    setTimeout(()=>{
+     overlay('question',false);questionOpen=false;counterAttack();
+     if(correct>=5){startBoss();return}
+     resetRunner();running=true;last=0;raf=requestAnimationFrame(frame);
+    },900);
+   }else{
+    $('feedback').textContent='Not quite. '+item.why;
+    setTimeout(()=>gameOver('That answer was incorrect. '+item.why),850);
+   }
+  });
+  choices.appendChild(b);
+ });
+ overlay('question',true);const qsecs=25;questionDeadline=performance.now()+qsecs*1000;const qtick=()=>{if(!questionOpen)return;const left=Math.max(0,(questionDeadline-performance.now())/1000);$('questionClock').textContent='Time: '+left.toFixed(1)+'s';$('questionTimerFill').style.width=(left/qsecs*100)+'%';if(left<=0){gameOver('Time ran out while answering the checkpoint.');return}questionRAF=requestAnimationFrame(qtick)};questionRAF=requestAnimationFrame(qtick);hud();
+}
+function gameOver(msg){
+ running=false;questionOpen=false;fireballPending=false;fireballEncounter=false;clearTimeout(fireballTimer);$('fireball').hidden=true;$('fireball').style.animation='none';cancelAnimationFrame(raf);cancelAnimationFrame(questionRAF);removeObstacles();resetRunner();
+ $('endTitle').textContent='Run over!';$('endText').textContent=msg+' Your stage attempt starts again from the beginning.';
+ overlay('question',false);overlay('end',true);$('restart').textContent='TRY AGAIN';
+}
+function startBoss(){
+ running=false;questionOpen=false;bossIndex=0;bossLives=2;bossHealth=3;bossBusy=false;
+ removeObstacles();resetRunner();$('bossFigure').hidden=false;
+ $('bossHealth').style.width='100%';$('bossHealthText').textContent='Boss shield: 3/3 · Your lives: ♥ ♥';
+ overlay('question',false);overlay('boss',true);showBossQuestion();
+}
+function showBossQuestion(){
+ const item=BOSS_QUESTIONS[bossIndex];if(!item){finish();return}
+ $('bossQuestion').textContent=item.q;$('bossFeedback').textContent='';
+ const choices=$('bossAnswers');choices.innerHTML='';
+ const options=shuffle(item.a.map((value,index)=>({value,correct:index===item.c})));
+ options.forEach(option=>{
+  const b=document.createElement('button');b.type='button';b.textContent=option.value;
+  b.addEventListener('click',()=>{
+   if(bossBusy)return;
+   bossBusy=true;Array.from(choices.children).forEach(x=>x.disabled=true);
+   if(option.correct){
+    bossHealth--;bossIndex++;$('bossHealth').style.width=(bossHealth/3*100)+'%';
+    $('bossHealthText').textContent='Boss shield: '+bossHealth+'/3 · Your lives: '+('♥ '.repeat(bossLives)).trim();
+    $('bossFeedback').textContent='Direct hit! '+item.why;
+    $('bossFigure').style.filter='drop-shadow(0 0 25px #fff) brightness(1.8)';
+    setTimeout(()=>{
+     $('bossFigure').style.filter='drop-shadow(0 0 18px #ff5a36)';
+     if(bossHealth<=0){overlay('boss',false);$('bossFigure').hidden=true;finish();return}
+     bossBusy=false;showBossQuestion();
+    },850);
+   }else{
+    bossLives--;
+    $('bossHealthText').textContent='Boss shield: '+bossHealth+'/3 · Your lives: '+('♥ '.repeat(bossLives)).trim();
+    $('bossFeedback').textContent='The Math Monster bounces your answer back! '+item.why;
+    if(bossLives<=0){setTimeout(()=>{overlay('boss',false);$('bossFigure').hidden=true;gameOver('The Math Monster won this round. Review the rational-number rules and challenge it again.')},900)}
+    else setTimeout(()=>{bossBusy=false;showBossQuestion()},950);
+   }
+  });
+  choices.appendChild(b);
+ });
+}
+function finish(){
+ running=false;questionOpen=false;cancelAnimationFrame(raf);cancelAnimationFrame(questionRAF);removeObstacles();resetRunner();$('bossFigure').hidden=true;
+ $('endTitle').textContent='BOSS DEFEATED!';
+ $('endText').textContent='You defeated the Bouncy Math Monster and cleared Grade 11 Stage 04: ANALYTICAL GEOMETRY. Excellent Mathematics work!';
+ overlay('boss',false);overlay('question',false);overlay('end',true);$('restart').textContent='PLAY AGAIN';
+}
+function start(){
+ overlay('intro',false);overlay('end',false);overlay('question',false);overlay('boss',false);$('bossFigure').hidden=true;
+ score=0;correct=0;elapsed=0;spawnClock=0;questionIndex=0;questionDeck=shuffle(QUESTIONS);bossIndex=0;bossLives=2;bossHealth=3;bossBusy=false;fireballPending=false;fireballEncounter=false;clearTimeout(fireballTimer);$('fireball').hidden=true;$('fireball').style.animation='none';
+ skipUsed=false;$('skip').disabled=false;$('skip').textContent='⚡ SKIP (1)';
+ removeObstacles();resetRunner();hud();running=true;questionOpen=false;last=0;raf=requestAnimationFrame(frame);
+}
+$('start').addEventListener('click',start);
+$('restart').addEventListener('click',()=>location.reload());
+$('jump').addEventListener('click',()=>move('jump'));
+$('slide').addEventListener('click',()=>move('slide'));
+$('skip').addEventListener('click',()=>{
+ if(!running||skipUsed)return;
+ skipUsed=true;removeObstacles();spawnClock=0;$('skip').disabled=true;$('skip').textContent='✓ USED';
+ $('status').textContent='Obstacle wave skipped. The Maths checkpoints still count!';
+});
+let swipeY=0;
+$('arena').addEventListener('touchstart',e=>{swipeY=e.touches[0].clientY},{passive:true});
+$('arena').addEventListener('touchend',e=>{const dy=e.changedTouches[0].clientY-swipeY;if(dy<-18)move('jump');else if(dy>18)move('slide');else move('jump')},{passive:true});$('arena').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+ if(e.code==='ArrowUp'||e.code==='Space'){e.preventDefault();move('jump')}
+ if(e.code==='ArrowDown'){e.preventDefault();move('slide')}
+ if(e.code==='KeyX')$('skip').click();
+});
+async function verify(){
+ try{
+  if(!window.EMA?.requireSession)throw Error('EMA login is unavailable.');
+  const p=await window.EMA.requireSession(['learner']);if(!p)return;
+  const rawSubjects=p.subject_access;
+  const subjects=Array.isArray(rawSubjects)?rawSubjects:(typeof rawSubjects==='string'?rawSubjects.split(','):[]);
+  const hasMath=subjects.some(v=>String(v).trim().toLowerCase()==='mathematics');
+  if(!hasMath)throw Error('This learner profile does not currently include Mathematics access. Please ask the EMA administrator to check the subject access on the profile.');
+  const gradeMatch=String(p.grade??'').match(/\d+/);
+  if(Number(gradeMatch?.[0])!==11)throw Error('This runner is built for Grade 11 learners. Your profile grade is '+(p.grade??'not set')+'.');
+  $('learner').textContent=p.full_name||'EMA Learner';
+ }catch(e){
+  $('learner').textContent='Access check failed';$('start').disabled=true;
+  $('intro').querySelector('p').textContent=e.message+' Please return to your EMA learner account.';
+ }
+}
+verify();hud();
+})();
+</script></body></html>
