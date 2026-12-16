@@ -20,8 +20,10 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const relayUrl = Deno.env.get("EMA_ANNOUNCEMENT_GMAIL_WEB_APP_URL") || Deno.env.get("EMA_GMAIL_WEB_APP_URL");
-    const relaySecret = Deno.env.get("EMA_ANNOUNCEMENT_GMAIL_RELAY_SECRET") || Deno.env.get("EMA_GMAIL_RELAY_SECRET");
+    // Dedicated announcement relay settings keep this mailer isolated from the
+    // existing Supabase authentication-email relay.
+    const relayUrl = Deno.env.get("EMA_ANNOUNCEMENT_GMAIL_WEB_APP_URL");
+    const relaySecret = Deno.env.get("EMA_ANNOUNCEMENT_GMAIL_RELAY_SECRET");
 
     if (!supabaseUrl || !anonKey || !serviceRoleKey || !relayUrl || !relaySecret) {
       return json({ error: "The EMA email service is not fully configured." }, 500);
