@@ -1255,11 +1255,47 @@ if(deleteButton)deleteButton.addEventListener("click",async()=>{
 const isPublished=!!exam.published;
 if(!confirm(`PERMANENTLY DELETE "${exam.title}"?\n\nThis removes the assessment, its questions, every learner submission, marking record and result from Supabase. This cannot be undone.`))return;
 if(isPublished&&!confirm("FINAL CONFIRMATION: Delete this published assessment and clear ALL associated learner data?"))return;
+
+deleteButton.disabled=true;
+const originalLabel=deleteButton.textContent;
+deleteButton.textContent="Verifying administrator...";
+
+try{
+// Refresh the signed-in JWT before the privileged database request.
+const{data:refreshed,error:refreshError}=await db.auth.refreshSession();
+const currentUser=refreshed?.user;
+if(refreshError||!currentUser){
+throw new Error("Your login session could not be refreshed. Please sign out, log in again as an administrator, and retry.");
+}
+if(currentUser.id!==profile.id){
+throw new Error("The active login no longer matches this administrator page. Please sign out and log in again.");
+}
+
+// Confirm that this exact authenticated account still has an active admin profile.
+const{data:adminRecord,error:adminError}=await db.from("profiles")
+.select("id,role,status")
+.eq("id",currentUser.id)
+.eq("role","admin")
+.eq("status","active")
+.maybeSingle();
+
+if(adminError)throw new Error("Could not verify administrator permissions: "+adminError.message);
+if(!adminRecord)throw new Error("This signed-in account is not an active EMA administrator. Please use an authorized admin account.");
+
+deleteButton.textContent="Deleting assessment...";
 const{error}=await db.rpc("ema_admin_delete_assessment",{p_assessment_id:exam.id});
-if(error){alert("Could not delete assessment: "+error.message);return;}
+if(error)throw error;
+
 alert("Assessment and all associated questions, submissions, marks and results have been permanently deleted.");
 await loadDashboard();
 await loadMarkingQueue();
+}catch(error){
+console.error("Assessment deletion failed:",error);
+alert("Could not delete assessment: "+(error?.message||String(error)));
+}finally{
+deleteButton.disabled=false;
+deleteButton.textContent=originalLabel;
+}
 });
 
 const openForm=card.querySelector(".open-form");
