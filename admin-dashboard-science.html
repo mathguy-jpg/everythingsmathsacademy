@@ -549,7 +549,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     $("openCreation").onclick=$("openCreation2").onclick=()=>openModal("creationModal");
     $("openResource").onclick=$("openResource2").onclick=()=>openModal("resourceModal");
-    $("openAnnouncement").onclick=$("openAnnouncement2").onclick=()=>openModal("announcementModal");
+    $("openAnnouncement").onclick=$("openAnnouncement2").onclick=()=>{$("announcementTestOnly").checked=false;openModal("announcementModal");};
 
     $("chooseGoogle").onclick=()=>{closeModal("creationModal");openModal("googleModal")};
     $("chooseBuilder").onclick=()=>{
