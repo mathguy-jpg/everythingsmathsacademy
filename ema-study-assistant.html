@@ -102,7 +102,7 @@ function makeEmaVisual(spec){
   return svg;
 }
 function renderAssistantContent(container,text){
-  const pattern=/```(ema-visual|mermaid)\s*([\s\S]*?)```/gi;
+  const pattern=/\x60\x60\x60(ema-visual|mermaid)\s*([\s\S]*?)\x60\x60\x60/gi;
   let cursor=0,match,diagramNodes=[];
   while((match=pattern.exec(text))!==null){
     if(match.index>cursor)container.appendChild(document.createTextNode(text.slice(cursor,match.index)));
@@ -120,13 +120,6 @@ function renderAssistantContent(container,text){
   }
   if(cursor<text.length)container.appendChild(document.createTextNode(text.slice(cursor)));
   const showFallback=node=>{const note=document.createElement("div");note.className="diagram-fallback";note.textContent="This diagram could not be displayed clearly. The written explanation is still available.";node.replaceWith(note);};
-  if(diagramNodes.length){
-    if(window.mermaid&&typeof window.mermaid.parse==="function"&&typeof window.mermaid.run==="function"){
-      (async()=>{const valid=[];for(const node of diagramNodes){try{await window.mermaid.parse(node.textContent);valid.push(node);}catch(_){showFallback(node);}}if(valid.length){try{await window.mermaid.run({nodes:valid,suppressErrors:true});valid.forEach(node=>{if(!node.querySelector("svg"))showFallback(node);});}catch(_){valid.forEach(showFallback);}}messagesEl.scrollTop=messagesEl.scrollHeight;})();
-    }else diagramNodes.forEach(showFallback);
-  }
-}
-;node.replaceWith(note);};
   if(diagramNodes.length){
     if(window.mermaid&&typeof window.mermaid.parse==="function"&&typeof window.mermaid.run==="function"){
       (async()=>{const valid=[];for(const node of diagramNodes){try{await window.mermaid.parse(node.textContent);valid.push(node);}catch(_){showFallback(node);}}if(valid.length){try{await window.mermaid.run({nodes:valid,suppressErrors:true});valid.forEach(node=>{if(!node.querySelector("svg"))showFallback(node);});}catch(_){valid.forEach(showFallback);}}messagesEl.scrollTop=messagesEl.scrollHeight;})();
