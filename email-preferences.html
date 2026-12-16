@@ -40,7 +40,7 @@ a{color:var(--blue)}.small{text-align:center;font-size:12px;margin-top:20px}
  const button=document.getElementById("savePreference");
  if(!window.EMA||!EMA.db){status.textContent="EMA could not connect. Please refresh and try again.";return;}
  try{
-  const profile=await EMA.requireSession(["learner"]);
+  const profile=await EMA.requireSession(["learner","parent"]);
   if(!profile){status.textContent="Please log in to manage your email preferences.";button.disabled=true;return;}
   const {data,error}=await EMA.db.from("profiles").select("marketing_updates_opt_in").eq("id",profile.id).single();
   if(error)throw error;
@@ -49,7 +49,7 @@ a{color:var(--blue)}.small{text-align:center;font-size:12px;margin-top:20px}
   button.addEventListener("click",async()=>{
    button.disabled=true;button.textContent="Saving...";
    try{
-    const {error:updateError}=await EMA.db.from("profiles").update({marketing_updates_opt_in:checkbox.checked}).eq("id",profile.id);
+    const {error:updateError}=await EMA.db.rpc("ema_update_email_preference",{p_opt_in:checkbox.checked});
     if(updateError)throw updateError;
     status.textContent=checkbox.checked?"You are subscribed to regular EMA email updates.":"You have opted out of regular EMA email updates.";
    }catch(error){status.textContent=error.message||"Could not save your preference.";}
