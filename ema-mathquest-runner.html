@@ -4,7 +4,20 @@
 <meta name="theme-color" content="#061b4d"><title>EMA MathQuest | Stage 01</title>
 <link rel="icon" href="logo.png.png"><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="ema-supabase.js"></script>
 <style>
-:root{--gold:#ffd700;--blue:#168de0;--navy:#061b4d}*{box-sizing:border-box}body{margin:0;background:#03132f;color:#fff;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;overflow-x:hidden}.shell{max-width:950px;margin:auto;padding:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:22px;padding:8px 12px;font-size:12px}.brand{width:44px;height:44px;object-fit:contain}.hud{display:flex;justify-content:space-between;gap:8px;margin:10px 0}.pill{background:#0b3673;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;font-size:12px}.arena{position:relative;height:min(58vh,440px);min-height:300px;touch-action:none;border:2px solid #287fc5;border-radius:20px;overflow:hidden;background:linear-gradient(#08275d 0%,#1261a0 62%,#061b4d 63%,#03132f 100%);box-shadow:0 15px 40px #0008}.stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd700 1px,transparent 1.5px);background-size:73px 67px,113px 97px;background-position:0 0,32px 19px;opacity:.55}.mountain{position:absolute;bottom:36%;width:120%;height:40%;left:-10%;background:#0a3972;clip-path:polygon(0 100%,12% 50%,22% 75%,38% 15%,53% 75%,68% 28%,84% 80%,94% 42%,100% 100%);opacity:.8}.ground{position:absolute;bottom:0;height:37%;width:100%;background:repeating-linear-gradient(90deg,#0a2b61 0 45px,#124a87 46px 49px);border-top:4px solid var(--gold)}.track{position:absolute;bottom:26%;left:0;width:100%;height:5px;background:#55c8ff;box-shadow:0 0 12px #55c8ff}.controls button,.action{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}.runner{position:absolute;left:17%;bottom:27%;width:54px;height:100px;transition:bottom .08s ease-out;z-index:3}.runner .head{position:absolute;top:0;left:15px;width:29px;height:29px;border-radius:50%;background:#b97850;border:2px solid #f3c59d}.runner .hair{position:absolute;top:-3px;left:14px;width:31px;height:13px;border-radius:18px 18px 5px 5px;background:#171a24;z-index:2}.runner .body{position:absolute;top:29px;left:8px;width:42px;height:51px;border-radius:12px 12px 7px 7px;background:linear-gradient(90deg,#0b3673,#168de0);border:2px solid var(--gold)}.runner .body:after{content:'EMA';position:absolute;top:17px;left:7px;color:var(--gold);font-size:9px;font-weight:900}.runner .legs{position:absolute;bottom:0;left:11px;width:34px;height:25px;border-left:8px solid #e9efff;border-right:8px solid #e9efff}.runner.jump{bottom:47%}.runner.double-jump{bottom:63%}.runner.slide{height:55px;transform:rotate(-12deg);transform-origin:left bottom}.runner.slide .head{top:1px;left:26px}.runner.slide .hair{top:-2px;left:25px}.runner.slide .body{top:9px;left:0;width:48px;height:28px}.runner.slide .body:after{top:8px}.runner.slide .legs{bottom:-4px;left:37px;height:12px}.obstacle{position:absolute;bottom:27%;right:-60px;width:34px;height:50px;background:linear-gradient(90deg,#ffb000,#ffdf55);border:3px solid #fff0a0;border-radius:7px 7px 2px 2px;z-index:2;box-shadow:0 0 14px #ffd700}.obstacle.low{height:27px;width:58px;border-radius:18px 18px 4px 4px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.controls button,.action{border:0;border-radius:14px;padding:15px;background:var(--gold);color:#061b4d;font-size:14px;font-weight:900;touch-action:manipulation}.controls button:nth-child(2){background:#168de0;color:#fff}.controls button:nth-child(3){background:#f4b400;color:#061b4d}.controls button:disabled{opacity:.42;cursor:not-allowed}.hint{text-align:center;color:#c8ddfb;font-size:11px;margin:8px}.overlay{position:absolute;inset:0;z-index:5;background:#03132feF;display:none;align-items:center;justify-content:center;padding:18px;text-align:center}.overlay.show{display:flex}.panel{width:min(440px,100%);background:#0a2e68;border:1px solid var(--gold);border-radius:18px;padding:20px;box-shadow:0 12px 40px #0009}.panel h2{color:var(--gold);margin:0 0 8px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.answers button{padding:13px 8px;border:1px solid #ffffff55;border-radius:10px;background:#14539b;color:white;font-weight:800}.answers button:active{background:var(--gold);color:#061b4d}.panel p{font-size:13px;line-height:1.5}.action{display:inline-block;text-decoration:none;margin-top:10px}.math-content{font-size:18px;line-height:1.8}.math-content .frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.05;margin:0 .12em}.math-content .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}.math-content .frac span:last-child{padding:0 .15em}.timerbar{height:7px;background:#ffffff30;border-radius:9px;overflow:hidden;margin:5px 0 9px}.timerbar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#ffd700)}.progress{height:8px;background:#ffffff30;border-radius:10px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#168de0,#ffd700)}
+:root{--gold:#ffd700;--blue:#168de0;--navy:#061b4d}*{box-sizing:border-box}body{margin:0;background:#03132f;color:#fff;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;overflow-x:hidden}.shell{max-width:950px;margin:auto;padding:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:22px;padding:8px 12px;font-size:12px}.brand{width:44px;height:44px;object-fit:contain}.hud{display:flex;justify-content:space-between;gap:8px;margin:10px 0}.pill{background:#0b3673;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;font-size:12px}.arena{position:relative;height:min(58vh,440px);min-height:300px;touch-action:none;border:2px solid #287fc5;border-radius:20px;overflow:hidden;background:linear-gradient(#08275d 0%,#1261a0 62%,#061b4d 63%,#03132f 100%);box-shadow:0 15px 40px #0008}.stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd700 1px,transparent 1.5px);background-size:73px 67px,113px 97px;background-position:0 0,32px 19px;opacity:.55}.mountain{position:absolute;bottom:36%;width:120%;height:40%;left:-10%;background:#0a3972;clip-path:polygon(0 100%,12% 50%,22% 75%,38% 15%,53% 75%,68% 28%,84% 80%,94% 42%,100% 100%);opacity:.8}.ground{position:absolute;bottom:0;height:37%;width:100%;background:repeating-linear-gradient(90deg,#0a2b61 0 45px,#124a87 46px 49px);border-top:4px solid var(--gold)}.track{position:absolute;bottom:26%;left:0;width:100%;height:5px;background:#55c8ff;box-shadow:0 0 12px #55c8ff}.controls button,.action{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}.runner{position:absolute;left:17%;bottom:27%;width:54px;height:100px;transition:bottom .08s ease-out;z-index:3}.runner .head{position:absolute;top:0;left:15px;width:29px;height:29px;border-radius:50%;background:#b97850;border:2px solid #f3c59d}.runner .hair{position:absolute;top:-3px;left:14px;width:31px;height:13px;border-radius:18px 18px 5px 5px;background:#171a24;z-index:2}.runner .body{position:absolute;top:29px;left:8px;width:42px;height:51px;border-radius:12px 12px 7px 7px;background:linear-gradient(90deg,#0b3673,#168de0);border:2px solid var(--gold)}.runner .body:after{content:'EMA';position:absolute;top:17px;left:7px;color:var(--gold);font-size:9px;font-weight:900}.runner .legs{position:absolute;bottom:0;left:11px;width:34px;height:25px;border-left:8px solid #e9efff;border-right:8px solid #e9efff}.runner.jump{bottom:47%}.runner.double-jump{bottom:63%}.runner.slide{height:55px;transform:rotate(-12deg);transform-origin:left bottom}.runner.slide .head{top:1px;left:26px}.runner.slide .hair{top:-2px;left:25px}.runner.slide .body{top:9px;left:0;width:48px;height:28px}.runner.slide .body:after{top:8px}.runner.slide .legs{bottom:-4px;left:37px;height:12px}.obstacle{position:absolute;bottom:27%;right:-60px;width:34px;height:50px;background:linear-gradient(90deg,#ffb000,#ffdf55);border:3px solid #fff0a0;border-radius:7px 7px 2px 2px;z-index:2;box-shadow:0 0 14px #ffd700}.obstacle.low{height:27px;width:58px;border-radius:18px 18px 4px 4px}
+.obstacle.log,.obstacle.stone{background:transparent;border:0;box-shadow:none;font-size:39px;line-height:1}
+.obstacle.square{width:43px;height:43px;border-radius:5px;background:linear-gradient(135deg,#ffcf65,#a85a16);border:3px solid #ffe7a0;box-shadow:0 0 12px #ffb52e}
+.obstacle.building{width:48px;height:74px;border:3px solid #a9d8ff;border-radius:5px 5px 1px 1px;background:repeating-linear-gradient(90deg,#426b9a 0 9px,#8ac5ed 10px 14px);box-shadow:0 0 12px #54baff}
+.obstacle.tree{width:55px;height:78px;border:0;background:transparent;box-shadow:none;font-size:58px;line-height:1}
+.obstacle.log{width:62px;height:30px}
+.obstacle.stone{width:42px;height:36px}
+.fireball{position:absolute;z-index:4;left:110%;bottom:31%;width:76px;height:76px;border-radius:50%;font-size:58px;display:grid;place-items:center;filter:drop-shadow(0 0 12px #ff4b00);animation:fireballCharge .95s cubic-bezier(.2,.7,.2,1) forwards;pointer-events:none}
+.fireball:before{content:'';position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,#fff8 0 13%,#ffb000aa 35%,#ff3d00aa 60%,transparent 72%);z-index:-1;animation:firePulse .18s infinite alternate}
+@keyframes fireballCharge{to{left:calc(16% + 12px);transform:scale(1.25) rotate(360deg)}}
+@keyframes firePulse{to{transform:scale(1.22);opacity:.7}}
+.blast{position:absolute;z-index:6;left:19%;bottom:31%;font-size:58px;pointer-events:none;animation:blastPop .72s ease-out forwards}
+@keyframes blastPop{0%{opacity:1;transform:scale(.25) rotate(0)}55%{opacity:1;transform:scale(1.5) rotate(100deg)}100%{opacity:0;transform:scale(2.3) rotate(180deg)}}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.controls button,.action{border:0;border-radius:14px;padding:15px;background:var(--gold);color:#061b4d;font-size:14px;font-weight:900;touch-action:manipulation}.controls button:nth-child(2){background:#168de0;color:#fff}.controls button:nth-child(3){background:#f4b400;color:#061b4d}.controls button:disabled{opacity:.42;cursor:not-allowed}.hint{text-align:center;color:#c8ddfb;font-size:11px;margin:8px}.overlay{position:absolute;inset:0;z-index:5;background:#03132feF;display:none;align-items:center;justify-content:center;padding:18px;text-align:center}.overlay.show{display:flex}.panel{width:min(440px,100%);background:#0a2e68;border:1px solid var(--gold);border-radius:18px;padding:20px;box-shadow:0 12px 40px #0009}.panel h2{color:var(--gold);margin:0 0 8px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.answers button{padding:13px 8px;border:1px solid #ffffff55;border-radius:10px;background:#14539b;color:white;font-weight:800}.answers button:active{background:var(--gold);color:#061b4d}.panel p{font-size:13px;line-height:1.5}.action{display:inline-block;text-decoration:none;margin-top:10px}.math-content{font-size:18px;line-height:1.8}.math-content .frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.05;margin:0 .12em}.math-content .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}.math-content .frac span:last-child{padding:0 .15em}.timerbar{height:7px;background:#ffffff30;border-radius:9px;overflow:hidden;margin:5px 0 9px}.timerbar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#ffd700)}.progress{height:8px;background:#ffffff30;border-radius:10px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#168de0,#ffd700)}
 .boss-figure{position:absolute;right:12%;bottom:27%;width:130px;height:160px;z-index:2;filter:drop-shadow(0 0 18px #36caff);animation:bossBounce .72s ease-in-out infinite alternate}
 .boss-figure .boss-head{position:absolute;top:0;left:25px;width:82px;height:76px;border-radius:46% 48% 43% 45%;background:linear-gradient(145deg,#61e3ff,#168de0 68%,#0750a5);border:5px solid #ffd700;box-shadow:inset -8px -8px 0 #0a4c91}
 .boss-figure .boss-head:before,.boss-figure .boss-head:after{content:'';position:absolute;top:25px;width:13px;height:17px;background:#fff;border-radius:50%;box-shadow:0 0 7px #fff}
@@ -20,8 +33,8 @@
 <div class="top"><a class="back" href="ema-mathquest.html">← Stage map</a><img class="brand" src="logo.png.png" alt="EMA"><span id="learner" class="pill">Checking learner…</span></div>
 <div class="hud"><div class="pill">STAGE 01 · RATIONAL NUMBERS</div><div class="pill">Score: <b id="score">0</b></div><div class="pill">Correct: <b id="correct">0/3</b></div></div>
 <div class="arena" id="arena"><div class="stars"></div><div class="mountain"></div><div class="ground"></div><div class="track"></div>
-<div class="runner" id="runner"><div class="ball-core"></div></div>
-<div class="overlay show" id="intro"><div class="panel"><h2>Ready, Runner?</h2><p>Race through the MathQuest world. Jump over tall barriers, slide under low barriers and answer three Mathematics checkpoints to finish this stage.</p><button class="action" id="start">START RUN</button></div></div>
+<div class="runner" id="runner"><div class="ball-core"></div></div><div id="fireball" class="fireball" hidden>🔥</div>
+<div class="overlay show" id="intro"><div class="panel"><h2>Ready, Runner?</h2><p>Race through the MathQuest world. Dodge logs, blocks, rocks, buildings and trees. A fireball warns you one second before each of five Mathematics checkpoints. Answer correctly to blast the hazards away!</p><button class="action" id="start">START RUN</button></div></div>
 <div class="overlay" id="question"><div class="panel"><h2>Math checkpoint!</h2><p id="questionText" class="math-content"></p><div class="pill" id="questionClock">Time: 25s</div><div class="timerbar"><span id="questionTimerFill"></span></div><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></div></div>
 
 <div class="boss-figure" id="bossFigure" hidden><div class="boss-head"></div><div class="boss-body"></div></div>
@@ -29,7 +42,7 @@
 <div class="overlay" id="end"><div class="panel"><h2 id="endTitle">Run over!</h2><p id="endText"></p><button class="action" id="restart">TRY AGAIN</button><a class="action" href="ema-mathquest.html">STAGE MAP</a></div></div>
 </div>
 <div class="controls"><button id="jump">⬆ JUMP / DOUBLE</button><button id="slide">⬇ SLIDE</button><button id="skip">⚡ SKIP (1)</button></div><div class="hint">Tap Jump to leap · Tap Slide to duck · Swipe up/down also works. A checkpoint pauses the run for a question.</div>
-<div class="progress"><span id="progress"></span></div><div class="hint" id="status">Complete 3 checkpoints to clear Stage 01.</div>
+<div class="progress"><span id="progress"></span></div><div class="hint" id="status">Complete 5 checkpoints and defeat the Math Monster to clear Stage 01.</div>
 </div>
 <script>
 (()=>{
@@ -37,14 +50,13 @@ const $=id=>document.getElementById(id);
 try{const selected=localStorage.getItem('emaMathQuestCharacter');if(selected==='female')$('runner').classList.add('female-ball');}catch(e){}const $arena=$('arena');
 let running=false,score=0,correct=0,elapsed=0,last=0,spawnClock=0,raf=0,questionDeadline=0,questionRAF=0;
 let obstacles=[],jumpTimer=0,jumpCount=0,jumpVelocity=0,jumpHeight=0,slideTimer=0,skipUsed=false,questionOpen=false;
-let questionIndex=0,questionDeck=[],bossIndex=0,bossLives=2,bossHealth=3,bossBusy=false;
+let questionIndex=0,questionDeck=[],bossIndex=0,bossLives=2,bossHealth=3,bossBusy=false,fireballPending=false,fireballTimer=0;
 const QUESTIONS=[
- {q:'Which of these numbers is rational?',a:['√2','π','3/4','√5'],c:2,why:'A rational number can be written as a fraction of two integers.'},
- {q:'Which fraction is equivalent to 0.5?',a:['1/4','1/2','2/3','3/4'],c:1,why:'0.5 = 5/10 = 1/2.'},
- {q:'Which number is an integer?',a:['2.7','−4','1/3','√3'],c:1,why:'Integers include negative whole numbers, zero and positive whole numbers.'},
- {q:'Which fraction is greater than 1?',a:['2/5','5/8','7/4','3/4'],c:2,why:'7 divided by 4 is 1.75, which is greater than 1.'},
- {q:'What is the reciprocal of 3/5?',a:['3/5','−3/5','5/3','1/5'],c:2,why:'Swap the numerator and denominator to get 5/3.'},
- {q:'Which value is equal to −0.25?',a:['−1/2','−1/4','1/4','1/2'],c:1,why:'−0.25 is −25/100, which simplifies to −1/4.'}
+ {q:'Is π/3 rational or irrational?',a:['Rational','Irrational','An integer','A natural number'],c:1,why:'π is irrational, and dividing it by 3 (a non-zero rational number) keeps it irrational.'},
+ {q:'Is ∛27 rational or irrational?',a:['Irrational','Rational','Neither','Not a real number'],c:1,why:'∛27 = 3, which is an integer and therefore rational.'},
+ {q:'Is √20 rational or irrational?',a:['Rational','Irrational','An integer','A whole number'],c:1,why:'√20 = 2√5, which cannot be written as a ratio of integers.'},
+ {q:'What type of number is −0/7?',a:['Irrational','Rational','Undefined','Not real'],c:1,why:'−0/7 = 0. Zero is rational because it can be written as 0/1.'},
+ {q:'Is 0.454545… (recurring) rational or irrational?',a:['Irrational','Rational','An integer','A natural number'],c:1,why:'A recurring decimal is rational. 0.454545… = 5/11.'}
 ];
 function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function overlay(id,on){$(id).classList.toggle('show',on)}
@@ -55,7 +67,7 @@ const BOSS_QUESTIONS=[
 ];
 function math(node,value){let s=String(value??'');s=s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g,'<span class="frac"><span>$1</span><span>$2</span></span>');s=s.replace(/(^|[^\w])(-?\d+)\s*\/\s*(\d+)(?![\w])/g,'$1<span class="frac"><span>$2</span><span>$3</span></span>');node.innerHTML=s;if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([node]).catch(()=>{});}
 
-function hud(){ $('score').textContent=score; $('correct').textContent=correct+'/3'; $('progress').style.width=(correct/3*100)+'%'; $('status').textContent=questionOpen?'Answer the checkpoint to continue.':'Reach the next checkpoint and keep moving!';}
+function hud(){ $('score').textContent=score; $('correct').textContent=correct+'/5'; $('progress').style.width=(correct/5*100)+'%'; $('status').textContent=questionOpen?'Answer the checkpoint to continue.':'Reach the next checkpoint and keep moving!';}
 function removeObstacles(){obstacles.forEach(o=>o.el.remove());obstacles=[]}
 function resetRunner(){jumpTimer=0;jumpCount=0;jumpVelocity=0;jumpHeight=0;slideTimer=0;$('runner').style.setProperty('--jump-rise','0px');$('runner').classList.remove('jump','double-jump','slide')}
 function move(kind){
@@ -72,10 +84,12 @@ function move(kind){
 }
 function spawnObstacle(){
  const el=document.createElement('div');
- const low=Math.random()>.48;
- el.className='obstacle'+(low?' low':'');
+ const kinds=[{name:'log',low:true,emoji:'🪵'},{name:'square',low:false,emoji:''},{name:'stone',low:true,emoji:'🪨'},{name:'building',low:false,emoji:''},{name:'tree',low:false,emoji:'🌳'}];
+ const kind=kinds[Math.floor(Math.random()*kinds.length)];
+ el.className='obstacle '+kind.name+(kind.low?' low':'');
+ if(kind.emoji)el.textContent=kind.emoji;
  $('arena').appendChild(el);
- obstacles.push({el,x:$('arena').clientWidth+55,low});
+ obstacles.push({el,x:$('arena').clientWidth+65,low:kind.low});
 }
 function intersects(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}
 function frame(t){
@@ -97,9 +111,20 @@ function frame(t){
   }
   if(o.x<-90){o.el.remove();obstacles.splice(i,1)}
  }
- const checkpoint=Math.floor(elapsed/8000);
- if(checkpoint>questionIndex&&questionIndex<3){pauseQuestion();return}
+ if(questionIndex<5&&!fireballPending&&elapsed>=(questionIndex+1)*8000-1000){launchFireball();return}
  raf=requestAnimationFrame(frame);
+}
+function launchFireball(){
+ if(fireballPending||!running)return;
+ fireballPending=true;running=false;cancelAnimationFrame(raf);
+ const ball=$('fireball');ball.hidden=false;ball.style.animation='none';void ball.offsetWidth;ball.style.animation='fireballCharge .95s cubic-bezier(.2,.7,.2,1) forwards';
+ fireballTimer=setTimeout(()=>{fireballPending=false;pauseQuestion()},1000);
+}
+function counterAttack(){
+ const ball=$('fireball');ball.hidden=true;ball.style.animation='none';
+ const blast=document.createElement('div');blast.className='blast';blast.textContent='💥🔥';$('arena').appendChild(blast);
+ obstacles.forEach(o=>{o.el.style.animation='blastPop .55s ease-out forwards';});
+ setTimeout(()=>{removeObstacles();blast.remove()},600);
 }
 function pauseQuestion(){
  running=false;questionOpen=true;cancelAnimationFrame(raf);
@@ -114,8 +139,8 @@ function pauseQuestion(){
    if(option.correct){
     correct++;hud();$('feedback').textContent='Correct! '+item.why;
     setTimeout(()=>{
-     overlay('question',false);questionOpen=false;
-     if(correct>=3){startBoss();return}
+     overlay('question',false);questionOpen=false;counterAttack();
+     if(correct>=5){startBoss();return}
      resetRunner();running=true;last=0;raf=requestAnimationFrame(frame);
     },900);
    }else{
@@ -177,7 +202,7 @@ function finish(){
 }
 function start(){
  overlay('intro',false);overlay('end',false);overlay('question',false);overlay('boss',false);$('bossFigure').hidden=true;
- score=0;correct=0;elapsed=0;spawnClock=0;questionIndex=0;questionDeck=shuffle(QUESTIONS);bossIndex=0;bossLives=2;bossHealth=3;bossBusy=false;
+ score=0;correct=0;elapsed=0;spawnClock=0;questionIndex=0;questionDeck=shuffle(QUESTIONS);bossIndex=0;bossLives=2;bossHealth=3;bossBusy=false;fireballPending=false;clearTimeout(fireballTimer);$('fireball').hidden=true;
  skipUsed=false;$('skip').disabled=false;$('skip').textContent='⚡ SKIP (1)';
  removeObstacles();resetRunner();hud();running=true;questionOpen=false;last=0;raf=requestAnimationFrame(frame);
 }
