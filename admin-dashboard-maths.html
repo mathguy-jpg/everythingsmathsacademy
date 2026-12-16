@@ -2588,7 +2588,7 @@ button.disabled=true;
 button.textContent="Publishing...";
 try{
 const{data:announcement,error}=await db.from("announcements").insert({
-title,body,subject:"Mathematics",grade:gradeValue?Number(gradeValue):null,created_by:profile.id
+title,body,subject:"Mathematics",grade:audience==="members"&&gradeValue?Number(gradeValue):null,created_by:profile.id
 }).select("id").single();
 if(error)throw error;
 if(sendEmail){
