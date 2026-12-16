@@ -50,7 +50,7 @@ const $=id=>document.getElementById(id);
 try{const selected=localStorage.getItem('emaMathQuestCharacter');if(selected==='female')$('runner').classList.add('female-ball');}catch(e){}const $arena=$('arena');
 let running=false,score=0,correct=0,elapsed=0,last=0,spawnClock=0,raf=0,questionDeadline=0,questionRAF=0;
 let obstacles=[],jumpTimer=0,jumpCount=0,jumpVelocity=0,jumpHeight=0,slideTimer=0,skipUsed=false,questionOpen=false;
-let questionIndex=0,questionDeck=[],bossIndex=0,bossLives=2,bossHealth=3,bossBusy=false,fireballPending=false,fireballTimer=0;
+let questionIndex=0,questionDeck=[],bossIndex=0,bossLives=2,bossHealth=3,bossBusy=false,fireballPending=false,fireballEncounter=false,fireballTimer=0;
 const QUESTIONS=[
  {q:'Is π/3 rational or irrational?',a:['Rational','Irrational','An integer','A natural number'],c:1,why:'π is irrational, and dividing it by 3 (a non-zero rational number) keeps it irrational.'},
  {q:'Is ∛27 rational or irrational?',a:['Irrational','Rational','Neither','Not a real number'],c:1,why:'∛27 = 3, which is an integer and therefore rational.'},
@@ -111,16 +111,18 @@ function frame(t){
   }
   if(o.x<-90){o.el.remove();obstacles.splice(i,1)}
  }
- if(questionIndex===4&&!fireballPending&&elapsed>=5*8000-1000){launchFireball();return}
+ if(!fireballPending&&((questionIndex===2&&elapsed>=3*8000-1000)||(questionIndex===4&&elapsed>=5*8000-1000))){launchFireball();return}
  raf=requestAnimationFrame(frame);
 }
 function launchFireball(){
  if(fireballPending||!running)return;
- fireballPending=true;running=false;cancelAnimationFrame(raf);
+ fireballPending=true;fireballEncounter=true;running=false;cancelAnimationFrame(raf);
  const ball=$('fireball');ball.hidden=false;ball.style.animation='none';void ball.offsetWidth;ball.style.animation='fireballCharge .95s cubic-bezier(.2,.7,.2,1) forwards';
- fireballTimer=setTimeout(()=>{fireballPending=false;pauseQuestion()},1000);
+ fireballTimer=setTimeout(()=>{fireballPending=false;ball.hidden=true;ball.style.animation='none';pauseQuestion()},1000);
 }
 function counterAttack(){
+ if(!fireballEncounter)return;
+ fireballEncounter=false;
  const ball=$('fireball');ball.hidden=true;ball.style.animation='none';
  const blast=document.createElement('div');blast.className='blast';blast.textContent='💥🔥';$('arena').appendChild(blast);
  const cleared=obstacles.slice();obstacles=[];
@@ -154,7 +156,7 @@ function pauseQuestion(){
  overlay('question',true);const qsecs=25;questionDeadline=performance.now()+qsecs*1000;const qtick=()=>{if(!questionOpen)return;const left=Math.max(0,(questionDeadline-performance.now())/1000);$('questionClock').textContent='Time: '+left.toFixed(1)+'s';$('questionTimerFill').style.width=(left/qsecs*100)+'%';if(left<=0){gameOver('Time ran out while answering the checkpoint.');return}questionRAF=requestAnimationFrame(qtick)};questionRAF=requestAnimationFrame(qtick);hud();
 }
 function gameOver(msg){
- running=false;questionOpen=false;cancelAnimationFrame(raf);cancelAnimationFrame(questionRAF);removeObstacles();resetRunner();
+ running=false;questionOpen=false;fireballPending=false;fireballEncounter=false;clearTimeout(fireballTimer);$('fireball').hidden=true;$('fireball').style.animation='none';cancelAnimationFrame(raf);cancelAnimationFrame(questionRAF);removeObstacles();resetRunner();
  $('endTitle').textContent='Run over!';$('endText').textContent=msg+' Your stage attempt starts again from the beginning.';
  overlay('question',false);overlay('end',true);$('restart').textContent='TRY AGAIN';
 }
@@ -203,7 +205,7 @@ function finish(){
 }
 function start(){
  overlay('intro',false);overlay('end',false);overlay('question',false);overlay('boss',false);$('bossFigure').hidden=true;
- score=0;correct=0;elapsed=0;spawnClock=0;questionIndex=0;questionDeck=shuffle(QUESTIONS);bossIndex=0;bossLives=2;bossHealth=3;bossBusy=false;fireballPending=false;clearTimeout(fireballTimer);$('fireball').hidden=true;
+ score=0;correct=0;elapsed=0;spawnClock=0;questionIndex=0;questionDeck=shuffle(QUESTIONS);bossIndex=0;bossLives=2;bossHealth=3;bossBusy=false;fireballPending=false;fireballEncounter=false;clearTimeout(fireballTimer);$('fireball').hidden=true;$('fireball').style.animation='none';
  skipUsed=false;$('skip').disabled=false;$('skip').textContent='⚡ SKIP (1)';
  removeObstacles();resetRunner();hud();running=true;questionOpen=false;last=0;raf=requestAnimationFrame(frame);
 }
