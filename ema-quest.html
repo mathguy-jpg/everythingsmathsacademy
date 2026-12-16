@@ -72,7 +72,7 @@ h1{font-size:clamp(30px,5vw,56px);line-height:1.05;margin:8px 0 12px;text-shadow
    byId("mathButton").disabled = !hasMaths; byId("scienceButton").disabled = !hasScience;
    if (!hasMaths && !hasScience) setMessage("No active subject access was found. Please contact EMA administration.");
    else setMessage("Welcome to the EMA Quest Worlds. Choose an available subject.");
-   byId("mathButton").addEventListener("click", () => { if (hasMaths) setMessage("EMA MathQuest is being built. Your account is recognised; the playable Grade " + (grade || 10) + " adventure is the next development stage."); });
+   byId("mathButton").addEventListener("click", () => { if (hasMaths) window.location.href = "ema-mathquest.html"; });
    byId("scienceButton").addEventListener("click", () => { if (hasScience) setMessage("EMA ScienceQuest is being built. Your account is recognised; the playable science adventure will follow."); });
   } catch (error) { console.error("EMA Quest entrance error:", error); setMessage("We could not verify your learner account. Please refresh or sign in again."); }
  }
