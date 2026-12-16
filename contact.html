@@ -1107,6 +1107,7 @@ nav a:hover {
 <!-- SUPABASE -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 
 <script>
 
@@ -1114,9 +1115,9 @@ nav a:hover {
    CONFIGURATION
 ========================================= */
 
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_URL = window.EMA_CONFIG?.SUPABASE_URL || "";
 
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_ANON_KEY = window.EMA_CONFIG?.SUPABASE_ANON_KEY || "";
 
 /* WhatsApp numbers in international format.
    Digits only, without + or spaces. */
@@ -1362,14 +1363,14 @@ contactForm.addEventListener("submit", async function(event) {
             const { error: subscriberError } =
                 await supabaseClient
                 .from("ema_email_subscribers")
-                .insert([{
+                .insert({
                     full_name: fullName,
-                    email: email,
+                    email: email.toLowerCase(),
                     source: "website_contact_form",
                     consent: true,
                     consent_at: new Date().toISOString(),
                     status: "subscribed"
-                }]);
+                });
 
             if (subscriberError) {
 
