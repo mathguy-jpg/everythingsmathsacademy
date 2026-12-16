@@ -146,10 +146,21 @@ button.primary:disabled{opacity:.45;cursor:not-allowed}
   document.getElementById("mapPreview").classList.remove("show");
   document.getElementById("grade11Preview").style.display = "none";
   const grade12Map=document.getElementById("grade12Preview");if(grade12Map)grade12Map.style.display="none";
+  if (learnerGrade === 12) {
+   const grade12Map = document.getElementById("grade12Preview");
+   if (!grade12Map) {
+    notice.textContent = "The Grade 12 stage map could not be loaded. Please refresh the page.";
+    return;
+   }
+   grade12Map.style.display = "block";
+   loadGrade12Progress();
+   notice.textContent = "Your Grade 12 Term 1 route is ready. Stage 01 is available to play.";
+   grade12Map.scrollIntoView({behavior:"smooth", block:"nearest"});
+   return;
+  }
   const target = document.getElementById("grade" + learnerGrade + "Preview");
   if (target) {
    target.style.display = "block";
-   if(learnerGrade===12)loadGrade12Progress();
    target.scrollIntoView({behavior:"smooth", block:"nearest"});
   } else if (learnerGrade === 10) {
    const map = document.getElementById("mapPreview");
