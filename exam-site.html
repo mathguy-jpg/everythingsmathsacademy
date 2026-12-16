@@ -1763,12 +1763,6 @@ function addLearnerMathKeyboard(mathField){
  typingBottom.append(
   makeKey("⌫","__DELETE__","Backspace"),
   makeKey("?","?","Question mark"),
-  makeKey("SPACE"," ","Space").classList.add("space")||makeKey("SPACE"," ","Space")
- );
- // Replace the temporary spacebar expression with a single wide space key.
- typingBottom.replaceChildren(
-  makeKey("⌫","__DELETE__","Backspace"),
-  makeKey("?","?","Question mark"),
   makeKey("SPACE"," ","Space")
  );
  typingBottom.lastElementChild.classList.add("space");
