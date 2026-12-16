@@ -943,6 +943,13 @@ footer strong { color:var(--gold); }
 
 /* EMA formal examination cover page */
 .ema-exam-cover{max-width:820px;margin:18px auto 30px;padding:clamp(18px,4vw,42px);background:#fff;border:2px solid #173c78;box-shadow:0 12px 34px #001f6630;color:#17243b;font-family:Arial,sans-serif}.ema-cover-topline{text-align:center;font-size:12px;font-weight:900;letter-spacing:2px;color:#173c78}.ema-cover-logo{display:block;width:112px;height:112px;object-fit:contain;margin:14px auto}.ema-cover-rule{height:4px;background:#d7aa28;margin:12px 0 22px}.ema-cover-kicker{text-align:center;font-size:12px;font-weight:900;letter-spacing:3px;color:#53627a}.ema-exam-cover h1{text-align:center;font-size:clamp(22px,4vw,32px);margin:8px 0;color:#102d62}.ema-exam-cover h2{text-align:center;font-size:16px;letter-spacing:1px;margin:8px 0 24px;color:#183d7b}.ema-cover-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #9aa9bf;margin:20px 0}.ema-cover-meta div{padding:12px 8px;text-align:center;border-right:1px solid #cbd5e1}.ema-cover-meta div:last-child{border:0}.ema-cover-meta span{display:block;font-size:9px;font-weight:900;letter-spacing:1px;color:#5b6880;margin-bottom:6px}.ema-cover-meta strong{font-size:13px;color:#102d62}.ema-cover-candidate{border:1px solid #cbd5e1;padding:10px 14px;margin:18px 0}.ema-cover-candidate p{margin:8px 0;font-size:13px}.ema-cover-instructions{font-size:12px;line-height:1.55}.ema-cover-instructions h3{font-size:13px;color:#102d62;border-bottom:1px solid #d5deeb;padding-bottom:5px;margin:18px 0 7px}.ema-cover-instructions ol{padding-left:22px;margin:6px 0}.ema-cover-instructions li{padding:2px 0}.ema-cover-declaration{font-size:11px;font-style:italic;border-top:1px solid #cbd5e1;padding-top:12px;margin-top:20px}.ema-cover-start{display:block;width:min(100%,360px);margin:22px auto 8px;border:0;border-radius:7px;background:#123c82;color:white;font-weight:900;letter-spacing:1px;padding:15px;cursor:pointer}.ema-cover-start:active{transform:scale(.99)}.ema-cover-note{display:block;text-align:center;color:#64748b;font-size:10px}@media(max-width:600px){.ema-exam-cover{margin:8px auto 18px;padding:16px 13px;border-width:1px}.ema-cover-logo{width:82px;height:82px}.ema-cover-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.ema-cover-meta div:nth-child(2){border-right:0}.ema-cover-meta div:nth-child(-n+2){border-bottom:1px solid #cbd5e1}.ema-cover-instructions{font-size:11px}}
+/* Learner exam mobile keypad and cover-only timer state */
+.exam-mode.cover-mode .timer-ribbon{display:none!important}
+.ema-keyboard{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important;transform:translateX(-50%)!important;width:min(560px,calc(100vw - 14px))!important;max-height:42vh!important;overflow-y:auto!important;z-index:2147483647!important;margin:0!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.ema-keyboard.is-visible{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.ema-keyboard button{min-height:44px!important;touch-action:manipulation!important;pointer-events:auto!important;-webkit-user-select:none!important;user-select:none!important}
+math-field.ema-math-field{display:block;min-height:54px;touch-action:manipulation;cursor:text}
+@media(max-width:600px){.ema-keyboard.is-visible{padding:6px!important;gap:4px!important;max-height:40vh!important}.ema-keyboard button{min-height:42px!important;font-size:15px!important}}
 </style>
 <script type="module">
 import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
@@ -1467,31 +1474,17 @@ function renderExamCover(assessment){
       <p><b>STUDENT NUMBER:</b> ${escapeCoverText(profile?.student_number||"")}</p>
     </div>
     <div class="ema-cover-instructions">
-      <h3>INSTRUCTIONS TO LEARNERS</h3>
-      <ol>
-        <li>Read all instructions and questions carefully before answering.</li>
-        <li>Answer every question. Show all necessary calculations and working clearly.</li>
-        <li>Number your answers exactly as they appear in the question paper.</li>
-        <li>Use a suitable scientific calculator where calculations are required.</li>
-        <li>Give units where applicable and round off answers as instructed.</li>
-        <li>Do not communicate with or receive assistance from another person during the assessment.</li>
-        <li>Submit your answers before the allocated time expires. Once submitted, answers may not be changed.</li>
-      </ol>
-      <h3>CALCULATOR RULES</h3>
-      <ol>
-        <li>Only a non-programmable scientific calculator may be used, unless the teacher gives different instructions.</li>
-        <li>Programmable, graphing, symbolic-algebra (CAS) calculators and calculator applications on phones or smart devices are not permitted.</li>
-        <li>Do not share calculators or communicate with another learner during the assessment.</li>
-        <li>Clear stored values, programmes and previous working before the assessment begins.</li>
-        <li>The calculator may be used for numerical calculations only. You must still show the required mathematical method and working.</li>
-      </ol>
+      <h3>CALCULATOR</h3>
+      <p>Use the scientific calculator provided on your phone for numerical calculations. It should appear automatically when you enter numbers. Show your working in your answers.</p>
     </div>
-    <p class="ema-cover-declaration">I confirm that I will complete this assessment independently and follow the instructions above.</p>
+    <p class="ema-cover-declaration">Use the provided scientific calculator when needed and show your working.</p>
     <button type="button" class="ema-cover-start" id="emaBeginExam">BEGIN EXAMINATION</button>
     <small class="ema-cover-note">Your examination timer starts only when you select “Begin Examination”.</small>
   `;
   area.appendChild(cover);
-  $("examInstructions").textContent="Read the examination cover page before beginning.";
+  examMode.classList.add("cover-mode");
+  $("timerDisplay").textContent="";
+  $("examInstructions").textContent="Read the calculator note before beginning.";
   $("emaBeginExam").addEventListener("click",beginExam);
 }
 function escapeCoverText(value){
@@ -1499,6 +1492,7 @@ function escapeCoverText(value){
 }
 async function beginExam(){
   if(!activeAssessment||!session)return;
+  examMode.classList.remove("cover-mode");
   if(!session.endAt){
     const now=Date.now();
     const duration=Math.max(1,Number(activeAssessment.duration_minutes||45));
@@ -1565,6 +1559,7 @@ async function startAssessment(assessment){
     return;
   }
   if(session.endAt){
+    examMode.classList.remove("cover-mode");
     $("builtInArea").replaceChildren();
     if(assessment.assessment_type==="built_in"){
       $("googleFormArea").classList.add("hidden");
@@ -1595,6 +1590,12 @@ async function startAssessment(assessment){
     if(timerInterval)clearInterval(timerInterval);
     timerInterval=setInterval(updateTimer,1000);
   }else{
+    examMode.classList.add("cover-mode");
+    $("timerDisplay").textContent="";
+    $("timerDisplay").classList.remove("warning");
+    $("builtInArea").replaceChildren();
+    $("googleFormArea").classList.add("hidden");
+    $("googleFormFrame").src="about:blank";
     renderExamCover(assessment);
   }
 }
@@ -1611,70 +1612,20 @@ let activeMathField = null;
 let sharedLearnerKeyboard = null;
 
 function createLearnerMathKeyboard(){
-  if(sharedLearnerKeyboard) return sharedLearnerKeyboard;
-  const keyboard=document.createElement("div");
-  keyboard.className="ema-keyboard";
-  keyboard.setAttribute("role","group");
-  keyboard.setAttribute("aria-label","EMA scientific mathematics keyboard");
-  const keys=[
-    {label:"a/b",latex:"\\frac{#@}{#?}",hint:"Fraction"},
-    {label:"√",latex:"\\sqrt{#@}",hint:"Square root"},
-    {label:"ⁿ√",latex:"\\sqrt[#@]{#?}",hint:"Nth root · edit 3"},
-    {label:"x²",latex:"^{#?}",hint:"Superscript"},
-    {label:"xₙ",latex:"_{#?}",hint:"Subscript"},
-    {label:"<",latex:"\\lt",hint:"Less than"},
-    {label:">",latex:"\\gt",hint:"Greater than"},
-    {label:"≤",latex:"\\leq",hint:"Less than or equal"},
-    {label:"≥",latex:"\\geq",hint:"Greater than or equal"},
-    {label:"=",latex:"=",hint:"Equal to"}
-  ];
-  keys.forEach(item=>{
-    const button=document.createElement("button");
-    button.type="button";
-    button.tabIndex=-1;
-    button.setAttribute("aria-label",item.hint);
-    button.innerHTML="";
-    const symbol=document.createElement("span");
-    symbol.textContent=item.label;
-    const hint=document.createElement("small");
-    hint.textContent=item.hint;
-    button.append(symbol,hint);
-    button.addEventListener("pointerdown",event=>event.preventDefault());
-    button.addEventListener("click",()=>{
-      if(!activeMathField) return;
-      activeMathField.focus();
-      activeMathField.insert(item.latex);
-      answers[activeMathField.dataset.questionId]=activeMathField.value;
-    });
-    keyboard.appendChild(button);
-  });
-  sharedLearnerKeyboard=keyboard;
-  return keyboard;
+  if(sharedLearnerKeyboard)return sharedLearnerKeyboard;
+  const keyboard=document.createElement('div');keyboard.className='ema-keyboard';keyboard.setAttribute('role','group');keyboard.setAttribute('aria-label','EMA scientific mathematics keyboard');
+  const keys=[['a/b','\\\\frac{#@}{#?}','Fraction'],['√','\\\\sqrt{#@}','Square root'],['ⁿ√','\\\\sqrt[#@]{#?}','Nth root'],['x²','^{#?}','Superscript'],['xₙ','_{#?}','Subscript'],['<','\\\\lt','Less than'],['>','\\\\gt','Greater than'],['≤','\\\\leq','Less than or equal'],['≥','\\\\geq','Greater than or equal'],['=','=','Equal to']];
+  keys.forEach(([label,latex,hint])=>{const button=document.createElement('button');button.type='button';button.tabIndex=-1;button.setAttribute('aria-label',hint);const symbol=document.createElement('span');symbol.textContent=label;const small=document.createElement('small');small.textContent=hint;button.append(symbol,small);button.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();if(!activeMathField)return;try{activeMathField.focus({preventScroll:true});}catch{activeMathField.focus();}keyboard.classList.add('is-visible');activeMathField.insert(latex);answers[activeMathField.dataset.questionId]=activeMathField.value;},{passive:false});button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();});keyboard.appendChild(button);});
+  document.body.appendChild(keyboard);sharedLearnerKeyboard=keyboard;return keyboard;
 }
-
 function connectKeyboardToField(mathField,wrap){
   const keyboard=createLearnerMathKeyboard();
-  mathField.addEventListener("focus",()=>{
-    activeMathField=mathField;
-    if(keyboard.parentElement!==document.body) document.body.appendChild(keyboard);
-    keyboard.classList.add("is-visible");
-  });
-  mathField.addEventListener("input",()=>{
-    answers[mathField.dataset.questionId]=mathField.value;
-  });
+  const reveal=event=>{event?.preventDefault?.();event?.stopPropagation?.();activeMathField=mathField;keyboard.classList.add('is-visible');};
+  ['focus','click','pointerdown','touchstart'].forEach(type=>mathField.addEventListener(type,reveal,{passive:type==='focus'||type==='click'}));
+  mathField.addEventListener('input',()=>{activeMathField=mathField;answers[mathField.dataset.questionId]=mathField.value;keyboard.classList.add('is-visible');});
 }
-
-document.addEventListener("pointerdown",event=>{
-  if(!event.target.closest(".ema-math-wrap") && !event.target.closest(".ema-keyboard")){
-    if(sharedLearnerKeyboard) sharedLearnerKeyboard.classList.remove("is-visible");
-  }
-});
-document.addEventListener("focusin",event=>{
-  if(!event.target.closest(".ema-math-wrap") && !event.target.closest(".ema-keyboard")){
-    if(sharedLearnerKeyboard) sharedLearnerKeyboard.classList.remove("is-visible");
-  }
-});
-
+document.addEventListener('pointerdown',event=>{const path=event.composedPath?event.composedPath():[];const inMath=path.some(node=>node?.classList?.contains?.('ema-math-wrap')||node?.tagName==='MATH-FIELD');const inKeyboard=path.some(node=>node?.classList?.contains?.('ema-keyboard'));if(!inMath&&!inKeyboard&&sharedLearnerKeyboard)sharedLearnerKeyboard.classList.remove('is-visible');},true);
+document.addEventListener('focusin',event=>{const path=event.composedPath?event.composedPath():[];const field=path.find(node=>node?.tagName==='MATH-FIELD'&&node.dataset?.questionId);if(field){activeMathField=field;createLearnerMathKeyboard().classList.add('is-visible');}},true);
 function safeOptionContent(html){const parsed=new DOMParser().parseFromString(String(html||""),"text/html"),allowed=new Set(["P","BR","B","STRONG","I","EM","U","UL","OL","LI","IMG","SPAN","DIV","SUB","SUP"]);const clean=node=>{[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}[...child.attributes].forEach(attr=>{if(child.tagName==="IMG"&&attr.name==="src"&&/^https:\/\//i.test(attr.value))return;if(child.tagName==="IMG"&&attr.name==="alt")return;child.removeAttribute(attr.name);});clean(child);}});};clean(parsed.body);return parsed.body.innerHTML;}
 function renderQuestions(){if(sharedLearnerKeyboard)sharedLearnerKeyboard.classList.remove("is-visible");activeMathField=null;const area=$("builtInArea");area.replaceChildren();questions.forEach((question,index)=>{const card=document.createElement("article");card.className="question-card";const heading=document.createElement("h3");heading.textContent="Question "+(index+1);const content=document.createElement("div");content.className="ema-question-content";const html=question.question_content?.html;if(html){const parsed=new DOMParser().parseFromString(html,"text/html"),allowed=new Set(["P","BR","B","STRONG","I","EM","U","UL","OL","LI","H2","H3","BLOCKQUOTE","IMG","MATH-FIELD","SPAN","DIV"]);const cleanNode=node=>{[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}[...child.attributes].forEach(attr=>{if(child.tagName==="IMG"&&attr.name==="src"&&/^https:\/\//i.test(attr.value))return;if(child.tagName==="MATH-FIELD"&&["class","value","virtual-keyboard-mode"].includes(attr.name))return;child.removeAttribute(attr.name);});cleanNode(child);}});};cleanNode(parsed.body);content.innerHTML=parsed.body.innerHTML;}else content.textContent=question.question_text||"";if(question.question_type==="section"){heading.textContent=question.question_text||("Section "+(index+1));heading.style.fontSize="20px";card.style.borderTop="4px solid #1565c0";card.append(heading,content);area.appendChild(card);return;}const marks=document.createElement("small");marks.style.color="#64748b";marks.textContent=question.marks+" mark(s)";card.append(heading,content,marks);if(["mcq","checkbox"].includes(question.question_type)){const options=getQuestionOptions(question),order=session.optionOrders?.[question.id]||options.map(o=>o.key),byKey=new Map(options.map(o=>[o.key,o]));order.forEach((key,i)=>{const option=byKey.get(key);if(!option)return;const label=document.createElement("label");label.className="question-option ema-answer-option";const input=document.createElement("input");input.type=question.question_type==="checkbox"?"checkbox":"radio";input.name=question.id;input.value=option.answerValue;input.addEventListener("change",()=>{if(question.question_type==="checkbox")answers[question.id]=[...card.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);else answers[question.id]=option.answerValue;});const letter=document.createElement("strong");letter.className="ema-option-letter";letter.textContent=String.fromCharCode(65+i)+".";const body=document.createElement("span");body.className="ema-option-answer-content";if(option.html)body.innerHTML=safeOptionContent(option.html);else body.textContent=option.text;if(option.math){const math=document.createElement("math-field");math.className="ema-option-math-display";math.setAttribute("read-only","");math.setAttribute("virtual-keyboard-mode","off");math.value=option.math;body.appendChild(math);}label.append(input,letter,body);card.appendChild(label);});}else if(question.question_type==="math_answer"){const wrap=document.createElement("div");wrap.className="ema-math-wrap";const mf=document.createElement("math-field");mf.className="ema-math-field";mf.setAttribute("virtual-keyboard-mode","off");mf.setAttribute("aria-label","Mathematical answer for question "+(index+1));mf.dataset.questionId=question.id;mf.setAttribute("placeholder","Click here to type your mathematical answer");wrap.appendChild(mf);connectKeyboardToField(mf,wrap);card.appendChild(wrap);}else{const input=document.createElement("textarea");input.className="learner-written-answer";input.placeholder=question.question_type==="long_answer"?"Write your answer here...":"Type your answer here...";input.rows=question.question_type==="long_answer"?6:2;input.style.cssText="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;resize:vertical";input.addEventListener("input",()=>answers[question.id]=input.value);card.appendChild(input);}area.appendChild(card);});const actions=document.createElement("div");actions.className="question-card";const submit=document.createElement("button");submit.type="button";submit.className="btn btn-gold";submit.textContent="SUBMIT MY TEST";submit.addEventListener("click",()=>submitBuiltInAssessment(false));actions.appendChild(submit);area.appendChild(actions);}
 
