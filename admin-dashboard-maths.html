@@ -347,157 +347,10 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
 <h2 style="margin-top:25px">Record Attendance for a Learner</h2>
 <div class="attendance-form">
 <div class="form-field">
-<label for="attendanceLearner">Learner</label>
-<select id="attendanceLearner"><option value="">Load learners first</option></select>
-</div>
-<div class="form-field">
-<label for="attendanceDate">Attendance date</label>
-<input type="date" id="attendanceDate">
-</div>
-<div class="form-field">
-<label for="attendanceStatus">Attendance status</label>
-<select id="attendanceStatus">
-<option value="present">PRESENT</option>
-<option value="absent">ABSENT</option>
-</select>
-</div>
-<button type="button" class="ema-btn green" id="saveAttendanceBtn">Save Attendance</button>
-</div>
 
-<div id="attendanceGradeGroups">
-<div class="empty-state">Loading Mathematics attendance register...</div>
-</div>
-</div>
-</div>
-</section>
-
-<h2 class="portal-heading">Mathematics Management</h2>
-<div class="portal-container">
-<div class="subject-portal">
-<div class="portal-icon">📝</div>
-<h2>Exam Management</h2>
-<p>Create, edit, preview and assign Mathematics assessments.</p>
-<button class="portal-btn" id="newExamBtn">＋ Create New Exam</button>
-</div>
-<div class="subject-portal">
-<div class="portal-icon">📄</div>
-<h2>Study Resources</h2>
-<p>Register PDFs, revision guides and study resource links.</p>
-<button class="portal-btn" id="resourceBtn">＋ Add Resource</button>
-</div>
-<div class="subject-portal">
-<div class="portal-icon">📢</div>
-<h2>Announcements</h2>
-<p>Publish notices for Mathematics learners.</p>
-<button class="portal-btn" id="announcementBtn">＋ Publish Announcement</button>
-</div>
-</div>
-
-<div class="exam-manager" id="examLibrary">
-<h2>📚 Mathematics Assessment Library</h2>
-<p>Manage saved Mathematics assessments, including drafts and published tests.</p>
-<div class="exam-actions">
-<button class="ema-btn" id="refreshExamsBtn">↻ Refresh Assessments</button>
-<button class="ema-btn gold" id="libraryCreateBtn">＋ Create Exam</button>
-</div>
-<div id="examList"><p>Loading assessments...</p></div>
-</div>
-
-<h2 class="portal-heading" id="directoryAnchor">Mathematics Learner Directory</h2>
-<div class="content-panel">
-<p>Active learners registered for Mathematics. Promote learners to the next grade or mark Grade 12 learners as completed. Promotion updates the existing learner profile and does not create another account.</p>
-<div class="directory-toolbar">
-<input type="search" id="learnerSearch" class="directory-search" placeholder="Search learner name, email or student number...">
-<span class="directory-count" id="directoryCount">Loading learners...</span>
-</div>
-<div id="learnerDirectory"><div class="empty-state">Loading Mathematics learner directory...</div></div>
-</div>
-
-<h2 class="portal-heading" id="requestsAnchor">Pending Mathematics Learner Requests</h2>
-<div id="pendingLearners"><div class="empty-state">Loading learner requests...</div></div>
-
-
-<section class="pf-section" id="parentFeedbackAnchor">
-  <div class="pf-card-head">
-    <div><h2 style="margin:0;color:#001f66">Parent Feedback &amp; Ratings</h2>
-    <p class="pf-meta">Private parent submissions. Only authorised administrators can view and manage these responses.</p></div>
-    <button type="button" class="ema-btn light" id="refreshParentFeedback">↻ Refresh Feedback</button>
-  </div>
-  <div class="pf-summary" id="parentFeedbackSummary">
-    <div class="pf-count"><strong>—</strong>Total submissions</div>
-    <div class="pf-count"><strong>—</strong>Pending</div>
-    <div class="pf-count"><strong>—</strong>Reviewed / Resolved</div>
-  </div>
-  <div class="pf-toolbar">
-    <input type="search" id="parentFeedbackSearch" placeholder="Search parent or learner..." aria-label="Search parent feedback">
-    <select id="parentFeedbackStatusFilter" aria-label="Filter feedback status">
-      <option value="all">All statuses</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option>
-    </select>
-    <select id="parentFeedbackPriorityFilter" aria-label="Filter feedback priority">
-      <option value="all">All priorities</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option>
-    </select>
-  </div>
-  <div id="parentFeedbackList" class="pf-list"><div class="pf-empty">Loading parent feedback...</div></div>
-</section>
-
-<h2 class="portal-heading" id="topicsAnchor">Mathematics Topics</h2>
-<div class="task-container">
-<div class="task-card">Algebra</div>
-<div class="task-card">Equations and Inequalities</div>
-<div class="task-card">Patterns and Sequences</div>
-<div class="task-card">Functions and Graphs</div>
-<div class="task-card">Finance and Growth</div>
-<div class="task-card">Trigonometry</div>
-<div class="task-card">Euclidean Geometry</div>
-<div class="task-card">Analytical Geometry</div>
-<div class="task-card">Measurement</div>
-<div class="task-card">Statistics</div>
-<div class="task-card">Probability</div>
-<div class="task-card">Differential Calculus</div>
-</div>
-
-<h2 class="portal-heading" id="resourcesAnchor">Recent Mathematics Resources</h2>
-<div id="resourceList"><div class="empty-state">Loading resources...</div></div>
-
-<h2 class="portal-heading" id="announcementsAnchor">Recent Announcements</h2>
-<div id="announcementList"><div class="empty-state">Loading announcements...</div></div>
-</section>
-
-<!-- EMA ANNOUNCEMENT + EMAIL MODAL -->
-<div class="modal" id="announcementModal" aria-hidden="true">
-  <div class="modal-panel">
-    <div class="modal-header">
-      <div><h2>📢 Publish Announcement</h2><p>Publish on the learner portal and optionally email opted-in subscribers.</p></div>
-      <button type="button" class="ema-btn grey" id="closeAnnouncementModal">✕ Close</button>
-    </div>
-    <div class="form-field"><label for="announcementTitle">Announcement title</label><input id="announcementTitle" maxlength="160" placeholder="e.g. New Grade 12 Mathematics Test"></div>
-    <div class="form-field"><label for="announcementBody">Message</label><textarea id="announcementBody" rows="5" placeholder="Write the announcement..."></textarea></div>
-    <div class="form-field">
-      <label for="announcementAudience">Who should receive this email?</label>
-      <select id="announcementAudience">
-        <option value="members">Registered learners/parents (choose grade below)</option>
-        <option value="external">External subscribers only</option>
-        <option value="all">Everyone opted in (all grades + external subscribers)</option>
-      </select>
-    </div>
-    <div class="form-field" id="announcementGradeField">
-      <label for="announcementGrade">Registered learner/parent grade</label>
-      <select id="announcementGrade">
-        <option value="">All registered grades (9–12)</option><option value="9">Grade 9</option>
-        <option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
-      </select>
-      <small style="color:#64748b">Grade selection applies to registered learners/parents. External subscribers are not assigned grades.</small>
-    </div>
-    <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #dbe5f2;border-radius:12px;background:#f7faff;line-height:1.5">
-      <input type="checkbox" id="announcementSendEmail" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#1565c0">
-      <span><strong>Also send this announcement by email</strong><small style="display:block;color:#64748b;margin-top:4px">Only active learners/parents who opted in to regular EMA email updates will receive it. Leave unticked to publish on the website only.</small></span>
-    </label>
-    <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;margin-top:10px;border:1px solid #f0d58a;border-radius:12px;background:#fffaf0;line-height:1.5">
-      <input type="checkbox" id="announcementTestOnly" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#b7791f">
-      <span><strong>TEST EMAIL ONLY — send to Hbilankulu0@gmail.com</strong><small style="display:block;color:#64748b;margin-top:4px">Only this test inbox receives the email. Learners and parents will not receive it. The announcement is still published on the portal.</small></span>
-    </label>
     <div class="modal-footer">
       <button type="button" class="ema-btn grey" id="cancelAnnouncementBtn">Cancel</button>
+      <button type="button" class="ema-btn light" id="testAnnouncementEmailBtn">Send Test Email</button>
       <button type="button" class="ema-btn gold" id="publishAnnouncementBtn">Publish Announcement</button>
     </div>
   </div>
@@ -2565,7 +2418,6 @@ $("announcementGrade").value="";
 $("announcementAudience").value="members";
 $("announcementGradeField").classList.remove("hidden");
 $("announcementSendEmail").checked=false;
- $("announcementTestOnly").checked=false;
 openModal("announcementModal");
 }
 
@@ -2574,6 +2426,18 @@ $("announcementBtn").addEventListener("click",addAnnouncement);
 $("closeAnnouncementModal").addEventListener("click",()=>closeModal("announcementModal"));
 $("cancelAnnouncementBtn").addEventListener("click",()=>closeModal("announcementModal"));
 
+$("testAnnouncementEmailBtn").addEventListener("click",async()=>{
+const button=$("testAnnouncementEmailBtn"),title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim();
+if(!title||!body){alert("Enter an announcement title and message before testing.");return;}
+button.disabled=true;button.textContent="Sending test...";
+try{
+const{data:result,error}=await db.functions.invoke("ema-send-announcement-email",{body:{test_only:true,title,body}});
+if(error)throw new Error(error.message);if(result?.error)throw new Error(result.error);
+alert("Test email sent successfully to Hbilankulu0@gmail.com. Nothing was published and no learners or parents were emailed.");
+}catch(error){alert("Test email failed: "+(error.message||"Please try again."));}
+finally{button.disabled=false;button.textContent="Send Test Email";}
+});
+
 $("publishAnnouncementBtn").addEventListener("click",async()=>{
 const button=$("publishAnnouncementBtn");
 const title=$("announcementTitle").value.trim();
@@ -2581,8 +2445,6 @@ const body=$("announcementBody").value.trim();
 const gradeValue=$("announcementGrade").value;
 const audience=$("announcementAudience").value;
 const sendEmail=$("announcementSendEmail").checked;
- const testOnly=$("announcementTestOnly").checked;
- if(testOnly&&!sendEmail){alert("Tick the email option as well as TEST EMAIL ONLY.");return;}
 if(!title||!body){alert("Enter an announcement title and message.");return;}
 button.disabled=true;
 button.textContent="Publishing...";
@@ -2594,12 +2456,11 @@ if(error)throw error;
 if(sendEmail){
 button.textContent="Sending emails...";
 const{data:mailResult,error:mailError}=await db.functions.invoke("ema-send-announcement-email",{
-body:{announcement_id:announcement.id,grade:gradeValue||null,audience,test_only:testOnly}
+body:{announcement_id:announcement.id,grade:gradeValue||null,audience}
 });
 if(mailError)throw new Error("The announcement was published, but the email request failed: "+mailError.message);
 if(mailResult?.error)throw new Error("The announcement was published, but emails were not sent: "+mailResult.error);
-if(testOnly)alert("Test email sent only to Hbilankulu0@gmail.com. No learners or parents were emailed.");
- else alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s). Audience: "+(audience==="external"?"external subscribers only":audience==="all"?"all registered grades and external subscribers":"registered learners/parents" )+".");
+alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s). Audience: "+(audience==="external"?"external subscribers only":audience==="all"?"all registered grades and external subscribers":"registered learners/parents" )+".");
 }else{
 alert("Announcement published on the website. No emails were sent.");
 }
