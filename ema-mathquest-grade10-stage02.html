@@ -170,7 +170,7 @@ function startBoss(){
 }
 function showBossQuestion(){
  const item=bossQuestionDeck[bossIndex];if(!item){finish();return}
- $('bossQuestion').textContent=item.q;$('bossFeedback').textContent='';
+ math($('bossQuestion'),item.q);$('bossFeedback').textContent='';
  const choices=$('bossAnswers');choices.innerHTML='';
  const options=shuffle(item.a.map((value,index)=>({value,correct:index===item.c})));
  options.forEach(option=>{
