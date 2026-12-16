@@ -261,6 +261,13 @@ nav a{font-size:13px}
 .ema-media-input{display:none}
 @media(max-width:600px){.ema-keyboard{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}.ema-keyboard button{min-height:39px;font-size:14px}.q-rich{min-height:120px}}
 
+
+/* Compact EMA scientific keyboard: show only when its MathLive answer field is focused */
+.ema-admin-keyboard{display:none!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#16458f;padding:7px;border-radius:10px;margin-top:8px}
+.ema-admin-keyboard.is-visible{display:grid!important}
+.ema-admin-keyboard button{min-width:0;min-height:43px;border:1px solid #dbe4ef;border-radius:7px;background:#fff;color:#102c5c;font-weight:800;font-size:17px;cursor:pointer;touch-action:manipulation}
+.ema-admin-keyboard button small{display:block;font-size:9px;font-weight:700;color:#64748b;line-height:1.1;margin-top:2px}
+@media(max-width:600px){.ema-admin-keyboard{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}.ema-admin-keyboard button{min-height:42px;font-size:16px}}
 </style>
 <script type="module">
 import { MathfieldElement } from "https://cdn.jsdelivr.net/npm/mathlive@0.109.0/+esm";
@@ -640,18 +647,33 @@ return data.publicUrl;
 
 function addMathKeyboard(container,mathField){
 const keys=[
-["7","7"],["8","8"],["9","9"],["÷","\\div"],["x²","^{2}"],["√","\\sqrt{#@}"],
-["4","4"],["5","5"],["6","6"],["×","\\times"],["xⁿ","^{#?}"],["∛","\\sqrt[3]{#@}"],
-["1","1"],["2","2"],["3","3"],["−","-"],["π","\\pi"],["( )","\\left(#@\\right)"],
-["0","0"],[".","."],["+","+"],["÷","\\frac{#@}{#?}"],["aᵦ","_{#?}"],["∫","\\int_{#?}^{#?} #@"]
+["a/b","\\frac{#@}{#?}","Fraction"],
+["√","\\sqrt{#@}","Square root"],
+["ⁿ√","\\sqrt[#@]{#?}","Nth root · edit 3"],
+["x²","^{#?}","Superscript"],
+["xₙ","_{#?}","Subscript"],
+["<","\\lt","Less than"],
+[">","\\gt","Greater than"],
+["≤","\\leq","Less than or equal"],
+["≥","\\geq","Greater than or equal"],
+["=","=","Equal to"]
 ];
-const keyboard=document.createElement("div");keyboard.className="ema-keyboard";
-keys.forEach(([label,latex])=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);const keyMath=document.createElement("math-field");keyMath.setAttribute("read-only","");keyMath.setAttribute("virtual-keyboard-mode","off");keyMath.value=latex;b.appendChild(keyMath);b.addEventListener("click",()=>{mathField.focus();mathField.insert(latex);});keyboard.appendChild(b);});
-const actions=[["⌫","deleteBackward"],["Undo","undo"],["Redo","redo"],["←","moveToPreviousChar"],["→","moveToNextChar"],["Space"," "]];
-actions.forEach(([label,cmd])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>{mathField.focus();if(cmd===" ")mathField.insert("\\,");else if(cmd==="deleteBackward")mathField.executeCommand("deleteBackward");else mathField.executeCommand(cmd);});keyboard.appendChild(b);});
+const keyboard=document.createElement("div");keyboard.className="ema-keyboard ema-admin-keyboard";
+keys.forEach(([label,latex,hint])=>{
+ const b=document.createElement("button");b.type="button";b.tabIndex=-1;b.setAttribute("aria-label",hint);
+ const symbol=document.createElement("span");symbol.textContent=label;
+ const small=document.createElement("small");small.textContent=hint;b.append(symbol,small);
+ b.addEventListener("pointerdown",e=>e.preventDefault());
+ b.addEventListener("click",()=>{mathField.focus();mathField.insert(latex);});
+ keyboard.appendChild(b);
+});
+mathField.addEventListener("focus",()=>keyboard.classList.add("is-visible"));
+mathField.addEventListener("blur",()=>setTimeout(()=>{
+ const next=document.activeElement;
+ if(!keyboard.contains(next) && !next?.matches?.("math-field.q-answer-math-field"))keyboard.classList.remove("is-visible");
+},0));
 container.appendChild(keyboard);
 }
-
 function addQuestion(question={}){
 questionCounter++;
 const card=document.createElement("div");card.className="question-card";card.dataset.questionId=questionCounter;
