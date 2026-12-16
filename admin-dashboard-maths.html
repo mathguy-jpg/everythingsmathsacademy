@@ -760,43 +760,100 @@ $("addQuestionBtn").addEventListener("click",()=>addQuestion());
 function readQuestions(){return [...$("questionList").querySelectorAll(".question-card")].map((card,index)=>{const type=card.querySelector(".q-type").value,rich=card.querySelector(".q-rich"),plain=rich.innerText.trim();let answer=type==="math_answer"?card.querySelector(".q-answer-math-field").value:card.querySelector(".q-answer").value.trim(),options=[];if(["mcq","checkbox"].includes(type)){options=card._emaGetOptions();answer=card._emaGetCorrect();}return{question_text:plain||"Question",question_content:{html:rich.innerHTML},question_type:type,options,correct_answer:answer,marks:type==="section"?0:Number(card.querySelector(".q-marks").value),position:index+1};});}
 function validateQuestions(questions){if(!questions.length)return"Add at least one question.";for(let i=0;i<questions.length;i++){const q=questions[i];if(!q.question_text)return"Enter the content for question "+(i+1)+".";if(q.question_type!=="section"&&(!Number.isFinite(q.marks)||q.marks<=0))return"Enter valid marks for question "+(i+1)+".";if(["mcq","checkbox"].includes(q.question_type)){if(q.options.length<2)return"Question "+(i+1)+" needs at least two answer choices.";if(q.options.some(o=>!String(o.text||"").trim()&&!String(o.math||"").trim()&&!/<img\b/i.test(o.html||"")))return"Complete every answer choice in question "+(i+1)+", or remove the empty choice.";const correct=q.correct_answer.split("|").filter(Boolean);if(!correct.length)return"Select the correct answer for question "+(i+1)+".";if(q.question_type==="mcq"&&correct.length!==1)return"Select exactly one correct answer for multiple-choice question "+(i+1)+"."; }else if(q.question_type!=="section"&&!q.correct_answer)return"Enter the correct answer or marking guide for question "+(i+1)+".";}return null;}
 
+
+let markingQueueFilter="all";
 async function loadMarkingQueue(){
-const host=$("markingQueue");if(!host)return;host.innerHTML="<div class='empty-state'>Loading submissions...</div>";
-try{
-const{data:rows,error}=await db.from("submissions").select("*").order("submitted_at",{ascending:false}).limit(60);
-if(error)throw error;
-if(!rows?.length){host.innerHTML="<div class='empty-state'>No learner submissions have been received yet.</div>";return;}
-const assessmentIds=[...new Set(rows.map(x=>x.assessment_id))];const learnerIds=[...new Set(rows.map(x=>x.learner_id))];
-const [{data:exams,error:ee},{data:learners,error:le}]=await Promise.all([
-db.from("assessments").select("id,title,subject,grade").in("id",assessmentIds),
-db.from("profiles").select("id,full_name,student_number,grade").in("id",learnerIds)
-]);if(ee)throw ee;if(le)throw le;
-const examMap=new Map((exams||[]).map(x=>[x.id,x]));const learnerMap=new Map((learners||[]).map(x=>[x.id,x]));
-const queue=rows.filter(r=>r.status!=="marked" && examMap.has(r.assessment_id));
-if(!queue.length){host.innerHTML="<div class='empty-state'>All recent submissions have been marked. Refresh to check for new work.</div>";return;}
-host.innerHTML="";
-for(const row of queue){const exam=examMap.get(row.assessment_id);const learner=learnerMap.get(row.learner_id)||{};
-const{data:qs,error:qe}=await db.from("questions").select("id,question_text,question_content,question_type,correct_answer,marks,position").eq("assessment_id",row.assessment_id).order("position");if(qe)throw qe;
-const manual=(qs||[]).filter(q=>q.question_type==="long_answer");if(!manual.length)continue;
-const answers=row.answers||{};const marking=row.marking||{};const autoScore=Number(row.score||0);
-const card=document.createElement("article");card.className="record-card";
-let html=`<h3>${escapeHTML(learner.full_name||"Learner")} · ${escapeHTML(learner.student_number||"")}</h3><p><strong>${escapeHTML(exam.title)}</strong> · Grade ${escapeHTML(exam.grade)} · Submitted ${escapeHTML(new Date(row.submitted_at).toLocaleString())}</p><div class="modal-note">Automatically marked portion: <strong>${autoScore}</strong> marks. Mark each written response below; partial marks are allowed.</div>`;
-manual.forEach((q,i)=>{const response=answers[q.id]??"";const existing=marking.question_marks?.[q.id];html+=`<div class="question-card"><h4>Written Question ${i+1} · ${escapeHTML(q.marks)} marks</h4><div class="q-rich">${escapeHTML(q.question_text||"")}</div><div class="modal-note"><strong>Learner's answer</strong><br>${escapeHTML(response||"No answer provided")}</div><div class="modal-note"><strong>Marking guide</strong><br>${escapeHTML(q.correct_answer||"No marking guide provided")}</div><div class="form-field"><label>Marks awarded (0–${escapeHTML(q.marks)})</label><input class="manual-mark-input" data-question-id="${q.id}" data-max="${q.marks}" type="number" min="0" max="${q.marks}" step="0.5" value="${existing===undefined?"":escapeHTML(existing)}"></div></div>`;});
-html+=`<div class="modal-footer"><button type="button" class="ema-btn gold save-manual-marks" data-submission-id="${row.id}" data-assessment-id="${row.assessment_id}" data-learner-id="${row.learner_id}" data-auto-score="${autoScore}">Save marks & publish final result</button></div>`;
-card.innerHTML=html;host.appendChild(card);
-}
-if(!host.children.length)host.innerHTML="<div class='empty-state'>No written-response submissions are waiting for marking.</div>";
-host.querySelectorAll(".save-manual-marks").forEach(btn=>btn.addEventListener("click",async()=>{
-const card=btn.closest(".record-card");const inputs=[...card.querySelectorAll(".manual-mark-input")];if(inputs.some(x=>x.value==="")){alert("Enter a mark for every written response before publishing the result.");return;}
-const marks={};let manualTotal=0;for(const input of inputs){const value=Number(input.value),max=Number(input.dataset.max);if(!Number.isFinite(value)||value<0||value>max){alert("Each mark must be between zero and the maximum marks shown.");return;}marks[input.dataset.questionId]=value;manualTotal+=value;}
-btn.disabled=true;btn.textContent="Saving marks...";
-try{const{data:allQuestions,error:qErr}=await db.from("questions").select("marks").eq("assessment_id",btn.dataset.assessmentId);if(qErr)throw qErr;const maxScore=(allQuestions||[]).reduce((sum,q)=>sum+Number(q.marks||0),0);const finalScore=Number(btn.dataset.autoScore)+manualTotal;const percentage=maxScore?Math.round(finalScore/maxScore*10000)/100:0;
-const{error:sErr}=await db.from("submissions").update({score:finalScore,status:"marked",marking:{question_marks:marks,marked_by:profile.id,marked_at:new Date().toISOString()}}).eq("id",btn.dataset.submissionId);if(sErr)throw sErr;
-const{error:rErr}=await db.from("assessment_results").update({score:finalScore,percentage}).eq("assessment_id",btn.dataset.assessmentId).eq("learner_id",btn.dataset.learnerId);if(rErr)throw rErr;
-alert(`Final result published: ${finalScore} / ${maxScore} (${percentage}%).`);await loadMarkingQueue();
-}catch(e){alert("Could not save marking: "+e.message);btn.disabled=false;btn.textContent="Save marks & publish final result";}
-}));
-}catch(error){host.innerHTML=`<div class="pf-error">Could not load written submissions: ${escapeHTML(error.message)}</div>`;}
+ const host=$("markingQueue");if(!host)return;
+ host.innerHTML="<div class='empty-state'>Loading submissions from Supabase...</div>";
+ try{
+  const{data:rows,error}=await db.from("submissions").select("*").order("submitted_at",{ascending:false}).limit(150);
+  if(error)throw error;
+  if(!rows?.length){host.innerHTML="<div class='empty-state'>No learner submissions have been received yet.</div>";return;}
+  const assessmentIds=[...new Set(rows.map(x=>x.assessment_id).filter(Boolean))];
+  const learnerIds=[...new Set(rows.map(x=>x.learner_id).filter(Boolean))];
+  const [{data:exams,error:ee},{data:learners,error:le}]=await Promise.all([
+   db.from("assessments").select("id,title,subject,grade,max_score").in("id",assessmentIds),
+   db.from("profiles").select("id,full_name,student_number,grade").in("id",learnerIds)
+  ]);
+  if(ee)throw ee;if(le)throw le;
+  const examMap=new Map((exams||[]).map(x=>[x.id,x]));
+  const learnerMap=new Map((learners||[]).map(x=>[x.id,x]));
+  const validRows=rows.filter(r=>examMap.has(r.assessment_id));
+  const pendingCount=validRows.filter(r=>r.status!=="marked").length;
+  const markedCount=validRows.filter(r=>r.status==="marked").length;
+  host.innerHTML="";
+  const toolbar=document.createElement("div");
+  toolbar.className="exam-actions";
+  toolbar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 15px";
+  [["all","All submissions ("+validRows.length+")"],["submitted","Awaiting marking ("+pendingCount+")"],["marked","Marked / completed ("+markedCount+")"]].forEach(([value,label])=>{
+   const b=document.createElement("button");b.type="button";b.className="ema-btn "+(markingQueueFilter===value?"gold":"light");b.textContent=label;
+   b.addEventListener("click",()=>{markingQueueFilter=value;loadMarkingQueue();});toolbar.appendChild(b);
+  });
+  host.appendChild(toolbar);
+  const shown=validRows.filter(r=>markingQueueFilter==="all"||(markingQueueFilter==="marked"?r.status==="marked":r.status!=="marked"));
+  if(!shown.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent=markingQueueFilter==="marked"?"No marked exams are recorded yet.":"No exams are waiting for marking.";host.appendChild(empty);return;}
+  for(const row of shown){
+   const exam=examMap.get(row.assessment_id),learner=learnerMap.get(row.learner_id)||{};
+   const{data:qs,error:qe}=await db.from("questions").select("id,question_text,question_content,question_type,correct_answer,marks,position").eq("assessment_id",row.assessment_id).order("position",{ascending:true});
+   if(qe)throw qe;
+   const questions=qs||[],manual=questions.filter(q=>["long_answer","short_answer","math_answer"].includes(q.question_type));
+   const answers=row.answers||{},marking=row.marking||{},isMarked=row.status==="marked";
+   const autoScore=Number(row.score||0);
+   const maxScore=questions.reduce((sum,q)=>sum+(q.question_type==="section"?0:Number(q.marks||0)),0);
+   const card=document.createElement("article");card.className="record-card";
+   const statusLabel=isMarked?"MARKED / COMPLETED":"AWAITING MARKING";
+   const statusColor=isMarked?"#16834a":"#b7791f";
+   let html="<div style='display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap'><div><h3>"+escapeHTML(learner.full_name||"Learner")+" · "+escapeHTML(learner.student_number||"")+"</h3><p><strong>"+escapeHTML(exam.title||"Assessment")+"</strong> · "+escapeHTML(exam.subject||"")+" · Grade "+escapeHTML(exam.grade??learner.grade??"—")+"</p></div><span style='font-size:11px;font-weight:900;color:"+statusColor+";background:"+(isMarked?"#dcfce7":"#fff7df")+";padding:7px 10px;border-radius:20px'>"+statusLabel+"</span></div>";
+   html+="<p>Submitted: "+escapeHTML(row.submitted_at?new Date(row.submitted_at).toLocaleString("en-ZA"):"Date unavailable")+"</p>";
+   html+="<div class='modal-note'>Current score: <strong>"+escapeHTML(autoScore)+" / "+escapeHTML(maxScore)+"</strong>"+(isMarked?" · Final result has been published.":" · Automatically awarded marks are included where available.")+"</div>";
+   if(!questions.length)html+="<div class='empty-state'>The questions for this assessment could not be found.</div>";
+   questions.forEach((q,index)=>{
+    if(q.question_type==="section"){html+="<div class='question-card'><h4>"+escapeHTML(q.question_text||("Section "+(index+1)))+"</h4></div>";return;}
+    const response=answers[q.id];
+    const answerText=Array.isArray(response)?response.join(", "):(response===undefined||response===null||response===""?"No answer provided":String(response));
+    const isManual=manual.includes(q),existing=marking.question_marks?.[q.id];
+    const markInput=!isMarked&&isManual?"<div class='form-field'><label>Marks awarded (0–"+escapeHTML(q.marks)+")</label><input class='manual-mark-input' data-question-id='"+q.id+"' data-max='"+q.marks+"' type='number' min='0' max='"+q.marks+"' step='0.5' value='"+(existing===undefined?"":escapeHTML(existing))+"' required></div>":"";
+    html+="<div class='question-card'><h4>Question "+(index+1)+" · "+escapeHTML(q.marks)+" mark(s) · "+escapeHTML(q.question_type.replace(/_/g," "))+"</h4><div class='q-rich'>"+escapeHTML(q.question_text||"")+"</div><div class='modal-note'><strong>Learner's answer</strong><br>"+escapeHTML(answerText)+"</div>";
+    if(isManual)html+="<div class='modal-note'><strong>Marking guide / expected answer</strong><br>"+escapeHTML(q.correct_answer||"No marking guide supplied")+"</div>";
+    html+=markInput;
+    if(isMarked&&isManual)html+="<p><strong>Marks awarded:</strong> "+escapeHTML(existing??"Not recorded")+"</p>";
+    html+="</div>";
+   });
+   if(!isMarked&&manual.length)html+="<div class='modal-footer'><button type='button' class='ema-btn gold save-manual-marks' data-submission-id='"+row.id+"' data-assessment-id='"+row.assessment_id+"' data-learner-id='"+row.learner_id+"' data-auto-score='"+autoScore+"'>Save marks & publish final result</button></div>";
+   else if(!isMarked)html+="<div class='modal-note'>This submission has no written-response questions requiring manual marks. Its recorded score is shown above.</div>";
+   else html+="<div class='modal-note'><strong>Marking completed:</strong> "+escapeHTML(marking.marked_at?new Date(marking.marked_at).toLocaleString("en-ZA"):"Date recorded")+".</div>";
+   card.innerHTML=html;host.appendChild(card);
+  }
+  host.querySelectorAll(".save-manual-marks").forEach(btn=>btn.addEventListener("click",async()=>{
+   const card=btn.closest(".record-card"),inputs=[...card.querySelectorAll(".manual-mark-input")];
+   if(!inputs.length){alert("No written-response questions were found to mark.");return;}
+   if(inputs.some(x=>x.value==="")){alert("Enter a mark for every written-response question before publishing.");return;}
+   const marks={};let manualTotal=0;
+   for(const input of inputs){const value=Number(input.value),max=Number(input.dataset.max);if(!Number.isFinite(value)||value<0||value>max){alert("Each mark must be between zero and the maximum marks shown.");return;}marks[input.dataset.questionId]=value;manualTotal+=value;}
+   btn.disabled=true;btn.textContent="Saving to Supabase...";
+   try{
+    const{data:allQuestions,error:qErr}=await db.from("questions").select("marks,question_type").eq("assessment_id",btn.dataset.assessmentId);
+    if(qErr)throw qErr;
+    const totalMax=(allQuestions||[]).reduce((sum,q)=>sum+(q.question_type==="section"?0:Number(q.marks||0)),0);
+    const finalScore=Number(btn.dataset.autoScore)+manualTotal,percentage=totalMax?Math.round(finalScore/totalMax*10000)/100:0;
+    const markingData={question_marks:marks,marked_by:profile.id,marked_at:new Date().toISOString()};
+    const{error:sErr}=await db.from("submissions").update({score:finalScore,status:"marked",marking:markingData}).eq("id",btn.dataset.submissionId);
+    if(sErr)throw sErr;
+    const{data:existingResult,error:findErr}=await db.from("assessment_results").select("id").eq("assessment_id",btn.dataset.assessmentId).eq("learner_id",btn.dataset.learnerId).maybeSingle();
+    if(findErr)throw findErr;
+    if(existingResult?.id){
+     const{error:rErr}=await db.from("assessment_results").update({score:finalScore,percentage,source:"built_in"}).eq("id",existingResult.id);
+     if(rErr)throw rErr;
+    }else{
+     const{error:rErr}=await db.from("assessment_results").insert({assessment_id:btn.dataset.assessmentId,learner_id:btn.dataset.learnerId,score:finalScore,percentage,source:"built_in"});
+     if(rErr)throw rErr;
+    }
+    alert("Marks saved to Supabase. Final result: "+finalScore+" / "+totalMax+" ("+percentage+"%).");
+    markingQueueFilter="all";await loadMarkingQueue();
+   }catch(e){alert("Could not save marking: "+e.message);btn.disabled=false;btn.textContent="Save marks & publish final result";}
+  }));
+ } 
+ }catch(error){host.innerHTML="<div class='pf-error'>Could not load submissions from Supabase: "+escapeHTML(error.message)+"</div>";}
 }
 $("refreshMarkingBtn")?.addEventListener("click",loadMarkingQueue);
 
