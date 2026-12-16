@@ -2023,7 +2023,7 @@ Requirements:
         if(testOnly&&!sendEmail)return alert("Tick the email option as well as TEST EMAIL ONLY.");
         const {data:announcement,error}=await db.from("announcements").insert({
             title,body,subject:SUBJECT,
-            grade:gradeValue?Number(gradeValue):null,
+            grade:audience==="members"&&gradeValue?Number(gradeValue):null,
             created_by:adminProfile.id
         }).select("id").single();
         if(error)return alert("Could not publish announcement: "+error.message);
