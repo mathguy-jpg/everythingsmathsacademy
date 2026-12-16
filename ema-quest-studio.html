@@ -46,7 +46,7 @@
 (()=>{const $=id=>document.getElementById(id);let selected='barrier',events=[],gameId=null,profile=null;
 const objects={barrier:{emoji:'🧱',name:'Barrier'},crate:{emoji:'📦',name:'Crate'},laser:{emoji:'⚡',name:'Laser gate'},drone:{emoji:'🤖',name:'Flying bot'},gap:{emoji:'🕳️',name:'Road gap'},star:{emoji:'⭐',name:'Bonus star'},spring:{emoji:'🟡',name:'Spring jump'},tunnel:{emoji:'🚧',name:'Low tunnel'},checkpoint:{emoji:'🚩',name:'Question gate'}};
 function say(s){$('status').textContent=s}
-document.querySelectorAll('[data-object]').forEach(b=>b.addEventListener('click',()=>{$('droneMovementField').classList.toggle('hide',b.dataset.object==='drone')}));
+document.querySelectorAll('[data-object]').forEach(b=>b.addEventListener('click',()=>{$('droneMovementField').classList.toggle('hide',b.dataset.object!=='drone')}));
 document.querySelectorAll('[data-object]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.object;document.querySelectorAll('[data-object]').forEach(x=>x.classList.toggle('active',x===b));renderRoad()}));
 $('position').addEventListener('input',()=>{$('positionText').textContent=$('position').value+'%';renderRoad()});
 $('answerType').addEventListener('change',()=>{$('mcqFields').classList.toggle('hide',$('answerType').value!=='mcq');$('typedFields').classList.toggle('hide',$('answerType').value!=='typed')});
