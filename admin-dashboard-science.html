@@ -474,7 +474,8 @@ if(!customElements.get("math-field"))customElements.define("math-field",Mathfiel
 <div class="modal-header"><h2>Publish Announcement</h2><button class="close" data-close="announcementModal">✕</button></div>
 <div class="field"><label>Announcement Title</label><input id="announcementTitle" placeholder="Title"></div>
 <div class="field"><label>Message</label><textarea id="announcementBody" placeholder="Write your announcement..."></textarea></div>
-<div class="field"><label>Target Grade</label><select id="announcementGrade"><option value="">All Physical Sciences Grades (9–12)</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
+<div class="field"><label for="announcementAudience">Who should receive this email?</label><select id="announcementAudience"><option value="members">Registered learners/parents (choose grade below)</option><option value="external">External subscribers only</option><option value="all">Everyone opted in (all grades + external subscribers)</option></select></div>
+ <div class="field" id="announcementGradeField"><label for="announcementGrade">Registered learner/parent grade</label><select id="announcementGrade"><option value="">All registered grades (9–12)</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select><small style="color:#64748b">Grade selection applies to registered learners/parents. External subscribers are not assigned grades.</small></div>
 <div class="field" style="padding:13px;border:1px solid #dbe5f2;border-radius:12px;background:#f7faff">
 <label style="display:flex;gap:10px;align-items:flex-start;line-height:1.5;cursor:pointer">
 <input type="checkbox" id="announcementSendEmail" style="width:19px;height:19px;flex:0 0 19px;margin-top:2px;accent-color:#1565c0">
@@ -2010,11 +2011,13 @@ Requirements:
     }
 
     // ANNOUNCEMENTS
+    $("announcementAudience").addEventListener("change",()=>$("announcementGradeField").classList.toggle("hidden",$("announcementAudience").value==="external"||$("announcementAudience").value==="all"));
     $("saveAnnouncement").onclick=async()=>{
         const title=$("announcementTitle").value.trim();
         const body=$("announcementBody").value.trim();
         if(!title||!body)return alert("Enter an announcement title and message.");
         const gradeValue=$("announcementGrade").value;
+        const audience=$("announcementAudience").value;
         const sendEmail=$("announcementSendEmail").checked;
         const testOnly=$("announcementTestOnly").checked;
         if(testOnly&&!sendEmail)return alert("Tick the email option as well as TEST EMAIL ONLY.");
@@ -2026,12 +2029,12 @@ Requirements:
         if(error)return alert("Could not publish announcement: "+error.message);
         if(sendEmail){
             const {data:mailResult,error:mailError}=await db.functions.invoke("ema-send-announcement-email",{
-                body:{announcement_id:announcement.id,grade:gradeValue||null,test_only:testOnly}
+                body:{announcement_id:announcement.id,grade:gradeValue||null,audience,test_only:testOnly}
             });
             if(mailError)return alert("Announcement published, but the email request failed: "+mailError.message);
             if(mailResult?.error)return alert("Announcement published, but emails were not sent: "+mailResult.error);
             if(testOnly)alert("Test email sent only to Hbilankulu0@gmail.com. No learners or parents were emailed.");
-            else alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s).");
+            else alert("Announcement published and emailed to "+(mailResult.sent||0)+" opted-in recipient(s). Audience: "+(audience==="external"?"external subscribers only":audience==="all"?"all registered grades and external subscribers":"registered learners/parents")+".");
         }else{
             alert("Announcement published successfully. No emails were sent.");
         }
