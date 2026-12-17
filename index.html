@@ -486,7 +486,29 @@
 .ema-demo-subjects label{display:inline-flex;align-items:center;gap:7px;margin:7px 16px 4px 0}
 .ema-demo-consent{display:flex!important;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;font-weight:400!important;color:#52617d!important}
 .ema-demo-consent input{margin-top:3px}
+
+/* Premium royal-blue and gold demo experience */
+.ema-demo-modal{background:rgba(3,17,49,.78);backdrop-filter:blur(5px)}
+.ema-demo-dialog{border:1px solid rgba(255,215,0,.55);background:linear-gradient(145deg,#fff 0%,#f4f7ff 100%);box-shadow:0 22px 70px rgba(0,12,45,.38),0 0 0 5px rgba(255,215,0,.10)}
+.ema-demo-dialog:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,#001f66 0%,#1565c0 55%,#ffd700 100%)}
+.ema-demo-close{width:38px;height:38px;border-radius:50%;background:#eaf0ff;color:#001f66;transition:background .2s ease,transform .2s ease}
+.ema-demo-close:hover{background:#fff0b3;transform:rotate(90deg)}
+.ema-demo-shield{background:linear-gradient(135deg,#fff4c2,#ffe27a);color:#001f66;border:1px solid #e5bd35;box-shadow:0 4px 12px rgba(167,121,0,.15)}
+.ema-demo-dialog h2{color:#001f66}
+.ema-demo-promise{padding:11px 14px;border-left:4px solid #ffd700;border-radius:0 8px 8px 0;background:#fff8dc}
+.ema-demo-primary{background:linear-gradient(110deg,#001f66,#1565c0 72%,#1d74cf);color:#fff;border:1px solid #d9b52b;box-shadow:0 5px 14px rgba(0,31,102,.18)}
+.ema-demo-primary:hover:not(:disabled){background:linear-gradient(110deg,#092d80,#1b70cb 72%,#ffd700);color:#fff}
+.ema-demo-dialog form>label,.ema-demo-subjects legend{color:#001f66}
+.ema-demo-dialog input[type=text],.ema-demo-dialog input[type=email],.ema-demo-dialog input[type=tel],.ema-demo-dialog select{border:1px solid #c7d5f0;transition:border-color .2s ease,box-shadow .2s ease}
+.ema-demo-dialog input:focus,.ema-demo-dialog select:focus{outline:none;border-color:#1565c0;box-shadow:0 0 0 3px rgba(21,101,192,.13)}
+.ema-demo-subjects{border-color:#d8c36c;background:linear-gradient(135deg,#fffdf4,#f4f7ff)}
+.ema-demo-subjects input,.ema-demo-consent input{accent-color:#0b398c}
+.ema-demo-privacy{padding:10px 12px;border-radius:8px;background:#edf3ff;color:#425575}
+#ema-demo-status{padding:0 2px}
+#ema-demo-success{padding-top:8px}
+#ema-demo-success .ema-demo-shield{margin-bottom:12px}
 .ema-demo-privacy,.ema-demo-subtitle{font-size:13px}
+
 #ema-demo-status{font-size:14px;margin-top:10px;color:#b42318}
 #ema-demo-status.success{color:#16834a}
 @media(max-width:600px){.ema-demo-dialog{padding:24px 18px}.ema-demo-dialog h2{font-size:22px}}
@@ -1629,13 +1651,35 @@
   const form=document.getElementById("ema-demo-form");
   const success=document.getElementById("ema-demo-success");
   const status=document.getElementById("ema-demo-status");
-  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");trust.hidden=false;form.hidden=true;success.hidden=true;}
+  function animateStage(show,hide){
+    hide.classList.remove("ema-demo-stage-enter");
+    hide.classList.add("ema-demo-stage-leave");
+    window.setTimeout(()=>{
+      hide.classList.remove("ema-demo-stage-leave");
+      hide.hidden=true;
+      show.hidden=false;
+      show.classList.remove("ema-demo-stage-enter");
+      void show.offsetWidth;
+      show.classList.add("ema-demo-stage-enter");
+    },180);
+  }
+  function open(){
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden","false");
+    [trust,form,success].forEach(el=>{el.hidden=true;el.classList.remove("ema-demo-stage-enter","ema-demo-stage-leave");});
+    trust.hidden=false;
+    void trust.offsetWidth;
+    trust.classList.add("ema-demo-stage-enter");
+  }
   function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
   document.getElementById("ema-request-demo-open").addEventListener("click",open);
   document.getElementById("ema-demo-close").addEventListener("click",close);
   document.getElementById("ema-demo-done").addEventListener("click",close);
   modal.addEventListener("click",e=>{if(e.target===modal)close();});
-  document.getElementById("ema-demo-continue").addEventListener("click",()=>{trust.hidden=true;form.hidden=false;document.getElementById("ema-demo-name").focus();});
+  document.getElementById("ema-demo-continue").addEventListener("click",()=>{
+    animateStage(form,trust);
+    window.setTimeout(()=>document.getElementById("ema-demo-name").focus(),210);
+  });
   form.addEventListener("submit",async e=>{
     e.preventDefault();status.className="";status.textContent="";
     const subjects=[...form.querySelectorAll('input[name="subjects"]:checked')].map(x=>x.value);
@@ -1652,7 +1696,8 @@
         marketing_consent:document.getElementById("ema-demo-consent").checked
       });
       if(error)throw error;
-      form.reset();form.hidden=true;success.hidden=false;
+      form.reset();
+      animateStage(success,form);
     }catch(err){console.error("Demo request error:",err);status.textContent="We couldn't submit your request. Please check your details and try again.";}
     finally{button.disabled=false;button.textContent="Submit Demo Request";}
   });
