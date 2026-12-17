@@ -466,6 +466,18 @@
             margin: 0 0 15px;
         }
 
+        .password-account-email {
+            padding: 13px 12px;
+            border: 1px solid #ccd5e3;
+            border-radius: 9px;
+            background: #f1f5fb;
+            color: #001f66;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            overflow-wrap: anywhere;
+        }
+
         .password-field label {
             display: block;
             color: #001f66;
@@ -1339,16 +1351,15 @@
         <form id="passwordChangeForm">
 
             <div class="password-field">
-                <label for="passwordEmail">
-                    EMAIL ADDRESS LINKED TO THIS ACCOUNT
-                </label>
-
-                <input type="email"
-                       id="passwordEmail"
-                       name="email"
-                       placeholder="Enter your registered email address"
-                       autocomplete="username"
-                       required>
+                <label>VERIFIED ACCOUNT EMAIL</label>
+                <div id="passwordAccountEmail"
+                     class="password-account-email"
+                     aria-live="polite">
+                    Checking your signed-in account...
+                </div>
+                <p class="password-hint">
+                    A one-time security code will be sent to the confirmed email address registered to this account. You cannot enter a different email address here.
+                </p>
             </div>
 
             <div class="password-field">
@@ -1406,6 +1417,23 @@
                        autocomplete="new-password"
                        minlength="6"
                        required>
+            </div>
+
+            <div class="password-field" id="passwordCodeField" hidden>
+                <label for="passwordVerificationCode">
+                    EMAIL VERIFICATION CODE
+                </label>
+                <input type="text"
+                       id="passwordVerificationCode"
+                       name="verificationCode"
+                       placeholder="Enter the code sent to your email"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       maxlength="8"
+                       pattern="[0-9]{6,8}">
+                <p class="password-hint">
+                    Enter the one-time code from your EMA security email. The password will not change unless this code is valid.
+                </p>
             </div>
 
             <div id="passwordFormError"
@@ -1541,10 +1569,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     const openPasswordButton = $("openPasswordPanel");
     const closePasswordButton = $("closePasswordPanel");
 
-    const passwordEmail = $("passwordEmail");
+    const passwordAccountEmail = $("passwordAccountEmail");
     const oldPassword = $("oldPassword");
     const newPassword = $("newPassword");
     const verifyPassword = $("verifyPassword");
+    const passwordCodeField = $("passwordCodeField");
+    const passwordVerificationCode = $("passwordVerificationCode");
+
+    let passwordVerificationSent = false;
+    let verifiedAccountEmail = "";
 
     const passwordError = $("passwordFormError");
     const passwordSuccess = $("passwordSuccess");
@@ -1647,6 +1680,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         passwordForm.reset();
 
+        passwordVerificationSent = false;
+        verifiedAccountEmail = "";
+        passwordCodeField.hidden = true;
+        passwordVerificationCode.required = false;
+        passwordAccountEmail.textContent = "Checking your signed-in account...";
+        oldPassword.disabled = false;
+
         strengthFill.style.width = "0%";
 
         strengthLabel.textContent =
@@ -1679,33 +1719,37 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         document.body.style.overflow = "hidden";
 
-        // Fill the registered email automatically.
-        // The learner can still check or enter it manually.
+        // Show only a masked address from the authenticated Supabase user.
+        // The learner cannot type or substitute another account's email.
 
-        if (learnerProfile && learnerProfile.email) {
+        try {
+            const { data, error } = await EMA.db.auth.getUser();
+            const authUser = data?.user;
 
-            passwordEmail.value =
-                learnerProfile.email;
-
-        } else if (window.EMA && EMA.db) {
-
-            try {
-
-                const { data } =
-                    await EMA.db.auth.getUser();
-
-                if (data && data.user && data.user.email) {
-                    passwordEmail.value = data.user.email;
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Could not retrieve learner email:",
-                    error
-                );
-
+            if (error || !authUser || !authUser.email) {
+                throw new Error("Your signed-in account could not be verified. Please log in again.");
             }
+
+            if (!authUser.email_confirmed_at) {
+                passwordAccountEmail.textContent = "Email address not confirmed";
+                showPasswordError("Your account email has not been confirmed. Please contact EMA before changing your password.");
+            } else {
+                verifiedAccountEmail = authUser.email;
+                const parts = authUser.email.split("@");
+                const local = parts[0] || "";
+                const domain = parts[1] || "";
+                const maskedLocal = local.length <= 2
+                    ? local.charAt(0) + "*"
+                    : local.charAt(0) + "*".repeat(Math.min(local.length - 2, 6)) + local.slice(-1);
+                const domainParts = domain.split(".");
+                const maskedDomain = domainParts.length
+                    ? domainParts[0].charAt(0) + "***" + (domainParts[0].length > 1 ? domainParts[0].slice(-1) : "") + (domainParts.length > 1 ? "." + domainParts.slice(1).join(".") : "")
+                    : "***";
+                passwordAccountEmail.textContent = maskedLocal + "@" + maskedDomain;
+            }
+        } catch (error) {
+            passwordAccountEmail.textContent = "Unable to verify account email";
+            showPasswordError(error.message || "Your account email could not be checked.");
         }
 
         // Request actual browser fullscreen when supported.
@@ -1781,183 +1825,132 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     });
 
-    // PASSWORD CHANGE
+    // PASSWORD CHANGE — PASSWORD IS SAVED ONLY AFTER EMAIL REAUTHENTICATION
 
     passwordForm.addEventListener(
         "submit",
         async function (event) {
-
             event.preventDefault();
 
-            if (passwordChangeInProgress ||
-                passwordChangeSuccessful) {
-                return;
-            }
+            if (passwordChangeInProgress || passwordChangeSuccessful) return;
 
             clearPasswordError();
 
-            const email = passwordEmail.value.trim();
             const currentPassword = oldPassword.value;
             const newPasswordValue = newPassword.value;
             const confirmedPassword = verifyPassword.value;
+            const verificationCode = passwordVerificationCode.value.trim();
 
-            if (!email || !currentPassword ||
-                !newPasswordValue || !confirmedPassword) {
-
-                showPasswordError(
-                    "Please complete all four fields."
-                );
-
+            if (!newPasswordValue || !confirmedPassword || (!passwordVerificationSent && !currentPassword)) {
+                showPasswordError(passwordVerificationSent
+                    ? "Please enter and confirm your new password."
+                    : "Please complete your current password and both new-password fields.");
                 return;
             }
 
             if (newPasswordValue.length < 6) {
-
-                showPasswordError(
-                    "Your new password must contain at least 6 characters."
-                );
-
+                showPasswordError("Your new password must contain at least 6 characters.");
                 return;
             }
 
             if (newPasswordValue !== confirmedPassword) {
-
-                showPasswordError(
-                    "Your new password and verification password do not match."
-                );
-
+                showPasswordError("Your new password and verification password do not match.");
                 return;
             }
 
-            if (newPasswordValue === currentPassword) {
-
-                showPasswordError(
-                    "Your new password must be different from your old password."
-                );
-
+            if (!passwordVerificationSent && newPasswordValue === currentPassword) {
+                showPasswordError("Your new password must be different from your old password.");
                 return;
             }
 
-            if (!window.EMA ||
-                !EMA.db ||
-                !EMA.db.auth) {
+            if (passwordVerificationSent && !/^[0-9]{6,8}$/.test(verificationCode)) {
+                showPasswordError("Enter the 6–8 digit verification code sent to your confirmed email address.");
+                return;
+            }
 
-                showPasswordError(
-                    "The account security service is unavailable. Please refresh and try again."
-                );
-
+            if (!window.EMA || !EMA.db || !EMA.db.auth) {
+                showPasswordError("The account security service is unavailable. Please refresh and try again.");
                 return;
             }
 
             passwordChangeInProgress = true;
-
             savePasswordButton.disabled = true;
 
-            savePasswordButton.textContent =
-                "VERIFYING ACCOUNT...";
-
             try {
+                if (!passwordVerificationSent) {
+                    savePasswordButton.textContent = "VERIFYING CURRENT PASSWORD...";
 
-                // STEP 1: VERIFY THE CURRENT SIGNED-IN ACCOUNT
+                    const { data: currentData, error: currentError } = await EMA.db.auth.getUser();
+                    const currentUser = currentData?.user;
 
-                const {
-                    data: currentUserData,
-                    error: currentUserError
-                } = await EMA.db.auth.getUser();
+                    if (currentError || !currentUser || !currentUser.email) {
+                        throw new Error("Your login session could not be verified. Please log in again.");
+                    }
 
-                if (currentUserError) {
-                    throw currentUserError;
+                    if (!currentUser.email_confirmed_at) {
+                        throw new Error("Your account email has not been confirmed. Please contact EMA before changing your password.");
+                    }
+
+                    verifiedAccountEmail = currentUser.email;
+
+                    const { data: passwordCheck, error: passwordCheckError } =
+                        await EMA.db.auth.signInWithPassword({
+                            email: currentUser.email,
+                            password: currentPassword
+                        });
+
+                    if (passwordCheckError || !passwordCheck?.user || passwordCheck.user.id !== currentUser.id) {
+                        throw new Error("Your current password is incorrect. Please check it and try again.");
+                    }
+
+                    savePasswordButton.textContent = "SENDING EMAIL CODE...";
+
+                    const sentEmail = await EMA.sendPasswordChangeCode();
+                    if (!sentEmail || sentEmail.toLowerCase() !== currentUser.email.toLowerCase()) {
+                        throw new Error("The verification email could not be matched to your signed-in account.");
+                    }
+
+                    const emailParts = sentEmail.split("@");
+                    const local = emailParts[0] || "";
+                    const domain = emailParts[1] || "";
+                    const maskedLocal = local.length <= 2
+                        ? local.charAt(0) + "*"
+                        : local.charAt(0) + "*".repeat(Math.min(local.length - 2, 6)) + local.slice(-1);
+                    const domainParts = domain.split(".");
+                    const maskedDomain = domainParts.length
+                        ? domainParts[0].charAt(0) + "***" + (domainParts[0].length > 1 ? domainParts[0].slice(-1) : "") + (domainParts.length > 1 ? "." + domainParts.slice(1).join(".") : "")
+                        : "***";
+
+                    passwordAccountEmail.textContent = maskedLocal + "@" + maskedDomain;
+                    passwordVerificationSent = true;
+                    passwordCodeField.hidden = false;
+                    passwordVerificationCode.required = true;
+                    oldPassword.disabled = true;
+                    passwordVerificationCode.focus();
+
+                    passwordChangeInProgress = false;
+                    savePasswordButton.disabled = false;
+                    savePasswordButton.textContent = "VERIFY CODE & CHANGE PASSWORD";
+
+                    showPasswordError("A one-time security code has been sent to your confirmed account email. Enter that code to complete the password change.");
+                    passwordError.style.color = "#155724";
+                    passwordError.style.background = "#eef9f0";
+                    passwordError.style.borderColor = "#b7e2bf";
+                    return;
                 }
 
-                const currentUser = currentUserData?.user;
+                savePasswordButton.textContent = "VERIFYING EMAIL CODE...";
 
-                if (!currentUser || !currentUser.email) {
+                const updateData = await EMA.verifyPasswordChangeCode(
+                    verificationCode,
+                    newPasswordValue
+                );
 
-                    throw new Error(
-                        "Your login session could not be verified. Please log in again."
-                    );
-
+                if (!updateData?.user || updateData.user.id !== (await EMA.db.auth.getUser()).data?.user?.id) {
+                    throw new Error("The password update could not be confirmed for this account.");
                 }
-
-                // STEP 2: CHECK THE EMAIL ADDRESS
-
-                if (
-                    email.toLowerCase() !==
-                    currentUser.email.toLowerCase()
-                ) {
-
-                    throw new Error(
-                        "The email address does not match the account currently signed in."
-                    );
-
-                }
-
-                // STEP 3: VERIFY THE OLD PASSWORD
-
-                savePasswordButton.textContent =
-                    "CHECKING OLD PASSWORD...";
-
-                const {
-                    data: verifiedData,
-                    error: verificationError
-                } = await EMA.db.auth.signInWithPassword({
-
-                    email: currentUser.email,
-
-                    password: currentPassword
-
-                });
-
-                if (verificationError) {
-
-                    throw new Error(
-                        "Your old password is incorrect. Please check it and try again."
-                    );
-
-                }
-
-                if (
-                    !verifiedData ||
-                    !verifiedData.user ||
-                    verifiedData.user.id !== currentUser.id
-                ) {
-
-                    throw new Error(
-                        "Account verification failed. Please log in again."
-                    );
-
-                }
-
-                // STEP 4: SAVE THE NEW PASSWORD PERMANENTLY
-
-                savePasswordButton.textContent =
-                    "SAVING NEW PASSWORD...";
-
-                const {
-                    data: updateData,
-                    error: updateError
-                } = await EMA.db.auth.updateUser({
-
-                    password: newPasswordValue
-
-                });
-
-                if (updateError) {
-                    throw updateError;
-                }
-
-                if (!updateData || !updateData.user) {
-
-                    throw new Error(
-                        "Supabase did not confirm the password update. Please try again."
-                    );
-
-                }
-
-                // STEP 5: DISPLAY GREEN SUCCESS MESSAGE
 
                 passwordChangeSuccessful = true;
-
                 passwordChangeInProgress = false;
 
                 passwordForm.querySelectorAll("input").forEach(input => {
@@ -1965,68 +1958,42 @@ document.addEventListener("DOMContentLoaded", async function () {
                 });
 
                 passwordActions.hidden = true;
-
                 passwordError.classList.remove("show");
-
+                passwordError.style.color = "";
+                passwordError.style.background = "";
+                passwordError.style.borderColor = "";
                 passwordSuccess.classList.add("show");
-
-                // Remove sensitive values from the form.
 
                 oldPassword.value = "";
                 newPassword.value = "";
                 verifyPassword.value = "";
+                passwordVerificationCode.value = "";
 
                 strengthFill.style.width = "0%";
-
-                strengthLabel.textContent =
-                    "Password successfully updated";
-
+                strengthLabel.textContent = "Password successfully updated";
                 strengthLabel.style.color = "#166534";
 
-                // STEP 6: WAIT 3 SECONDS, SIGN OUT, THEN REDIRECT
-
                 setTimeout(async function () {
-
                     try {
-
                         await EMA.db.auth.signOut();
-
                     } catch (signOutError) {
-
-                        console.error(
-                            "Automatic logout error:",
-                            signOutError
-                        );
-
+                        console.error("Automatic logout error:", signOutError);
                     }
-
-                    // Force the learner to log in using the new password.
-
                     window.location.replace("login.html");
-
                 }, 3000);
 
             } catch (error) {
-
-                console.error(
-                    "Password change error:",
-                    error
-                );
-
+                console.error("Password change error:", error);
                 passwordChangeInProgress = false;
-
                 savePasswordButton.disabled = false;
-
-                savePasswordButton.textContent =
-                    "SAVE NEW PASSWORD";
-
-                showPasswordError(
-                    error.message ||
-                    "Your password could not be changed. Please try again."
-                );
-
+                savePasswordButton.textContent = passwordVerificationSent
+                    ? "VERIFY CODE & CHANGE PASSWORD"
+                    : "SEND VERIFICATION CODE";
+                passwordError.style.color = "";
+                passwordError.style.background = "";
+                passwordError.style.borderColor = "";
+                showPasswordError(error.message || "Your password could not be changed. Please try again.");
             }
-
         }
     );
 
