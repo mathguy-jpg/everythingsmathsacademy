@@ -515,6 +515,8 @@
                         <button type="button">Start Your 3-Day Free Trial</button>
                     </a>
 
+                    <button type="button" id="ema-request-demo-open">Request a Demo</button>
+
                     <a href="video-ad.html">
                         <button type="button">Explore Our Lessons</button>
                     </a>
@@ -1617,6 +1619,44 @@
 
     loadReviews();
     handleReviewReturn();
+</script>
+
+
+<script>
+(function(){
+  const modal=document.getElementById("ema-demo-modal");
+  const trust=document.getElementById("ema-demo-trust");
+  const form=document.getElementById("ema-demo-form");
+  const success=document.getElementById("ema-demo-success");
+  const status=document.getElementById("ema-demo-status");
+  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");trust.hidden=false;form.hidden=true;success.hidden=true;}
+  function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
+  document.getElementById("ema-request-demo-open").addEventListener("click",open);
+  document.getElementById("ema-demo-close").addEventListener("click",close);
+  document.getElementById("ema-demo-done").addEventListener("click",close);
+  modal.addEventListener("click",e=>{if(e.target===modal)close();});
+  document.getElementById("ema-demo-continue").addEventListener("click",()=>{trust.hidden=true;form.hidden=false;document.getElementById("ema-demo-name").focus();});
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();status.className="";status.textContent="";
+    const subjects=[...form.querySelectorAll('input[name="subjects"]:checked')].map(x=>x.value);
+    if(!subjects.length){status.textContent="Please select at least one subject.";return;}
+    const email=document.getElementById("ema-demo-email").value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Please enter a valid email address.";return;}
+    if(!window.EMA?.db){status.textContent="The application service is unavailable. Please try again later.";return;}
+    const button=document.getElementById("ema-demo-submit");button.disabled=true;button.textContent="Submitting...";
+    try{
+      const {error}=await EMA.db.from("demo_requests").insert({
+        full_name:document.getElementById("ema-demo-name").value.trim(),email,
+        whatsapp_number:document.getElementById("ema-demo-whatsapp").value.trim()||null,
+        grade:Number(document.getElementById("ema-demo-grade").value),subjects,
+        marketing_consent:document.getElementById("ema-demo-consent").checked
+      });
+      if(error)throw error;
+      form.reset();form.hidden=true;success.hidden=false;
+    }catch(err){console.error("Demo request error:",err);status.textContent="We couldn't submit your request. Please check your details and try again.";}
+    finally{button.disabled=false;button.textContent="Submit Demo Request";}
+  });
+})();
 </script>
 
 </body>
