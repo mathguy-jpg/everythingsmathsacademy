@@ -834,6 +834,74 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     });
 
+
+    // DEMO REQUEST QUEUE
+    document.getElementById("refreshDemoRequests").addEventListener("click", loadDemoRequests);
+
+    async function loadDemoRequests() {
+      demoStatus.textContent = "Loading demo requests...";
+      demoList.innerHTML = "";
+      try {
+        const { data, error } = await EMA.db.from("demo_requests")
+          .select("id,full_name,email,whatsapp_number,grade,subjects,marketing_consent,created_at")
+          .eq("status","pending").order("created_at",{ascending:false});
+        if (error) throw error;
+        if (!data || !data.length) {
+          demoStatus.textContent = "No pending demo requests.";
+          demoList.innerHTML = '<p style="color:#64748b">New applications will appear here automatically after submission.</p>';
+          return;
+        }
+        demoStatus.textContent = data.length + " pending request(s).";
+        demoList.innerHTML = data.map(r => {
+          const safe = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+          return '<article style="border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">'
+            + '<div style="min-width:220px;flex:1"><strong style="color:#001f66;font-size:17px">'+safe(r.full_name)+'</strong>'
+            + '<p style="margin:6px 0;color:#52617d">Email: '+safe(r.email)+'</p>'
+            + '<p style="margin:6px 0;color:#52617d">WhatsApp: '+safe(r.whatsapp_number || "Not provided")+'</p>'
+            + '<p style="margin:6px 0;color:#52617d">Grade '+safe(r.grade)+' · '+safe((r.subjects||[]).join(", "))+'</p>'
+            + '<small style="color:#64748b">Marketing email consent: '+(r.marketing_consent?"Yes":"No")+'</small></div>'
+            + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+            + '<button type="button" data-demo-action="approve" data-demo-id="'+safe(r.id)+'" style="background:#16834a;color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:700">Approve & Email Login</button>'
+            + '<button type="button" data-demo-action="reject" data-demo-id="'+safe(r.id)+'" style="background:#b42318;color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:700">Reject & Delete</button>'
+            + '</div></article>';
+        }).join("");
+      } catch (error) {
+        console.error("Demo requests loading error:",error);
+        demoStatus.textContent = "Could not load demo requests: " + (error.message || "Unknown error.");
+      }
+    }
+
+    demoList.addEventListener("click", async event => {
+      const button = event.target.closest("button[data-demo-action]");
+      if (!button) return;
+      const action = button.dataset.demoAction;
+      const requestId = button.dataset.demoId;
+      const confirmation = action === "approve"
+        ? "Approve this applicant, create a 3-day demo account and email their login details?"
+        : "Reject this demo request and permanently delete its request record?";
+      if (!window.confirm(confirmation)) return;
+      button.disabled = true;
+      const original = button.textContent;
+      button.textContent = action === "approve" ? "Creating account..." : "Deleting...";
+      demoStatus.textContent = "";
+      try {
+        const { data, error } = await EMA.db.functions.invoke("ema-demo-request-action", {
+          body: { request_id: requestId, action }
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        demoStatus.textContent = action === "approve"
+          ? "Demo approved. Login details have been emailed. Access expires in 3 days."
+          : "Request rejected and deleted.";
+        await loadDemoRequests();
+      } catch (error) {
+        console.error("Demo action error:",error);
+        demoStatus.textContent = "Action failed: " + (error.message || "Please try again.");
+        button.disabled = false;
+        button.textContent = original;
+      }
+    });
+
     // LOAD ALL REVIEWS
     async function loadReviews() {
 
