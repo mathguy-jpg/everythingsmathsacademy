@@ -398,13 +398,13 @@
         /* =========================================
            EMA DEMO REQUEST — ISOLATED STYLES ONLY
         ========================================= */
-        .hero-buttons .ema-demo-open-btn {
+        #ema-demo-open {
             margin-top: 20px; padding: 18px 30px; border: 2px solid #ffd700;
             border-radius: 15px; background: linear-gradient(135deg, #001f66, #1565c0);
             color: #ffd700; font-size: 18px; font-weight: 700; white-space: nowrap;
             cursor: pointer; transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
         }
-        .hero-buttons .ema-demo-open-btn:hover {
+        #ema-demo-open:hover {
             transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 31, 102, .2);
             background: linear-gradient(135deg, #063b91, #001f66);
         }
@@ -413,14 +413,16 @@
             align-items: center; justify-content: center; padding: 20px;
             background: rgba(3, 15, 43, .72); opacity: 0; transition: opacity .25s ease;
         }
-        #ema-demo-modal.is-open { display: flex; opacity: 1; }
+        #ema-demo-modal.is-open { display: flex; opacity: 1; animation: emaDemoFadeIn .24s ease both; }
+        @keyframes emaDemoFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes emaDemoPanelIn { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
         #ema-demo-modal .ema-demo-panel {
             position: relative; width: min(640px, 100%); max-height: 90vh; overflow-y: auto;
             padding: 30px; border: 2px solid #e4bd32; border-radius: 20px;
             background: #fff; color: #172b50; box-shadow: 0 22px 65px rgba(0, 0, 0, .3);
             transform: translateY(14px) scale(.985); transition: transform .25s ease;
         }
-        #ema-demo-modal.is-open .ema-demo-panel { transform: translateY(0) scale(1); }
+        #ema-demo-modal.is-open .ema-demo-panel { transform: translateY(0) scale(1); animation: emaDemoPanelIn .24s ease both; }
         #ema-demo-modal .ema-demo-close {
             position: absolute; top: 12px; right: 14px; width: 38px; height: 38px;
             border: 0; border-radius: 50%; background: #edf2fb; color: #001f66;
