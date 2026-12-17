@@ -116,53 +116,6 @@
       if (error) throw error;
     },
 
-    // SEND A SUPABASE REAUTHENTICATION CODE TO THE VERIFIED ACCOUNT EMAIL
-    async sendPasswordChangeCode() {
-      const { data, error } = await client.auth.getUser();
-      const user = data?.user;
-
-      if (error || !user || !user.email) {
-        throw new Error('Your account could not be verified. Please log in again.');
-      }
-
-      if (!user.email_confirmed_at) {
-        throw new Error('Your account email has not been confirmed. Please contact EMA before changing your password.');
-      }
-
-      const { error: reauthError } = await client.auth.reauthenticate();
-      if (reauthError) throw reauthError;
-
-      return user.email;
-    },
-
-    // CHANGE PASSWORD ONLY WITH THE ONE-TIME REAUTHENTICATION NONCE
-    async verifyPasswordChangeCode(nonce, newPassword) {
-      const cleanNonce = String(nonce || '').trim();
-
-      if (!cleanNonce || !newPassword) {
-        throw new Error('Please enter the email verification code and your new password.');
-      }
-
-      const { data: beforeData, error: beforeError } = await client.auth.getUser();
-      const beforeUser = beforeData?.user;
-
-      if (beforeError || !beforeUser || !beforeUser.email || !beforeUser.email_confirmed_at) {
-        throw new Error('Your verified account session has expired. Please log in again.');
-      }
-
-      const { data, error } = await client.auth.updateUser({
-        password: newPassword,
-        nonce: cleanNonce
-      });
-
-      if (error) throw error;
-
-      if (!data?.user || data.user.id !== beforeUser.id) {
-        throw new Error('The password update could not be matched to your verified account.');
-      }
-
-      return data;
-    },
 // VERIFY FORGOTTEN-PASSWORD CODE AND SET NEW PASSWORD
 async verifyPasswordRecoveryCode(email, token, newPassword) {
   const cleanEmail = String(email || '').trim().toLowerCase();
@@ -192,16 +145,13 @@ async verifyPasswordRecoveryCode(email, token, newPassword) {
 
   return data;
 },
-    // PASSWORD UPDATES MUST INCLUDE THE EMAIL REAUTHENTICATION NONCE
-    async updatePassword(newPassword, nonce) {
-      const cleanNonce = String(nonce || '').trim();
-      if (!cleanNonce) {
-        throw new Error('Email verification is required before changing your password.');
-      }
-
-      const { data, error } = await client.auth.updateUser({
-        password: newPassword,
-        nonce: cleanNonce
+    // UPDATE PASSWORD FOR AN AUTHENTICATED USER
+    async updatePassword(newPassword) {
+      const {
+        data,
+        error
+      } = await client.auth.updateUser({
+        password: newPassword
       });
 
       if (error) throw error;
