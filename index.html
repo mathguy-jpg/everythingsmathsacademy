@@ -394,6 +394,86 @@
                 padding: 22px 18px;
             }
         }
+    
+        /* =========================================
+           EMA DEMO REQUEST — ISOLATED STYLES ONLY
+        ========================================= */
+        .hero-buttons .ema-demo-open-btn {
+            margin-top: 20px; padding: 18px 30px; border: 2px solid #ffd700;
+            border-radius: 15px; background: linear-gradient(135deg, #001f66, #1565c0);
+            color: #ffd700; font-size: 18px; font-weight: 700; white-space: nowrap;
+            cursor: pointer; transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+        }
+        .hero-buttons .ema-demo-open-btn:hover {
+            transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 31, 102, .2);
+            background: linear-gradient(135deg, #063b91, #001f66);
+        }
+        #ema-demo-modal {
+            position: fixed; inset: 0; z-index: 99999; display: none;
+            align-items: center; justify-content: center; padding: 20px;
+            background: rgba(3, 15, 43, .72); opacity: 0; transition: opacity .25s ease;
+        }
+        #ema-demo-modal.is-open { display: flex; opacity: 1; }
+        #ema-demo-modal .ema-demo-panel {
+            position: relative; width: min(640px, 100%); max-height: 90vh; overflow-y: auto;
+            padding: 30px; border: 2px solid #e4bd32; border-radius: 20px;
+            background: #fff; color: #172b50; box-shadow: 0 22px 65px rgba(0, 0, 0, .3);
+            transform: translateY(14px) scale(.985); transition: transform .25s ease;
+        }
+        #ema-demo-modal.is-open .ema-demo-panel { transform: translateY(0) scale(1); }
+        #ema-demo-modal .ema-demo-close {
+            position: absolute; top: 12px; right: 14px; width: 38px; height: 38px;
+            border: 0; border-radius: 50%; background: #edf2fb; color: #001f66;
+            font-size: 25px; cursor: pointer;
+        }
+        #ema-demo-modal .ema-demo-heading {
+            margin: 0 42px 10px 0; color: #001f66; font-size: 27px;
+        }
+        #ema-demo-modal .ema-demo-trust {
+            margin: 0 0 22px; padding: 16px 18px; border-left: 4px solid #d9ad16;
+            border-radius: 10px; background: #f5f8ff; color: #40516e; line-height: 1.65;
+        }
+        #ema-demo-modal .ema-demo-field { margin: 15px 0; text-align: left; }
+        #ema-demo-modal .ema-demo-field > label,
+        #ema-demo-modal .ema-demo-field > legend {
+            display: block; margin-bottom: 7px; color: #172b50; font-weight: 700;
+        }
+        #ema-demo-modal input[type="text"], #ema-demo-modal input[type="email"],
+        #ema-demo-modal input[type="tel"], #ema-demo-modal select {
+            display: block; width: 100%; min-height: 46px; padding: 11px 12px;
+            border: 1px solid #cbd5e1; border-radius: 9px; background: #fff;
+            color: #172b50; font: inherit; box-sizing: border-box;
+        }
+        #ema-demo-modal input:focus, #ema-demo-modal select:focus {
+            outline: 2px solid #a8c5f4; border-color: #1565c0;
+        }
+        #ema-demo-modal .ema-demo-subjects {
+            display: flex; flex-wrap: wrap; gap: 12px 22px; padding: 12px 14px;
+            border: 1px solid #d7dfec; border-radius: 9px;
+        }
+        #ema-demo-modal .ema-demo-subjects label,
+        #ema-demo-modal .ema-demo-consent label {
+            display: inline-flex; align-items: flex-start; gap: 8px;
+            color: #40516e; line-height: 1.5;
+        }
+        #ema-demo-modal .ema-demo-consent { margin: 17px 0; text-align: left; }
+        #ema-demo-modal .ema-demo-submit {
+            width: 100%; min-height: 50px; padding: 13px 20px; border: 0;
+            border-radius: 10px; background: linear-gradient(135deg, #001f66, #1565c0);
+            color: #ffd700; font-size: 16px; font-weight: 700; cursor: pointer;
+            transition: transform .2s ease, opacity .2s ease;
+        }
+        #ema-demo-modal .ema-demo-submit:hover { transform: translateY(-2px); }
+        #ema-demo-modal .ema-demo-submit:disabled { opacity: .6; cursor: wait; }
+        #ema-demo-modal .ema-demo-status { margin: 14px 0 0; color: #40516e; line-height: 1.55; text-align: center; }
+        #ema-demo-modal .ema-demo-status.error { color: #b42318; }
+        #ema-demo-modal .ema-demo-status.success { color: #14733d; }
+        @media (max-width: 600px) {
+            #ema-demo-modal { padding: 10px; }
+            #ema-demo-modal .ema-demo-panel { padding: 24px 18px; max-height: 94vh; }
+            #ema-demo-modal .ema-demo-heading { font-size: 23px; }
+        }
+
     </style>
 
     <script src="script.js" defer></script>
@@ -451,6 +531,8 @@
                     <a href="video-ad.html">
                         <button type="button">Explore Our Lessons</button>
                     </a>
+
+                    <button type="button" class="ema-demo-open-btn" id="ema-demo-open">Request a Demo</button>
                 </div>
             </div>
 
@@ -824,6 +906,61 @@
     </footer>
 
 </div>
+</div>
+
+
+
+<!-- EMA DEMO REQUEST POPUP -->
+<div id="ema-demo-modal" aria-hidden="true">
+    <section class="ema-demo-panel" role="dialog" aria-modal="true" aria-labelledby="ema-demo-heading">
+        <button type="button" class="ema-demo-close" id="ema-demo-close" aria-label="Close demo request">&times;</button>
+        <h2 class="ema-demo-heading" id="ema-demo-heading">Request Your Free EMA Demo</h2>
+        <p class="ema-demo-trust">
+            We understand that learners and parents want to know an academy is genuine before sharing their details.
+            Everything&rsquo;s Maths Academy is a South African online learning academy offering Mathematics and
+            Physical Sciences support. We welcome you to explore our lessons and learner reviews, and experience
+            the platform through a demo before deciding whether it is right for you.
+        </p>
+        <form id="ema-demo-form">
+            <div class="ema-demo-field">
+                <label for="ema-demo-name">Full name *</label>
+                <input id="ema-demo-name" name="full_name" type="text" autocomplete="name" maxlength="120" required>
+            </div>
+            <div class="ema-demo-field">
+                <label for="ema-demo-email">Email address *</label>
+                <input id="ema-demo-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            </div>
+            <div class="ema-demo-field">
+                <label for="ema-demo-whatsapp">WhatsApp number</label>
+                <input id="ema-demo-whatsapp" name="whatsapp_number" type="tel" autocomplete="tel" maxlength="24" placeholder="e.g. 071 234 5678">
+            </div>
+            <div class="ema-demo-field">
+                <label for="ema-demo-grade">Current grade *</label>
+                <select id="ema-demo-grade" name="grade" required>
+                    <option value="">Choose your grade</option>
+                    <option value="9">Grade 9</option>
+                    <option value="10">Grade 10</option>
+                    <option value="11">Grade 11</option>
+                    <option value="12">Grade 12</option>
+                </select>
+            </div>
+            <fieldset class="ema-demo-field" style="border:0;padding:0;margin-left:0;margin-right:0">
+                <legend>Subjects you want to explore *</legend>
+                <div class="ema-demo-subjects">
+                    <label><input type="checkbox" name="subjects" value="Mathematics"> Mathematics</label>
+                    <label><input type="checkbox" name="subjects" value="Physical Sciences"> Physical Sciences</label>
+                </div>
+            </fieldset>
+            <div class="ema-demo-consent">
+                <label>
+                    <input type="checkbox" id="ema-demo-marketing" name="marketing_consent">
+                    <span>Yes, I would also like to receive academy news, learning updates and announcements by email. (Optional)</span>
+                </label>
+            </div>
+            <button type="submit" class="ema-demo-submit" id="ema-demo-submit">Submit Demo Request</button>
+            <p class="ema-demo-status" id="ema-demo-status" role="status" aria-live="polite"></p>
+        </form>
+    </section>
 </div>
 
 <!-- SUPABASE -->
@@ -1550,6 +1687,98 @@
 
     loadReviews();
     handleReviewReturn();
+
+    /* =========================================
+       EMA DEMO REQUEST POPUP AND SUBMISSION
+    ========================================= */
+    (function initialiseEmaDemoRequest() {
+        const modal = document.getElementById("ema-demo-modal");
+        const openButton = document.getElementById("ema-demo-open");
+        const closeButton = document.getElementById("ema-demo-close");
+        const form = document.getElementById("ema-demo-form");
+        const submitButton = document.getElementById("ema-demo-submit");
+        const status = document.getElementById("ema-demo-status");
+        if (!modal || !openButton || !closeButton || !form || !submitButton || !status) return;
+
+        function openDemoPopup() {
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            window.setTimeout(() => document.getElementById("ema-demo-name")?.focus(), 80);
+        }
+        function closeDemoPopup() {
+            modal.classList.remove("is-open");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            openButton.focus();
+        }
+
+        openButton.addEventListener("click", openDemoPopup);
+        closeButton.addEventListener("click", closeDemoPopup);
+        modal.addEventListener("click", event => {
+            if (event.target === modal) closeDemoPopup();
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && modal.classList.contains("is-open")) closeDemoPopup();
+        });
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            status.className = "ema-demo-status";
+            status.textContent = "";
+            const fullName = document.getElementById("ema-demo-name").value.trim();
+            const email = document.getElementById("ema-demo-email").value.trim().toLowerCase();
+            const whatsapp = document.getElementById("ema-demo-whatsapp").value.trim();
+            const grade = Number(document.getElementById("ema-demo-grade").value);
+            const subjects = Array.from(form.querySelectorAll('input[name="subjects"]:checked')).map(input => input.value);
+            const marketingConsent = document.getElementById("ema-demo-marketing").checked;
+
+            if (!subjects.length) {
+                status.className = "ema-demo-status error";
+                status.textContent = "Please select at least one subject.";
+                return;
+            }
+            if (!fullName || !email || ![9, 10, 11, 12].includes(grade)) {
+                status.className = "ema-demo-status error";
+                status.textContent = "Please complete your name, email address and grade.";
+                return;
+            }
+            const demoDb = window.EMA?.db || db;
+            if (!demoDb) {
+                status.className = "ema-demo-status error";
+                status.textContent = "The demo request service is temporarily unavailable. Please try again later.";
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting Request...";
+            try {
+                const { error } = await demoDb.from("demo_requests").insert([{
+                    full_name: fullName,
+                    email,
+                    whatsapp_number: whatsapp || null,
+                    grade,
+                    subjects,
+                    marketing_consent: marketingConsent,
+                    status: "pending"
+                }]);
+                if (error) throw error;
+                form.reset();
+                status.className = "ema-demo-status success";
+                status.textContent = "Thank you! Your demo request has been received and is now awaiting admin review. If approved, your 3-day demo login details will be sent to your email address.";
+            } catch (error) {
+                console.error("EMA demo request submission failed:", error);
+                status.className = "ema-demo-status error";
+                status.textContent = error?.message
+                    ? "We could not submit your request: " + error.message
+                    : "We could not submit your request. Please try again.";
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit Demo Request";
+            }
+        });
+    })();
+
 </script>
 
 </body>
