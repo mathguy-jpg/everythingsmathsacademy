@@ -46,6 +46,15 @@
         .single();
 
       if (
+        profile && profile.is_demo && profile.demo_expires_at &&
+        new Date(profile.demo_expires_at).getTime() <= Date.now()
+      ) {
+        await client.auth.signOut();
+        window.location.replace('lessons.html?demo=expired');
+        return null;
+      }
+
+      if (
         pErr ||
         !profile ||
         profile.status !== 'active' ||
@@ -96,6 +105,20 @@
       });
 
       if (error) throw error;
+
+      const { data: profile } = await client
+        .from('profiles')
+        .select('is_demo,demo_expires_at,status')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      if (profile?.is_demo && profile.demo_expires_at &&
+          new Date(profile.demo_expires_at).getTime() <= Date.now()) {
+        await client.auth.signOut();
+        window.location.replace('lessons.html?demo=expired');
+        throw new Error('Your 3-day demo has ended. Choose a subscription on Our Lessons to continue learning.');
+      }
+
       return data;
     },
 
