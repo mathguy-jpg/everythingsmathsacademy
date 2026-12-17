@@ -742,6 +742,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const reviewManagement =
         document.getElementById("reviewManagement");
+    const demoManagement = document.getElementById("demoRequestManagement");
+    const demoList = document.getElementById("demoRequestList");
+    const demoStatus = document.getElementById("demoRequestStatus");
 
     const reviewList =
         document.getElementById("reviewList");
@@ -763,10 +766,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Administrator access could not be verified.";
         portals.hidden = true;
         reviewManagement.hidden = true;
+        demoManagement.hidden = true;
     }
 
     portals.hidden = true;
     reviewManagement.hidden = true;
+        demoManagement.hidden = true;
 
     if (!window.EMA ||
         typeof EMA.requireSession !== "function") {
@@ -798,6 +803,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         errorBox.hidden = true;
         portals.hidden = false;
         reviewManagement.hidden = false;
+        demoManagement.hidden = false;
 
         // LOAD REVIEWS AFTER ADMIN AUTHENTICATION
         await loadReviews();
