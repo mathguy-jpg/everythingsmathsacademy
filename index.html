@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=1100">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="description" content="Everything's Maths Academy (EMA) is a South African online learning platform for Grades 10–12, offering Mathematics and Physical Sciences tutoring, examination preparation and academic support.">
 
@@ -487,9 +487,14 @@
 .ema-demo-consent{display:flex!important;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;font-weight:400!important;color:#52617d!important}
 .ema-demo-consent input{margin-top:3px}
 
+/* Clear, visible Grade selector and complete academy form framing */
+.ema-demo-dialog form{position:relative}
+.ema-demo-dialog select#ema-demo-grade{min-height:46px;border:2px solid #8ca9d8;background:linear-gradient(180deg,#fff 0%,#f2f6ff 100%);color:#001f66;font-weight:700;cursor:pointer}
+.ema-demo-dialog select#ema-demo-grade:focus{border-color:#d6b52b;box-shadow:0 0 0 4px rgba(255,215,0,.20),0 0 0 6px rgba(21,101,192,.10)}
+
 /* Premium royal-blue and gold demo experience */
 .ema-demo-modal{background:rgba(3,17,49,.78);backdrop-filter:blur(5px)}
-.ema-demo-dialog{border:1px solid rgba(255,215,0,.55);background:linear-gradient(145deg,#fff 0%,#f4f7ff 100%);box-shadow:0 22px 70px rgba(0,12,45,.38),0 0 0 5px rgba(255,215,0,.10)}
+.ema-demo-dialog{border:3px solid #d6b52b;background:linear-gradient(145deg,#fff 0%,#f4f7ff 100%);box-shadow:0 22px 70px rgba(0,12,45,.38),0 0 0 5px rgba(255,215,0,.22),inset 0 0 0 1px rgba(21,101,192,.18)}
 .ema-demo-dialog:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,#001f66 0%,#1565c0 55%,#ffd700 100%)}
 .ema-demo-close{width:38px;height:38px;border-radius:50%;background:#eaf0ff;color:#001f66;transition:background .2s ease,transform .2s ease}
 .ema-demo-close:hover{background:#fff0b3;transform:rotate(90deg)}
@@ -514,7 +519,7 @@
 @media(max-width:600px), screen and (max-device-width:600px){
   .ema-demo-modal{padding:8px;align-items:center;justify-content:center}
   .ema-demo-dialog{
-    width:calc(100vw - 32px);
+    width:calc(100vw - 24px);
     max-width:560px;
     max-height:calc(100vh - 16px);
     max-height:calc(100dvh - 16px);
