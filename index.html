@@ -3,7 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=1100">
+    <script>
+      /* Keep the established 1100px laptop layout; use the real device width only on phones. */
+      if (window.screen && Math.min(window.screen.width, window.screen.height) <= 600) {
+        document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1.0, viewport-fit=cover");
+      }
+    </script>
 
     <meta name="description" content="Everything's Maths Academy (EMA) is a South African online learning platform for Grades 10–12, offering Mathematics and Physical Sciences tutoring, examination preparation and academic support.">
 
