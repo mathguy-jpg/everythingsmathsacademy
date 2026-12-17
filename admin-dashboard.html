@@ -617,6 +617,17 @@
 
     </div>
 
+
+    <!-- DEMO REQUEST MANAGEMENT -->
+    <section id="demoRequestManagement" hidden style="margin:28px 0;background:#fff;border:1px solid #dce4f0;border-radius:16px;padding:22px;box-shadow:0 4px 16px #001f660c">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h2 style="color:#001f66;margin:0 0 6px">Free Demo Requests</h2><p style="margin:0;color:#64748b">Review applicants, approve 3-day access or reject and delete a request.</p></div>
+        <button type="button" id="refreshDemoRequests" class="refresh-btn">↻ Refresh Requests</button>
+      </div>
+      <p id="demoRequestStatus" role="status" aria-live="polite" style="margin:14px 0;color:#52617d"></p>
+      <div id="demoRequestList"><p>Loading demo requests...</p></div>
+    </section>
+
     <!-- REVIEW MANAGEMENT -->
     <section class="reviews-management" id="reviewManagement" hidden>
 
