@@ -470,10 +470,54 @@
         #ema-demo-modal .ema-demo-status { margin: 14px 0 0; color: #40516e; line-height: 1.55; text-align: center; }
         #ema-demo-modal .ema-demo-status.error { color: #b42318; }
         #ema-demo-modal .ema-demo-status.success { color: #14733d; }
-        @media (max-width: 600px) {
-            #ema-demo-modal { padding: 10px; }
-            #ema-demo-modal .ema-demo-panel { padding: 24px 18px; max-height: 94vh; }
-            #ema-demo-modal .ema-demo-heading { font-size: 23px; }
+        /* Mobile fitting applies only to the demo button and demo popup. */
+        @media screen and (max-device-width: 600px) {
+            #ema-demo-open {
+                flex: 0 1 145px;
+                min-width: 0;
+                max-width: 145px;
+                padding: 12px 9px;
+                font-size: 13px;
+                line-height: 1.25;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+            #ema-demo-modal {
+                padding: 8px;
+                box-sizing: border-box;
+            }
+            #ema-demo-modal .ema-demo-panel {
+                width: 100%;
+                max-width: 100%;
+                max-height: 94vh;
+                padding: 22px 16px;
+                border-radius: 16px;
+                box-sizing: border-box;
+            }
+            #ema-demo-modal .ema-demo-heading { font-size: 21px; }
+            #ema-demo-modal .ema-demo-trust {
+                padding: 13px 14px;
+                font-size: 14px;
+                line-height: 1.55;
+            }
+            #ema-demo-modal .ema-demo-field { margin: 12px 0; }
+            #ema-demo-modal input[type="text"],
+            #ema-demo-modal input[type="email"],
+            #ema-demo-modal input[type="tel"],
+            #ema-demo-modal select {
+                min-height: 44px;
+                font-size: 16px;
+            }
+            #ema-demo-modal .ema-demo-subjects {
+                gap: 10px 16px;
+                padding: 11px;
+            }
+            #ema-demo-modal .ema-demo-consent label { font-size: 13px; }
+            #ema-demo-modal .ema-demo-submit {
+                min-height: 48px;
+                padding: 12px 14px;
+                font-size: 15px;
+            }
         }
 
     </style>
