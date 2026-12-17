@@ -1352,12 +1352,14 @@
 
             <div class="password-field">
                 <label for="passwordEmail">ACCOUNT EMAIL ADDRESS</label>
-                <input type="email"
+                <input type="text"
                        id="passwordEmail"
-                       name="accountEmail"
-                       placeholder="Enter the email registered to your EMA account"
-                       autocomplete="email"
+                       name="emaAccountEmailEntry"
+                       placeholder="Type your registered EMA email address"
+                       inputmode="email"
+                       autocomplete="off"
                        autocapitalize="none"
+                       autocorrect="off"
                        spellcheck="false"
                        required>
                 <p class="password-hint">
