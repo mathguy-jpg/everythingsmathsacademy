@@ -861,7 +861,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         demoStatus.textContent = data.length + " pending request(s).";
         demoList.innerHTML = data.map(r => {
           const safe = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-          let waDigits = String(r.whatsapp_number || "").replace(/\\D/g, "");
+          let waDigits = String(r.whatsapp_number || "").replace(/\D/g, "");
           if (waDigits.startsWith("0")) waDigits = "27" + waDigits.slice(1);
           const whatsappLink = waDigits ? '<a href="https://wa.me/'+waDigits+'" target="_blank" rel="noopener" style="display:inline-block;background:#e7f8ee;color:#14733c;border-radius:8px;padding:10px 12px;text-decoration:none;font-weight:700">Open WhatsApp</a>' : "";
           return '<article style="border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">'
