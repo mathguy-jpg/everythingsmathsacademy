@@ -425,6 +425,73 @@
         </nav>
     </header>
 
+
+<!-- EMA DEMO REQUEST MODAL -->
+<div id="ema-demo-modal" class="ema-demo-modal" aria-hidden="true">
+  <div class="ema-demo-dialog" role="dialog" aria-modal="true" aria-labelledby="ema-demo-title">
+    <button type="button" class="ema-demo-close" id="ema-demo-close" aria-label="Close">&times;</button>
+    <div id="ema-demo-trust">
+      <div class="ema-demo-shield">✓</div>
+      <h2 id="ema-demo-title">Your Trust Matters to Us</h2>
+      <p>At EVERYTHING'S MATHS Academy, we believe trust is earned through honesty, quality teaching and real results.</p>
+      <p>We understand that learners and parents need to feel confident before choosing an online academy. That's why we offer a free 3-day demo experience, allowing you to explore our platform and see what we offer before making any payment.</p>
+      <p><strong>We are a real academy, committed to your education, and your trust means everything to us.</strong></p>
+      <p class="ema-demo-promise">Experience the academy before you subscribe.</p>
+      <button type="button" class="ema-demo-primary" id="ema-demo-continue">Continue to Demo Request</button>
+    </div>
+    <form id="ema-demo-form" hidden>
+      <h2>Request Your Free Demo</h2>
+      <p class="ema-demo-subtitle">Complete the details below. Your application will be reviewed by the academy.</p>
+      <label for="ema-demo-name">Full Name</label>
+      <input id="ema-demo-name" name="full_name" type="text" autocomplete="name" maxlength="120" required>
+      <label for="ema-demo-email">Email Address</label>
+      <input id="ema-demo-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="ema-demo-whatsapp">WhatsApp Number <span>(optional)</span></label>
+      <input id="ema-demo-whatsapp" name="whatsapp_number" type="tel" autocomplete="tel" placeholder="+27..." maxlength="30">
+      <label for="ema-demo-grade">Grade</label>
+      <select id="ema-demo-grade" name="grade" required>
+        <option value="">Choose your grade</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
+      </select>
+      <fieldset class="ema-demo-subjects"><legend>Subjects <span>(choose at least one)</span></legend>
+        <label><input type="checkbox" name="subjects" value="Mathematics"> Mathematics</label>
+        <label><input type="checkbox" name="subjects" value="Physical Sciences"> Physical Sciences</label>
+      </fieldset>
+      <label class="ema-demo-consent"><input type="checkbox" id="ema-demo-consent"> I agree to receive learning updates, academy announcements and special offers from EVERYTHING'S MATHS Academy by email.</label>
+      <p class="ema-demo-privacy">Your email is required for demo account information. Marketing emails are sent only if you tick the optional consent box.</p>
+      <div id="ema-demo-status" role="status" aria-live="polite"></div>
+      <button type="submit" class="ema-demo-primary" id="ema-demo-submit">Submit Demo Request</button>
+    </form>
+    <div id="ema-demo-success" hidden>
+      <div class="ema-demo-shield">✓</div><h2>Request Received!</h2>
+      <p>Thank you for applying. Your request has been sent to EVERYTHING'S MATHS Academy for review. If approved, your 3-day demo login details will be sent to your email address.</p>
+      <button type="button" class="ema-demo-primary" id="ema-demo-done">Close</button>
+    </div>
+  </div>
+</div>
+<style>
+.ema-demo-modal{display:none;position:fixed;inset:0;z-index:99999;background:rgba(4,18,48,.76);padding:18px;overflow-y:auto;align-items:center;justify-content:center}
+.ema-demo-modal.open{display:flex}
+.ema-demo-dialog{position:relative;background:#fff;color:#1e2b43;width:min(100%,560px);max-height:92vh;overflow-y:auto;border-radius:18px;padding:30px;box-shadow:0 18px 60px #0004}
+.ema-demo-close{position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:30px;color:#52617d;cursor:pointer}
+.ema-demo-dialog h2{color:#061b4d;margin:8px 30px 14px 0;font-size:25px}
+.ema-demo-dialog p{line-height:1.65;color:#52617d}
+.ema-demo-shield{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff5d6;color:#a77900;font-size:28px;font-weight:900}
+.ema-demo-promise{font-weight:800;color:#061b4d!important}
+.ema-demo-primary{width:100%;border:0;border-radius:10px;padding:14px 18px;background:#082e78;color:white;font-weight:800;cursor:pointer;margin-top:14px}
+.ema-demo-dialog form>label,.ema-demo-dialog form>label:not(.ema-demo-consent){display:block;font-weight:700;color:#142b55;margin:13px 0 6px}
+.ema-demo-dialog input[type=text],.ema-demo-dialog input[type=email],.ema-demo-dialog input[type=tel],.ema-demo-dialog select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#1e293b}
+.ema-demo-dialog label span,.ema-demo-subjects legend span{font-weight:400;color:#64748b;font-size:13px}
+.ema-demo-subjects{border:1px solid #dbe3ef;border-radius:9px;padding:10px 13px;margin:14px 0}
+.ema-demo-subjects legend{font-weight:800;color:#142b55;padding:0 5px}
+.ema-demo-subjects label{display:inline-flex;align-items:center;gap:7px;margin:7px 16px 4px 0}
+.ema-demo-consent{display:flex!important;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;font-weight:400!important;color:#52617d!important}
+.ema-demo-consent input{margin-top:3px}
+.ema-demo-privacy,.ema-demo-subtitle{font-size:13px}
+#ema-demo-status{font-size:14px;margin-top:10px;color:#b42318}
+#ema-demo-status.success{color:#16834a}
+@media(max-width:600px){.ema-demo-dialog{padding:24px 18px}.ema-demo-dialog h2{font-size:22px}}
+</style>
+
     <main>
 
         <!-- HERO SECTION -->
