@@ -1351,14 +1351,17 @@
         <form id="passwordChangeForm">
 
             <div class="password-field">
-                <label>VERIFIED ACCOUNT EMAIL</label>
-                <div id="passwordAccountEmail"
-                     class="password-account-email"
-                     aria-live="polite">
-                    Checking your signed-in account...
-                </div>
+                <label for="passwordEmail">ACCOUNT EMAIL ADDRESS</label>
+                <input type="email"
+                       id="passwordEmail"
+                       name="accountEmail"
+                       placeholder="Enter the email registered to your EMA account"
+                       autocomplete="email"
+                       autocapitalize="none"
+                       spellcheck="false"
+                       required>
                 <p class="password-hint">
-                    A one-time security code will be sent to the confirmed email address registered to this account. You cannot enter a different email address here.
+                    Enter the email address registered to your EMA account. Supabase will check it against your signed-in account and send a one-time security code only if it matches.
                 </p>
             </div>
 
@@ -1569,7 +1572,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const openPasswordButton = $("openPasswordPanel");
     const closePasswordButton = $("closePasswordPanel");
 
-    const passwordAccountEmail = $("passwordAccountEmail");
+    const passwordEmail = $("passwordEmail");
     const oldPassword = $("oldPassword");
     const newPassword = $("newPassword");
     const verifyPassword = $("verifyPassword");
@@ -1684,7 +1687,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         verifiedAccountEmail = "";
         passwordCodeField.hidden = true;
         passwordVerificationCode.required = false;
-        passwordAccountEmail.textContent = "Checking your signed-in account...";
+        passwordEmail.value = "";
         oldPassword.disabled = false;
 
         strengthFill.style.width = "0%";
@@ -1719,38 +1722,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         document.body.style.overflow = "hidden";
 
-        // Show only a masked address from the authenticated Supabase user.
-        // The learner cannot type or substitute another account's email.
-
-        try {
-            const { data, error } = await EMA.db.auth.getUser();
-            const authUser = data?.user;
-
-            if (error || !authUser || !authUser.email) {
-                throw new Error("Your signed-in account could not be verified. Please log in again.");
-            }
-
-            if (!authUser.email_confirmed_at) {
-                passwordAccountEmail.textContent = "Email address not confirmed";
-                showPasswordError("Your account email has not been confirmed. Please contact EMA before changing your password.");
-            } else {
-                verifiedAccountEmail = authUser.email;
-                const parts = authUser.email.split("@");
-                const local = parts[0] || "";
-                const domain = parts[1] || "";
-                const maskedLocal = local.length <= 2
-                    ? local.charAt(0) + "*"
-                    : local.charAt(0) + "*".repeat(Math.min(local.length - 2, 6)) + local.slice(-1);
-                const domainParts = domain.split(".");
-                const maskedDomain = domainParts.length
-                    ? domainParts[0].charAt(0) + "***" + (domainParts[0].length > 1 ? domainParts[0].slice(-1) : "") + (domainParts.length > 1 ? "." + domainParts.slice(1).join(".") : "")
-                    : "***";
-                passwordAccountEmail.textContent = maskedLocal + "@" + maskedDomain;
-            }
-        } catch (error) {
-            passwordAccountEmail.textContent = "Unable to verify account email";
-            showPasswordError(error.message || "Your account email could not be checked.");
-        }
+        // Email is intentionally blank. The learner must type it.
+        // It is compared with the authenticated Supabase account before reauthentication.
 
         // Request actual browser fullscreen when supported.
         // The full-screen overlay remains available as a fallback.
@@ -1836,10 +1809,16 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             clearPasswordError();
 
+            const enteredEmail = passwordEmail.value.trim().toLowerCase();
             const currentPassword = oldPassword.value;
             const newPasswordValue = newPassword.value;
             const confirmedPassword = verifyPassword.value;
             const verificationCode = passwordVerificationCode.value.trim();
+
+            if (!passwordVerificationSent && (!enteredEmail || !passwordEmail.checkValidity())) {
+                showPasswordError("Enter a valid email address registered to your EMA account.");
+                return;
+            }
 
             if (!newPasswordValue || !confirmedPassword || (!passwordVerificationSent && !currentPassword)) {
                 showPasswordError(passwordVerificationSent
@@ -1891,6 +1870,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                         throw new Error("Your account email has not been confirmed. Please contact EMA before changing your password.");
                     }
 
+                    if (enteredEmail !== currentUser.email.trim().toLowerCase()) {
+                        throw new Error("That email address does not match the email registered to your signed-in EMA account. Please check it and try again.");
+                    }
+
                     verifiedAccountEmail = currentUser.email;
 
                     const { data: passwordCheck, error: passwordCheckError } =
@@ -1910,18 +1893,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                         throw new Error("The verification email could not be matched to your signed-in account.");
                     }
 
-                    const emailParts = sentEmail.split("@");
-                    const local = emailParts[0] || "";
-                    const domain = emailParts[1] || "";
-                    const maskedLocal = local.length <= 2
-                        ? local.charAt(0) + "*"
-                        : local.charAt(0) + "*".repeat(Math.min(local.length - 2, 6)) + local.slice(-1);
-                    const domainParts = domain.split(".");
-                    const maskedDomain = domainParts.length
-                        ? domainParts[0].charAt(0) + "***" + (domainParts[0].length > 1 ? domainParts[0].slice(-1) : "") + (domainParts.length > 1 ? "." + domainParts.slice(1).join(".") : "")
-                        : "***";
-
-                    passwordAccountEmail.textContent = maskedLocal + "@" + maskedDomain;
                     passwordVerificationSent = true;
                     passwordCodeField.hidden = false;
                     passwordVerificationCode.required = true;
