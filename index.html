@@ -498,6 +498,35 @@
 .ema-demo-dialog select#ema-demo-grade{min-height:46px;border:2px solid #8ca9d8;background:linear-gradient(180deg,#fff 0%,#f2f6ff 100%);color:#001f66;font-weight:700;cursor:pointer}
 .ema-demo-dialog select#ema-demo-grade:focus{border-color:#d6b52b;box-shadow:0 0 0 4px rgba(255,215,0,.20),0 0 0 6px rgba(21,101,192,.10)}
 
+/* Request a Demo hero button: explicit styling for the middle button */
+.hero-buttons #ema-request-demo-open{
+  background:linear-gradient(110deg,#001f66 0%,#1565c0 72%,#1d74cf 100%) !important;
+  color:#fff !important;
+  border:2px solid #d6b52b !important;
+  box-shadow:0 6px 18px rgba(0,31,102,.24),inset 0 1px 0 rgba(255,255,255,.16) !important;
+  font-weight:800 !important;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease !important;
+}
+.hero-buttons #ema-request-demo-open:hover{
+  background:linear-gradient(110deg,#092d80 0%,#1b70cb 72%,#d6b52b 100%) !important;
+  color:#fff !important;transform:translateY(-3px);
+  box-shadow:0 9px 22px rgba(0,31,102,.30) !important;
+}
+.hero-buttons #ema-request-demo-open:focus-visible{outline:3px solid #ffd700 !important;outline-offset:3px}
+
+/* Mobile sizing is scoped to the demo popup only. */
+@media (max-width:600px), (max-device-width:600px){
+  #ema-demo-modal .ema-demo-dialog{
+    width:calc(100vw - 20px) !important;
+    max-width:none !important;
+    padding:28px 18px 20px !important;
+  }
+  #ema-demo-modal .ema-demo-dialog h2{font-size:22px !important}
+  #ema-demo-modal .ema-demo-dialog p{font-size:15px !important;line-height:1.55 !important}
+  #ema-demo-modal .ema-demo-dialog form>label{font-size:15px !important}
+  #ema-demo-modal .ema-demo-primary{font-size:15px !important;min-height:48px !important}
+}
+
 /* Premium royal-blue and gold demo experience */
 .ema-demo-modal{background:rgba(3,17,49,.78);backdrop-filter:blur(5px)}
 .ema-demo-dialog{border:3px solid #d6b52b;background:linear-gradient(145deg,#fff 0%,#f4f7ff 100%);box-shadow:0 22px 70px rgba(0,12,45,.38),0 0 0 5px rgba(255,215,0,.22),inset 0 0 0 1px rgba(21,101,192,.18)}
