@@ -473,14 +473,17 @@
         /* Mobile fitting applies only to the demo button and demo popup. */
         @media screen and (max-device-width: 600px) {
             #ema-demo-open {
-                flex: 0 1 145px;
-                min-width: 0;
-                max-width: 145px;
-                padding: 12px 9px;
+                flex: 0 0 auto;
+                width: auto;
+                min-width: max-content;
+                max-width: none;
+                padding: 12px 14px;
                 font-size: 13px;
                 line-height: 1.25;
-                white-space: normal;
-                overflow-wrap: anywhere;
+                writing-mode: horizontal-tb;
+                white-space: nowrap;
+                word-break: normal;
+                overflow-wrap: normal;
             }
             #ema-demo-modal {
                 inset: auto;
