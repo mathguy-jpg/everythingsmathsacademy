@@ -274,11 +274,16 @@ nav a:hover {
     </div>
 </nav>
 
+
+<div id="demo-expired-notice" hidden style="max-width:900px;margin:24px auto 0;padding:18px 22px;border-radius:14px;background:#fff7df;border:1px solid #f1d58a;color:#17315f;text-align:center">
+  <h2 style="margin:0 0 8px;color:#001f66">Your Free Demo Has Ended</h2>
+  <p style="margin:0;line-height:1.6">Thank you for trying EVERYTHING'S MATHS Academy. Your 3-day demo access has expired. Choose a lesson package below to subscribe and continue learning.</p>
+</div>
 <section class="lessons-page">
 
     <h1>Our Lesson Packages</h1>
 
-    <div class="lessons-grid">
+    <div class="lessons-grid" id="lessonsGrid">
 
         <div class="lesson-card">
             <div class="lesson-icon">★</div>
@@ -324,5 +329,14 @@ nav a:hover {
 
 </section>
 
+<script>
+(function(){
+  const params=new URLSearchParams(window.location.search);
+  if(params.get("demo")==="expired"){
+    const notice=document.getElementById("demo-expired-notice");
+    if(notice){notice.hidden=false;document.getElementById("lessonsGrid")?.scrollIntoView({behavior:"smooth",block:"start"});}
+  }
+})();
+</script>
 </body>
 </html>
