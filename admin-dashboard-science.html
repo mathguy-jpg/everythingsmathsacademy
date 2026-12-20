@@ -1174,7 +1174,7 @@ function generateProofOfRegistration(learnerId){
 
         const learnerName=learner.full_name||"this learner";
         const confirmed=confirm(
-            `Remove ${learnerName} from Physical Sciences?\n\nThis removes Physical Sciences access only. Their account and access to other subjects, including Mathematics, will remain.`
+            `Remove ${learnerName} from Physical Sciences?\n\nThis removes Physical Sciences access. If this is their last subject, their profile will be marked deleted and they will lose academy access. Their academic history and student number will be preserved.`
         );
         if(!confirmed)return;
 
