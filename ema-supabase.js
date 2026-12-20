@@ -119,6 +119,11 @@
         throw new Error('Your 3-day demo has ended. Choose a subscription on Our Lessons to continue learning.');
       }
 
+      if (!profile || profile.status !== 'active') {
+        await client.auth.signOut();
+        throw new Error('This EMA account is no longer active. Please contact the academy if you believe this is a mistake.');
+      }
+
       return data;
     },
 
