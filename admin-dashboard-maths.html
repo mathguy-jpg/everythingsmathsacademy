@@ -2244,15 +2244,23 @@ throw new Error("This learner no longer has Mathematics access.");
 
 const updatedAccess=currentAccess.filter(subject=>subject!=="Mathematics");
 
+const profileUpdate=updatedAccess.length===0
+?{subject_access:[],status:"deleted"}
+:{subject_access:updatedAccess};
+
 const{error:updateError}=await db
 .from("profiles")
-.update({subject_access:updatedAccess})
+.update(profileUpdate)
 .eq("id",learnerId)
 .eq("role","learner");
 
 if(updateError)throw updateError;
 
-alert(`${learnerName} has been removed from Mathematics. Their account and other subject access remain unchanged.`);
+if(updatedAccess.length===0){
+alert(`${learnerName} has been removed from both subjects. Their account is now marked deleted and access is blocked. Their academic history and student number have been preserved.`);
+}else{
+alert(`${learnerName} has been removed from Mathematics. Their remaining subject access and account remain active.`);
+}
 await loadDashboard();
 
 }catch(error){
