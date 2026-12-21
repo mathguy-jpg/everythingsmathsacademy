@@ -56,7 +56,7 @@ function showPage(work){$("home").classList.toggle("hidden",work);$("work").clas
 function safeRich(html){
  const parsed=new DOMParser().parseFromString(String(html||""),"text/html");
  parsed.querySelectorAll("script,iframe,object,embed,form,button,input,textarea,video,audio").forEach(n=>n.remove());
- parsed.querySelectorAll("math-field").forEach(n=>{const latex=n.getAttribute("value")||n.textContent||"";n.replaceWith(parsed.createTextNode("\\\\("+latex+"\\\\)"));});
+ parsed.querySelectorAll("math-field").forEach(n=>{const latex=n.getAttribute("value")||n.textContent||"";n.replaceWith(parsed.createTextNode("\\("+latex+"\\)"));});
  parsed.body.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value)))node.removeAttribute(a.name)}));
  return parsed.body.innerHTML;
 }
