@@ -113,7 +113,7 @@ function renderAssessmentList(){
  visible.forEach(a=>{
   const card=document.createElement("article");card.className="assessment";
   card.innerHTML='<h2>'+esc(a.title)+'</h2><p class="muted">Grade '+esc(a.grade??"—")+' · '+esc(a.assessment_type||"Assessment")+'</p><span class="pill">'+counts.get(a.id)+' submission(s)</span><span class="pill">'+esc(a.max_score??0)+' total marks</span><div class="toolbar"><button class="btn" type="button">Open assessment</button></div>';
-  card.querySelector("button").addEventListener("click",()=>openAssessment(a));host.appendChild(card);
+  card.querySelector("button").addEventListener("click",async()=>{try{await openAssessment(a)}catch(error){showError($("questionView"),error.message||String(error));}});host.appendChild(card);
  });
 }
 async function loadHome(){
@@ -161,8 +161,9 @@ function renderQuestion(){
  currentSubmissions.forEach(row=>{
   const p=currentProfiles.get(row.learner_id)||{},card=document.createElement("article");card.className="answer";
   const mark=currentMark(q,row),max=Number(q.marks||0),answer=optionText(q,row.answers?.[q.id]);
-  card.innerHTML='<div class="answer-head"><div><h3>'+esc(p.full_name||"Learner")+'</h3><div class="muted">Student number: '+esc(p.student_number||"—")+'</div></div><span class="pill">Maximum: '+esc(max)+'</span></div><div class="answertext"><strong>Learner\'s submitted answer</strong><br>'+answer+'</div><div class="markrow"><label>Mark awarded</label><input type="number" min="0" max="'+esc(max)+'" step="0.5" value="'+esc(mark)+'" aria-label="Mark awarded for '+esc(p.full_name||"learner")+'"><span>/ '+esc(max)+'</span><button class="btn gold" type="button">Save mark</button><span class="status" aria-live="polite"></span></div>';
-  const input=card.querySelector("input"),button=card.querySelector("button"),status=card.querySelector(".status");
+  card.innerHTML='<div class="answer-head"><div><h3>'+esc(p.full_name||"Learner")+'</h3><div class="muted">Student number: '+esc(p.student_number||"—")+'</div></div><span class="pill">Maximum: '+esc(max)+'</span></div><div class="answertext"><strong>Learner\'s submitted answer</strong><br>'+answer+'</div><div class="markrow"><label>Mark awarded</label><button class="btn light" type="button" data-step="-0.5" aria-label="Decrease mark">−</button><input type="number" min="0" max="'+esc(max)+'" step="0.5" value="'+esc(mark)+'" aria-label="Mark awarded for '+esc(p.full_name||"learner")+'"><button class="btn light" type="button" data-step="0.5" aria-label="Increase mark">+</button><span>/ '+esc(max)+'</span><button class="btn gold" type="button">Save mark</button><span class="status" aria-live="polite"></span></div>';
+  const input=card.querySelector("input"),button=card.querySelector(".btn.gold"),status=card.querySelector(".status");
+  card.querySelectorAll("[data-step]").forEach(step=>step.addEventListener("click",()=>{input.value=Math.max(0,Math.min(max,Math.round((Number(input.value||0)+Number(step.dataset.step))*2)/2));status.textContent="";}));
   button.addEventListener("click",async()=>{
    const value=Number(input.value);if(input.value===""||!Number.isFinite(value)||value<0||value>max){status.textContent="Enter a mark from 0 to "+max+".";status.style.color="var(--red)";return;}
    button.disabled=true;button.textContent="Saving...";status.textContent="";
