@@ -56,7 +56,8 @@ function showPage(work){$("home").classList.toggle("hidden",work);$("work").clas
 function safeRich(html){
  const parsed=new DOMParser().parseFromString(String(html||""),"text/html");
  parsed.querySelectorAll("script,iframe,object,embed,form,button,input,textarea,video,audio").forEach(n=>n.remove());
- parsed.querySelectorAll("math-field").forEach(n=>{const latex=n.getAttribute("value")||n.textContent||"";n.replaceWith(parsed.createTextNode("\\("+latex+"\\)"));});
+ parsed.querySelectorAll("math-field").forEach(n=>{const latex=n.getAttribute("value")||n.textContent||"";const output=/Frac\$|sqrt\$|Superscript\$|Subscript\$/i.test(latex)?"Mathematical expression (legacy format could not be rendered)":"\\("+latex+"\\)";n.replaceWith(parsed.createTextNode(output));});
+ const walker=parsed.createTreeWalker(parsed.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))if(/Frac\$|sqrt\$|Superscript\$|Subscript\$/i.test(node.nodeValue))node.nodeValue=node.nodeValue.replace(/(?:Frac\$|sqrt\$|Superscript\$|Subscript\$)[^\s]*/gi,"Mathematical expression");
  parsed.body.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value)))node.removeAttribute(a.name)}));
  return parsed.body.innerHTML;
 }
@@ -170,6 +171,7 @@ function questionMarkup(q){
  const content=q.question_content?.html;
  if(content)return safeRich(content);
  const raw=String(q.question_text||"");
+ if(/Frac\$|sqrt\$|Superscript\$|Subscript\$/i.test(raw))return "Mathematical expression (legacy format could not be rendered)";
  return /[\\^_]/.test(raw)?mathValue(raw):esc(raw);
 }
 function renderQuestion(){
