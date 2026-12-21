@@ -7,7 +7,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script><script src="ema-supabase.js"></script>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
-<script defer src="https://unpkg.com/mathlive"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
 :root{--blue:#001f66;--bright:#1565c0;--gold:#ffd700;--ink:#263238;--muted:#64748b;--bg:#f3f6fb;--line:#dce5f0;--green:#16834a;--red:#b42318}
@@ -109,7 +108,7 @@ function renderAssessmentList(){
  const host=$("assessmentList");host.innerHTML="";
  const counts=new Map();
  for(const s of allSubmissions)counts.set(s.assessment_id,(counts.get(s.assessment_id)||0)+1);
- const visible=assessments.filter(a=>counts.has(a.id));
+ const visible=assessments;
  if(!visible.length){host.innerHTML='<div class="empty">No '+esc(SUBJECT)+' submissions have been received yet.</div>';return;}
  visible.forEach(a=>{
   const card=document.createElement("article");card.className="assessment";
@@ -158,7 +157,7 @@ function renderQuestion(){
  const q=currentQuestions.filter(x=>x.question_type!=="section")[questionIndex];if(!q)return;
  const host=$("questionView");
  const section=currentQuestions.slice(0,currentQuestions.indexOf(q)).reverse().find(x=>x.question_type==="section");
- host.innerHTML='<div class="question">'+(section?'<div class="pill">Section: '+esc(section.question_text)+'</div>':'')+'<div class="pill">Question '+esc(q.question_content?.subsection?.number||questionIndex+1)+' · '+esc(q.marks)+' marks</div><div class="qbody">'+questionMarkup(q)+'</div><details class="memo"><summary>View correct answer / marking memo</summary><div class="memo-content">'+((q.question_type==="mcq"||q.question_type==="checkbox")?optionText(q,q.correct_answer):mathValue(q.correct_answer||"No memo supplied"))+'</div></details></div><div class="toolbar"><h2>Learner responses ('+currentSubmissions.length+')</h2><span class="muted">Each mark is saved to that learner\'s submission.</span></div>';
+ host.innerHTML='<div class="question">'+(section?'<div class="pill">Section context</div><div class="qbody">'+questionMarkup(section)+'</div>':'')+'<div class="pill">Question '+esc(q.question_content?.subsection?.number||questionIndex+1)+' · '+esc(q.marks)+' marks</div><div class="qbody">'+questionMarkup(q)+'</div><details class="memo"><summary>View correct answer / marking memo</summary><div class="memo-content">'+((q.question_type==="mcq"||q.question_type==="checkbox")?optionText(q,q.correct_answer):mathValue(q.correct_answer||"No memo supplied"))+'</div></details></div><div class="toolbar"><h2>Learner responses ('+currentSubmissions.length+')</h2><span class="muted">Each mark is saved to that learner\'s submission.</span></div>';
  currentSubmissions.forEach(row=>{
   const p=currentProfiles.get(row.learner_id)||{},card=document.createElement("article");card.className="answer";
   const mark=currentMark(q,row),max=Number(q.marks||0),answer=optionText(q,row.answers?.[q.id]);
