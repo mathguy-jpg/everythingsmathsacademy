@@ -134,8 +134,9 @@ async function openAssessment(assessment){
  const rows=allSubmissions.filter(s=>s.assessment_id===assessment.id);
  currentSubmissions=rows;
  const learnerIds=[...new Set(rows.map(s=>s.learner_id))];
+ const profileQuery=learnerIds.length?db.from("profiles").select("id,full_name,student_number,grade").in("id",learnerIds):Promise.resolve({data:[],error:null});
  const [{data:profiles,error:pe},{data:questions,error:qe}]=await Promise.all([
- db.from("profiles").select("id,full_name,student_number,grade").in("id",learnerIds),
+ profileQuery,
  db.from("questions").select("id,question_text,question_content,question_type,options,correct_answer,marks,position").eq("assessment_id",assessment.id).order("position",{ascending:true})
  ]);
  if(pe)throw pe;if(qe)throw qe;
@@ -198,6 +199,7 @@ function renderQuestion(){
   });
   host.appendChild(card);
  });
+ if(!currentSubmissions.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No learners have submitted this assessment yet.";host.appendChild(empty);}
  const nav=document.createElement("div");nav.className="toolbar";
  nav.innerHTML='<button class="btn light" '+(questionIndex===0?"disabled":"")+' type="button">← Previous question</button><span class="muted">Question '+(questionIndex+1)+' of '+currentQuestions.filter(x=>x.question_type!=="section").length+'</span><button class="btn" '+(questionIndex===currentQuestions.filter(x=>x.question_type!=="section").length-1?"disabled":"")+' type="button">Next question →</button>';
  nav.children[0].onclick=()=>selectQuestion(questionIndex-1);nav.children[2].onclick=()=>selectQuestion(questionIndex+1);host.appendChild(nav);typeset(host);
