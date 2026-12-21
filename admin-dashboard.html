@@ -1186,18 +1186,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         const options = Array.isArray(question.options) ? question.options : [];
         const selected = options.find(option => String(option.id) === String(answer));
         if (selected) {
-            const content = selected.html ? safeQuestionHtml(selected.html) :
+            const index = options.findIndex(option => String(option.id) === String(answer));
+            const label = selected.html ? safeQuestionHtml(selected.html) :
                 (selected.math ? mathDisplay(selected.math) : sheetEscape(selected.text || "Selected option"));
-            return '<div class="sheet-options">' + options.map((option,index) => {
-                const chosen = String(option.id) === String(answer);
-                const correct = String(option.id) === String(question.correct_answer);
-                const label = option.html ? safeQuestionHtml(option.html) :
-                    (option.math ? mathDisplay(option.math) : sheetEscape(option.text || ""));
-                return '<div class="sheet-option ' + (chosen ? "selected " : "") +
-                    (correct ? "correct" : "") + '">' + String.fromCharCode(65 + index) + '. ' + label +
-                    (chosen ? ' <strong>(Learner selected)</strong>' : '') +
-                    (correct ? ' <strong>(Correct answer)</strong>' : '') + '</div>';
-            }).join("") + '</div>';
+            return '<div class="sheet-option selected"><strong>Option ' +
+                String.fromCharCode(65 + Math.max(0, index)) + ':</strong> ' + label + '</div>';
         }
         if (Array.isArray(answer)) return answer.map(item => sheetEscape(item)).join(", ");
         const text = String(answer);
@@ -1259,7 +1252,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                 '<div class="sheet-student-name">' + sheetEscape(learner.full_name || "Learner") + '</div></div>' +
                 '<div class="sheet-response-date">' + sheetEscape(date) + ' · ' + sheetEscape(sheet.status || "submitted") + '</div></div>' +
                 '<div class="sheet-answer"><strong>Learner\'s response</strong>' + getAnswerDisplay(q, sheet) + '</div>' +
-                '<div class="sheet-answer"><strong>Answer key</strong>' + getCorrectAnswerDisplay(q) + '</div>' +
                 '<div class="sheet-mark-grid"><div><label>Mark (out of ' + sheetEscape(q.marks) + ')</label>' +
                 '<input type="number" min="0" max="' + sheetEscape(q.marks) + '" step="0.5" class="sheet-mark-input" data-submission-id="' +
                 sheetEscape(sheet.id) + '" value="' + sheetEscape(mark) + '"></div>' +
@@ -1271,7 +1263,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             '<div class="sheet-question"><div class="sheet-section-context">' +
             (section ? "Subsection " + sheetEscape(section) : "Question " + (activeQuestionIndex + 1)) +
             '</div><h4>Question ' + sheetEscape(number) + ' · ' + sheetEscape(q.marks) + ' mark(s)</h4>' +
-            '<div class="question-prompt">' + renderQuestionContent(q) + '</div></div>' +
+            '<div class="question-prompt">' + renderQuestionContent(q) + '</div>' +
+            '<div class="sheet-answer"><strong>Answer key</strong>' + getCorrectAnswerDisplay(q) + '</div></div>' +
             '<div class="sheet-question-nav"><button type="button" class="sheet-nav" data-question-nav="-1" ' +
             (activeQuestionIndex === 0 ? "disabled" : "") + '>← Previous</button>' +
             '<div class="sheet-question-count">Question ' + (activeQuestionIndex + 1) + ' of ' + activeQuestions.length + '</div>' +
