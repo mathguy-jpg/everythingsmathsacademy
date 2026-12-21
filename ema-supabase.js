@@ -18,7 +18,8 @@
 
   const client = window.supabase.createClient(
     cfg.SUPABASE_URL,
-    cfg.SUPABASE_ANON_KEY
+    cfg.SUPABASE_ANON_KEY,
+    { auth: { experimental: { passkey: true } } }
   );
 
   window.EMA = {
@@ -125,6 +126,32 @@
       }
 
       return data;
+    },
+
+    // PASSKEY / BIOMETRIC SIGN-IN (Face ID, Touch ID, Windows Hello, device PIN)
+    async signInWithPasskey() {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        throw new Error('This browser or device does not support passkeys. Please use your normal login.');
+      }
+      const { data, error } = await client.auth.signInWithPasskey();
+      if (error) throw error;
+      return data;
+    },
+
+    // REGISTER A PASSKEY FOR THE CURRENTLY SIGNED-IN USER
+    async registerPasskey() {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        throw new Error('This browser or device does not support passkeys.');
+      }
+      const { data, error } = await client.auth.registerPasskey();
+      if (error) throw error;
+      return data;
+    },
+
+    async hasPasskeys() {
+      const { data, error } = await client.auth.passkey.list();
+      if (error) throw error;
+      return Array.isArray(data) && data.length > 0;
     },
 
     // EXISTING FORGOTTEN-PASSWORD EMAIL FUNCTION
