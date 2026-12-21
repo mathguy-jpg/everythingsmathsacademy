@@ -19,7 +19,12 @@
   const client = window.supabase.createClient(
     cfg.SUPABASE_URL,
     cfg.SUPABASE_ANON_KEY,
-    // Passkey APIs are enabled by default in current supabase-js releases.
+    {
+      auth: {
+        // Supabase JS requires this opt-in for its passkey APIs.
+        experimental: { passkey: true }
+      }
+    }
   );
 
   window.EMA = {
