@@ -7,6 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script><script src="ema-supabase.js"></script>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://unpkg.com/mathlive"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
 :root{--blue:#001f66;--bright:#1565c0;--gold:#ffd700;--ink:#263238;--muted:#64748b;--bg:#f3f6fb;--line:#dce5f0;--green:#16834a;--red:#b42318}
@@ -56,6 +57,7 @@ function showPage(work){$("home").classList.toggle("hidden",work);$("work").clas
 function safeRich(html){
  const parsed=new DOMParser().parseFromString(String(html||""),"text/html");
  parsed.querySelectorAll("script,iframe,object,embed,form,button,input,textarea,video,audio").forEach(n=>n.remove());
+ parsed.querySelectorAll("math-field").forEach(n=>{const latex=n.getAttribute("value")||n.textContent||"";n.replaceWith(parsed.createTextNode("\\\\("+latex+"\\\\)"));});
  parsed.body.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value)))node.removeAttribute(a.name)}));
  return parsed.body.innerHTML;
 }
@@ -120,9 +122,7 @@ async function loadHome(){
  const {data:subs,error}=await db.from("submissions").select("id,assessment_id,learner_id,answers,score,status,submitted_at,marking").order("submitted_at",{ascending:false}).limit(1000);
  if(error)throw error;
  allSubmissions=subs||[];
- const ids=[...new Set(allSubmissions.map(s=>s.assessment_id).filter(Boolean))];
- if(!ids.length){assessments=[];renderAssessmentList();return;}
- const {data:as,error:ae}=await db.from("assessments").select("id,title,subject,grade,max_score,assessment_type,paper").in("id",ids).eq("subject",SUBJECT);
+ const {data:as,error:ae}=await db.from("assessments").select("id,title,subject,grade,max_score,assessment_type,paper,created_at").eq("subject",SUBJECT).order("created_at",{ascending:false}).limit(250);
  if(ae)throw ae;assessments=as||[];
  const allowed=new Set(assessments.map(a=>a.id));allSubmissions=allSubmissions.filter(s=>allowed.has(s.assessment_id));
  renderAssessmentList();
@@ -158,7 +158,7 @@ function renderQuestion(){
  const q=currentQuestions.filter(x=>x.question_type!=="section")[questionIndex];if(!q)return;
  const host=$("questionView");
  const section=currentQuestions.slice(0,currentQuestions.indexOf(q)).reverse().find(x=>x.question_type==="section");
- host.innerHTML='<div class="question">'+(section?'<div class="pill">Section: '+esc(section.question_text)+'</div>':'')+'<div class="pill">Question '+esc(q.question_content?.subsection?.number||questionIndex+1)+' · '+esc(q.marks)+' marks</div><div class="qbody">'+questionMarkup(q)+'</div><details class="memo"><summary>View correct answer / marking memo</summary><div class="memo-content">'+mathValue(q.correct_answer||"No memo supplied")+'</div></details></div><div class="toolbar"><h2>Learner responses ('+currentSubmissions.length+')</h2><span class="muted">Each mark is saved to that learner\'s submission.</span></div>';
+ host.innerHTML='<div class="question">'+(section?'<div class="pill">Section: '+esc(section.question_text)+'</div>':'')+'<div class="pill">Question '+esc(q.question_content?.subsection?.number||questionIndex+1)+' · '+esc(q.marks)+' marks</div><div class="qbody">'+questionMarkup(q)+'</div><details class="memo"><summary>View correct answer / marking memo</summary><div class="memo-content">'+((q.question_type==="mcq"||q.question_type==="checkbox")?optionText(q,q.correct_answer):mathValue(q.correct_answer||"No memo supplied"))+'</div></details></div><div class="toolbar"><h2>Learner responses ('+currentSubmissions.length+')</h2><span class="muted">Each mark is saved to that learner\'s submission.</span></div>';
  currentSubmissions.forEach(row=>{
   const p=currentProfiles.get(row.learner_id)||{},card=document.createElement("article");card.className="answer";
   const mark=currentMark(q,row),max=Number(q.marks||0),answer=optionText(q,row.answers?.[q.id]);
@@ -196,7 +196,7 @@ function renderQuestion(){
  nav.children[0].onclick=()=>selectQuestion(questionIndex-1);nav.children[2].onclick=()=>selectQuestion(questionIndex+1);host.appendChild(nav);typeset(host);
 }
 $("backAssessments").onclick=()=>{showPage(false);$("crumbs").innerHTML="<strong>Mathematics assessments</strong>";};
-$("refreshAssessment").onclick=()=>currentAssessment&&openAssessment(currentAssessment);
+$("refreshAssessment").onclick=async()=>{const active=currentAssessment;try{await loadHome();const refreshed=assessments.find(a=>a.id===active?.id);if(refreshed)await openAssessment(refreshed);}catch(error){showError($("questionView"),error.message||String(error));}};
 try{
  if(!db)throw new Error("Supabase client is unavailable.");
  adminProfile=await EMA.requireSession(["admin"]);if(!adminProfile)return;
