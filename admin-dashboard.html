@@ -898,7 +898,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         // LOAD REVIEWS AFTER ADMIN AUTHENTICATION
         await loadReviews();
         await loadDemoRequests();
-        await loadSubmittedSheets();
+
 
     } catch (error) {
 
@@ -1673,6 +1673,12 @@ if (!reviewId ||
             button.textContent = "↻ Refresh Reviews";
 
         });
+
+
+    // Load Submitted Sheets only after its DOM references and state are initialised.
+    if (window.EMA_PROFILE && window.EMA_PROFILE.role === "admin") {
+        await loadSubmittedSheets();
+    }
 
 });
 </script>
