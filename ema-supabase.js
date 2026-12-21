@@ -19,7 +19,7 @@
   const client = window.supabase.createClient(
     cfg.SUPABASE_URL,
     cfg.SUPABASE_ANON_KEY,
-    { auth: { experimental: { passkey: true } } }
+    // Passkey APIs are enabled by default in current supabase-js releases.
   );
 
   window.EMA = {
@@ -129,11 +129,11 @@
     },
 
     // PASSKEY / BIOMETRIC SIGN-IN (Face ID, Touch ID, Windows Hello, device PIN)
-    async signInWithPasskey() {
+    async signInWithPasskey(options = {}) {
       if (!window.PublicKeyCredential || !navigator.credentials) {
         throw new Error('This browser or device does not support passkeys. Please use your normal login.');
       }
-      const { data, error } = await client.auth.signInWithPasskey();
+      const { data, error } = await client.auth.signInWithPasskey(options);
       if (error) throw error;
       return data;
     },
