@@ -1225,15 +1225,15 @@ document.addEventListener("DOMContentLoaded", async function () {
                 p_marking: marks
             });
             if (error) throw error;
-            message.style.color = "#16803c";
-            message.textContent = "Marks saved and resubmitted. Learner average updated to include " +
-                Number(data?.percentage ?? (total / max * 100)).toFixed(2) + "%.";
             await loadSubmittedSheets();
             activeSheet = allSubmittedSheets.find(item => String(item.id) === String(activeSheet.id)) || activeSheet;
             activeSheet.score = total;
             activeSheet.status = "marked";
             activeSheet.marking = marks;
             renderActiveSheet();
+            message.style.color = "#16803c";
+            message.textContent = "Marks saved and resubmitted. Learner average updated to include " +
+                Number(data?.percentage ?? (total / max * 100)).toFixed(2) + "%.";
         } catch (error) {
             console.error("Sheet regrading error:", error);
             message.style.color = "#b42318";
