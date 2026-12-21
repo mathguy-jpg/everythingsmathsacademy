@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#001f66"><link rel="icon" href="logo.png.png">
+<title>Physical Sciences Marking Centre | EVERYTHING'S MATHS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="ema-supabase.js"></script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{--blue:#001f66;--bright:#1565c0;--gold:#ffd700;--ink:#263238;--muted:#64748b;--bg:#f3f6fb;--line:#dce5f0;--green:#16834a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--blue),#1565c0);color:#fff;padding:18px max(16px,calc((100% - 1160px)/2))}
+.head{max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:800}.brand small{display:block;color:#dce8ff;font-weight:500;margin-top:5px}
+nav a{color:#fff;text-decoration:none;font-weight:700;margin-left:14px}main{max-width:1160px;margin:auto;padding:24px 16px 70px}
+h1,h2,h3{color:var(--blue)}h1{font-size:27px;margin:0 0 8px}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 7px}
+.muted{color:var(--muted);line-height:1.55}.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px;color:var(--muted);font-size:13px}
+.crumbs button{border:0;background:none;color:var(--bright);font-weight:700;cursor:pointer;padding:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;margin:16px 0;box-shadow:0 3px 12px #001f6609}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.assessment{border:1px solid var(--line);border-radius:11px;padding:16px;background:#fff}
+.btn{border:0;border-radius:8px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.light{background:#eaf2ff;color:var(--blue)}.btn.gold{background:var(--gold);color:var(--blue)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;background:#eaf2ff;color:var(--blue);font-size:11px;font-weight:800;margin:6px 5px 0 0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{background:#f1f6ff;color:var(--blue);font-size:12px}
+.qstrip{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.qstrip button{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--blue);padding:9px 12px;font-weight:700;cursor:pointer}.qstrip button.active{background:var(--blue);color:#fff}
+.question{background:#f8fbff;border:1px solid #dbe7fb;border-left:4px solid #16a9e8;border-radius:11px;padding:17px;margin:14px 0}
+.qbody{font-size:17px;line-height:1.75;overflow-wrap:anywhere}.qbody img{max-width:100%;height:auto}.memo{margin-top:13px;border:1px solid var(--line);border-radius:9px;background:#fff}.memo summary{padding:12px;color:var(--blue);font-weight:700;cursor:pointer}.memo-content{padding:0 13px 13px;line-height:1.7;overflow-wrap:anywhere}
+.answer{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px;margin:11px 0}.answer-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.answertext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;background:#f7f9fc;border-radius:8px;padding:12px;margin:11px 0}
+.markrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.markrow input{width:100px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}.status{font-size:12px;font-weight:700;color:var(--green)}.error{background:#fff0f0;color:var(--red);border:1px solid #f1caca;border-radius:9px;padding:13px;margin:12px 0}.empty{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:10px}
+.hidden{display:none!important}.foot{font-size:12px;color:var(--muted);margin-top:25px}
+@media(max-width:620px){main{padding:18px 11px 45px}header{padding:16px 12px}h1{font-size:23px}.panel{padding:14px}.qbody{font-size:16px}nav a{margin-left:6px}}
+</style></head>
+<body>
+<header><div class="head"><div class="brand">EVERYTHING'S MATHS ACADEMY<small>Administrator · Physical Sciences Marking Centre</small></div><nav><a href="admin-dashboard-science.html">Subject Dashboard</a><a href="admin-dashboard.html">Main Dashboard</a></nav></div></header>
+<main>
+<div class="crumbs" id="crumbs"><strong>Physical Sciences assessments</strong></div>
+<section id="home"><h1>Physical Sciences Marking Centre</h1><p class="muted">Assessments are listed first. Open an assessment to see its submitted learners, then review one question at a time.</p><div id="assessmentList" class="grid"><div class="empty">Loading assessments...</div></div></section>
+<section id="work" class="hidden">
+<div class="toolbar"><button class="btn light" id="backAssessments">← Assessments</button><button class="btn light" id="refreshAssessment">↻ Refresh</button></div>
+<h1 id="assessmentTitle"></h1><p class="muted" id="assessmentInfo"></p>
+<div class="panel"><h2>Submitted learners</h2><p class="muted">Only learners who submitted this assessment are listed.</p><div class="tablewrap"><table><thead><tr><th>Learner</th><th>Student number</th><th>Submission status</th><th>Current score</th></tr></thead><tbody id="learnerRows"></tbody></table></div></div>
+<div class="panel"><h2>Question-by-question marking</h2><p class="muted">Select a question to see every learner's response to that question. Adjust a mark and save it for that learner.</p><div id="qstrip" class="qstrip"></div><div id="questionView"><div class="empty">Choose a question.</div></div></div>
+</section>
+<p class="foot">Marks are saved to the learner's actual submission and assessment result. Updating the assessment result also updates the learner dashboard's Current Average.</p>
+</main>
+<script>
+(async function(){
+"use strict";
+const SUBJECT="Physical Sciences",db=window.EMA&&EMA.db;
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let adminProfile=null,assessments=[],allSubmissions=[],currentAssessment=null,currentQuestions=[],currentSubmissions=[],currentProfiles=new Map(),questionIndex=0;
+function showError(host,message){host.innerHTML='<div class="error">'+esc(message)+'</div>'}
+function showPage(work){$("home").classList.toggle("hidden",work);$("work").classList.toggle("hidden",!work)}
+function safeRich(html){
+ const parsed=new DOMParser().parseFromString(String(html||""),"text/html");
+ parsed.querySelectorAll("script,iframe,object,embed,form,button,input,textarea,video,audio").forEach(n=>n.remove());
+ parsed.querySelectorAll("math-field").forEach(n=>{const latex=n.getAttribute("value")||n.textContent||"";const output=/Frac\$|sqrt\$|Superscript\$|Subscript\$/i.test(latex)?"Mathematical expression (legacy format could not be rendered)":"\\("+latex+"\\)";n.replaceWith(parsed.createTextNode(output));});
+ const walker=parsed.createTreeWalker(parsed.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))if(/Frac\$|sqrt\$|Superscript\$|Subscript\$/i.test(node.nodeValue))node.nodeValue=node.nodeValue.replace(/(?:Frac\$|sqrt\$|Superscript\$|Subscript\$)[^\s]*/gi,"Mathematical expression");
+ parsed.body.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value)))node.removeAttribute(a.name)}));
+ return parsed.body.innerHTML;
+}
+function mathValue(value){
+ const s=String(value??"");
+ if(!s)return "No answer provided";
+ if(/Frac\$|sqrt\$|Superscript\$|Subscript\$/i.test(s))return "Mathematical response (legacy format could not be rendered)";
+ if(/[\\^_]/.test(s))return "\\("+s.replace(/\\\\/g,"\\")+"\\)";
+ return esc(s);
+}
+function optionText(q,value){
+ const values=Array.isArray(value)?value:String(value??"").split("|").filter(Boolean);
+ if(!["mcq","checkbox"].includes(q.question_type))return values.map(mathValue).join(", ");
+ return values.map(v=>{const op=(q.options||[]).find(o=>String(o.id||o.value||"")===String(v));return op?((op.math?"\\("+op.math+"\\)":esc(op.text||""))+(op.html?safeRich(op.html):"")):mathValue(v)}).join(", ")||"No answer provided";
+}
+function normalizeAnswer(value){
+ return String(value??"").toLowerCase().replace(/\\left/g,"").replace(/\\right/g,"").replace(/\\times/g,"*").replace(/\\cdot/g,"*").replace(/\\div/g,"/").replace(/\\leq/g,"≤").replace(/\\geq/g,"≥").replace(/\\lt/g,"<").replace(/\\gt/g,">").replace(/\s+/g,"").replace(/^,+|,+$/g,"");
+}
+function parseNumericAnswer(value){
+ let v=String(value??"").trim().toLowerCase().replace(/\\left/g,"").replace(/\\right/g,"").replace(/\s+/g,"").replace(/,+$/g,"");
+ const fraction=v.match(/^\\frac\{([^{}]+)\}\{([^{}]+)\}$/);
+ if(fraction){const a=Number(fraction[1]),b=Number(fraction[2]);return Number.isFinite(a)&&Number.isFinite(b)&&b!==0?a/b:null;}
+ if(/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v))v=v.replace(/,/g,"");
+ const ratio=v.match(/^([-+]?(?:\d+(?:\.\d*)?|\.\d+))\/([-+]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+ if(ratio){const a=Number(ratio[1]),b=Number(ratio[2]);return Number.isFinite(a)&&Number.isFinite(b)&&b!==0?a/b:null;}
+ return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)?Number(v):null;
+}
+function baselineFor(q,row){
+ if(q.question_type==="section"||q.question_type==="long_answer")return 0;
+ const response=row.answers?.[q.id];
+ if(response===undefined||response===null||response==="")return 0;
+ const correct=String(q.correct_answer||"").trim(),expected=correct.split("|").filter(Boolean),max=Number(q.marks||0);
+ if(q.question_type==="checkbox"){
+  const selected=Array.isArray(response)?response.map(String):String(response).split("|").filter(Boolean);
+  const idBased=(q.options||[]).some(o=>o.id&&expected.includes(String(o.id)));
+  const norm=idBased?v=>String(v):normalizeAnswer;
+  const right=selected.filter(v=>expected.some(e=>norm(e)===norm(v))).length;
+  const wrong=selected.filter(v=>!expected.some(e=>norm(e)===norm(v))).length;
+  return expected.length?max*Math.max(0,right-wrong)/expected.length:0;
+ }
+ if(q.question_type==="mcq"&&(q.options||[]).some(o=>String(o.id||"")===String(response))){
+  return expected.includes(String(response))?max:0;
+ }
+ const givenNumeric=parseNumericAnswer(response);
+ for(const item of expected){
+  const expectedNumeric=parseNumericAnswer(item);
+  if(givenNumeric!==null&&expectedNumeric!==null&&givenNumeric===expectedNumeric)return max;
+  if(normalizeAnswer(response)===normalizeAnswer(item))return max;
+ }
+ return 0;
+}
+function currentMark(q,row){
+ const saved=row.marking?.question_marks?.[q.id];
+ return saved===undefined?baselineFor(q,row):Number(saved);
+}
+function scoreFor(row,questions,marking){
+ const baseline=Number(marking.baseline_score??row.score??0);
+ const baseMarks=marking.baseline_question_marks||{};
+ const marks=marking.question_marks||{};
+ let delta=0;
+ for(const [qid,value] of Object.entries(marks))delta+=Number(value)-Number(baseMarks[qid]??0);
+ return Math.max(0,Math.round((baseline+delta)*100)/100);
+}
+function typeset(host){if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([host]).catch(()=>{});}
+function renderAssessmentList(){
+ const host=$("assessmentList");host.innerHTML="";
+ const counts=new Map();
+ for(const s of allSubmissions)counts.set(s.assessment_id,(counts.get(s.assessment_id)||0)+1);
+ const visible=assessments;
+ if(!visible.length){host.innerHTML='<div class="empty">No '+esc(SUBJECT)+' submissions have been received yet.</div>';return;}
+ visible.forEach(a=>{
+  const card=document.createElement("article");card.className="assessment";
+  card.innerHTML='<h2>'+esc(a.title)+'</h2><p class="muted">Grade '+esc(a.grade??"—")+' · '+esc(a.assessment_type||"Assessment")+'</p><span class="pill">'+(counts.get(a.id)||0)+' submission(s)</span><span class="pill">'+esc(a.max_score??0)+' total marks</span><div class="toolbar"><button class="btn" type="button">Open assessment</button></div>';
+  card.querySelector("button").addEventListener("click",async()=>{try{await openAssessment(a)}catch(error){showError($("questionView"),error.message||String(error));}});host.appendChild(card);
+ });
+}
+async function loadHome(){
+ $("assessmentList").innerHTML='<div class="empty">Loading real submissions...</div>';
+ const {data:subs,error}=await db.from("submissions").select("id,assessment_id,learner_id,answers,score,status,submitted_at,marking").order("submitted_at",{ascending:false}).limit(1000);
+ if(error)throw error;
+ allSubmissions=subs||[];
+ const {data:as,error:ae}=await db.from("assessments").select("id,title,subject,grade,max_score,assessment_type,paper,created_at").eq("subject",SUBJECT).order("created_at",{ascending:false}).limit(250);
+ if(ae)throw ae;assessments=as||[];
+ const allowed=new Set(assessments.map(a=>a.id));allSubmissions=allSubmissions.filter(s=>allowed.has(s.assessment_id));
+ renderAssessmentList();
+}
+async function openAssessment(assessment){
+ currentAssessment=assessment;$("assessmentTitle").textContent=assessment.title;
+ $("assessmentInfo").textContent="Grade "+(assessment.grade??"—")+" · "+(assessment.paper||assessment.subject)+" · "+assessment.max_score+" marks";
+ $("learnerRows").innerHTML='<tr><td colspan="4">Loading learners...</td></tr>';$("qstrip").innerHTML="";$("questionView").innerHTML='<div class="empty">Loading questions...</div>';
+ showPage(true);$("crumbs").innerHTML='<button id="crumbHome">Assessments</button><span>›</span><strong>'+esc(assessment.title)+'</strong>';$("crumbHome").onclick=()=>{showPage(false);};
+ const rows=allSubmissions.filter(s=>s.assessment_id===assessment.id);
+ currentSubmissions=rows;
+ const learnerIds=[...new Set(rows.map(s=>s.learner_id))];
+ const profileQuery=learnerIds.length?db.from("profiles").select("id,full_name,student_number,grade").in("id",learnerIds):Promise.resolve({data:[],error:null});
+ const [{data:profiles,error:pe},{data:questions,error:qe}]=await Promise.all([
+ profileQuery,
+ db.from("questions").select("id,question_text,question_content,question_type,options,correct_answer,marks,position").eq("assessment_id",assessment.id).order("position",{ascending:true})
+ ]);
+ if(pe)throw pe;if(qe)throw qe;
+ currentProfiles=new Map((profiles||[]).map(p=>[p.id,p]));currentQuestions=questions||[];
+ $("learnerRows").innerHTML=rows.map(s=>{const p=currentProfiles.get(s.learner_id)||{};return '<tr><td><strong>'+esc(p.full_name||"Learner")+'</strong></td><td>'+esc(p.student_number||"—")+'</td><td>'+esc(s.status||"submitted")+'</td><td>'+esc(s.score??"—")+' / '+esc(assessment.max_score??"—")+'</td></tr>'}).join("")||'<tr><td colspan="4">No learner submissions.</td></tr>';
+ const questionItems=currentQuestions.filter(q=>q.question_type!=="section");
+ if(!questionItems.length){$("qstrip").innerHTML='<div class="empty">No questions are attached to this assessment.</div>';return;}
+ $("qstrip").innerHTML=questionItems.map((q,i)=>'<button type="button" data-index="'+i+'">Question '+esc(q.question_content?.subsection?.number||i+1)+'</button>').join("");
+ $("qstrip").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>selectQuestion(Number(b.dataset.index))));
+ questionIndex=0;selectQuestion(0);
+}
+function selectQuestion(index){questionIndex=index;$("qstrip").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));renderQuestion();}
+function questionMarkup(q){
+ const content=q.question_content?.html;
+ if(content)return safeRich(content);
+ const raw=String(q.question_text||"");
+ if(/Frac\$|sqrt\$|Superscript\$|Subscript\$/i.test(raw))return "Mathematical expression (legacy format could not be rendered)";
+ return /[\\^_]/.test(raw)?mathValue(raw):esc(raw);
+}
+function renderQuestion(){
+ const q=currentQuestions.filter(x=>x.question_type!=="section")[questionIndex];if(!q)return;
+ const host=$("questionView");
+ const section=currentQuestions.slice(0,currentQuestions.indexOf(q)).reverse().find(x=>x.question_type==="section");
+ host.innerHTML='<div class="question">'+(section?'<div class="pill">Section context</div><div class="qbody">'+questionMarkup(section)+'</div>':'')+'<div class="pill">Question '+esc(q.question_content?.subsection?.number||questionIndex+1)+' · '+esc(q.marks)+' marks</div><div class="qbody">'+questionMarkup(q)+'</div><details class="memo"><summary>View correct answer / marking memo</summary><div class="memo-content">'+((q.question_type==="mcq"||q.question_type==="checkbox")?optionText(q,q.correct_answer):mathValue(q.correct_answer||"No memo supplied"))+'</div></details></div><div class="toolbar"><h2>Learner responses ('+currentSubmissions.length+')</h2><span class="muted">Each mark is saved to that learner\'s submission.</span></div>';
+ currentSubmissions.forEach(row=>{
+  const p=currentProfiles.get(row.learner_id)||{},card=document.createElement("article");card.className="answer";
+  const mark=currentMark(q,row),max=Number(q.marks||0),answer=optionText(q,row.answers?.[q.id]);
+  card.innerHTML='<div class="answer-head"><div><h3>'+esc(p.full_name||"Learner")+'</h3><div class="muted">Student number: '+esc(p.student_number||"—")+'</div></div><span class="pill">Maximum: '+esc(max)+'</span></div><div class="answertext"><strong>Learner\'s submitted answer</strong><br>'+answer+'</div><div class="markrow"><label>Mark awarded</label><button class="btn light" type="button" data-step="-0.5" aria-label="Decrease mark">−</button><input type="number" min="0" max="'+esc(max)+'" step="0.5" value="'+esc(mark)+'" aria-label="Mark awarded for '+esc(p.full_name||"learner")+'"><button class="btn light" type="button" data-step="0.5" aria-label="Increase mark">+</button><span>/ '+esc(max)+'</span><button class="btn gold" type="button">Save mark</button><span class="status" aria-live="polite"></span></div>';
+  const input=card.querySelector("input"),button=card.querySelector(".btn.gold"),status=card.querySelector(".status");
+  card.querySelectorAll("[data-step]").forEach(step=>step.addEventListener("click",()=>{input.value=Math.max(0,Math.min(max,Math.round((Number(input.value||0)+Number(step.dataset.step))*2)/2));status.textContent="";}));
+  button.addEventListener("click",async()=>{
+   const value=Number(input.value);if(input.value===""||!Number.isFinite(value)||value<0||value>max){status.textContent="Enter a mark from 0 to "+max+".";status.style.color="var(--red)";return;}
+   button.disabled=true;button.textContent="Saving...";status.textContent="";
+   try{
+    const previous=row.marking||{},baselineScore=Number(previous.baseline_score??row.score??0);
+    const baselineMarks=previous.baseline_question_marks||Object.fromEntries(currentQuestions.filter(x=>x.question_type!=="section").map(x=>[x.id,baselineFor(x,row)]));
+    const questionMarks={...(previous.question_marks||{}),[q.id]:value};
+    const requiredWritten=currentQuestions.filter(x=>x.question_type==="long_answer");
+    const markingComplete=requiredWritten.every(x=>Object.prototype.hasOwnProperty.call(questionMarks,x.id));
+    const marking={...previous,baseline_score:baselineScore,baseline_question_marks:baselineMarks,question_marks:questionMarks,marking_complete:markingComplete,marked_by:adminProfile.id,marked_at:new Date().toISOString()};
+    const finalScore=scoreFor(row,currentQuestions,marking),maxTotal=currentQuestions.reduce((sum,x)=>sum+(x.question_type==="section"?0:Number(x.marks||0)),0);
+    const percentage=maxTotal?Math.round(finalScore/maxTotal*10000)/100:0;
+    const submissionStatus=markingComplete?"marked":"submitted";
+    const {data:updated,error:se}=await db.from("submissions").update({score:finalScore,status:submissionStatus,marking}).eq("id",row.id).select("id,score,status,marking").single();
+    if(se)throw se;if(!updated)throw new Error("Supabase did not confirm the saved submission.");
+    if(markingComplete){
+     const {data:existing,error:re}=await db.from("assessment_results").select("id").eq("assessment_id",currentAssessment.id).eq("learner_id",row.learner_id).maybeSingle();
+     if(re)throw re;
+     const resultPayload={score:finalScore,percentage,source:currentAssessment.assessment_type==="google_form"?"google_forms":"built_in",submitted_at:row.submitted_at||new Date().toISOString()};
+     let resultWrite;
+     if(existing?.id)resultWrite=await db.from("assessment_results").update(resultPayload).eq("id",existing.id).select("id").single();
+     else resultWrite=await db.from("assessment_results").insert({assessment_id:currentAssessment.id,learner_id:row.learner_id,...resultPayload}).select("id").single();
+     if(resultWrite.error)throw resultWrite.error;if(!resultWrite.data)throw new Error("Assessment result update was not confirmed.");
+    }
+    row.score=finalScore;row.status=submissionStatus;row.marking=marking;
+    const tr=[...$("learnerRows").rows].find(r=>r.cells[1]?.textContent===String(p.student_number||"—"));if(tr){tr.cells[2].textContent=submissionStatus;tr.cells[3].textContent=finalScore+" / "+(currentAssessment.max_score??maxTotal);}
+    status.textContent=markingComplete?"Saved to Supabase · Final result: "+finalScore+" / "+maxTotal+" ("+percentage+"%). Learner average updated.":"Mark saved to Supabase · "+finalScore+" / "+maxTotal+". Save every written-response mark to publish the final result and update the learner average.";
+    status.style.color="var(--green)";
+   }catch(error){status.textContent="Save failed: "+error.message;status.style.color="var(--red)";}
+   finally{button.disabled=false;button.textContent="Save mark";}
+  });
+  host.appendChild(card);
+ });
+ if(!currentSubmissions.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No learners have submitted this assessment yet.";host.appendChild(empty);}
+ const nav=document.createElement("div");nav.className="toolbar";
+ nav.innerHTML='<button class="btn light" '+(questionIndex===0?"disabled":"")+' type="button">← Previous question</button><span class="muted">Question '+(questionIndex+1)+' of '+currentQuestions.filter(x=>x.question_type!=="section").length+'</span><button class="btn" '+(questionIndex===currentQuestions.filter(x=>x.question_type!=="section").length-1?"disabled":"")+' type="button">Next question →</button>';
+ nav.children[0].onclick=()=>selectQuestion(questionIndex-1);nav.children[2].onclick=()=>selectQuestion(questionIndex+1);host.appendChild(nav);typeset(host);
+}
+$("backAssessments").onclick=()=>{showPage(false);$("crumbs").innerHTML="<strong>Physical Sciences assessments</strong>";};
+$("refreshAssessment").onclick=async()=>{const active=currentAssessment;try{await loadHome();const refreshed=assessments.find(a=>a.id===active?.id);if(refreshed)await openAssessment(refreshed);}catch(error){showError($("questionView"),error.message||String(error));}};
+try{
+ if(!db)throw new Error("Supabase client is unavailable.");
+ adminProfile=await EMA.requireSession(["admin"]);if(!adminProfile)return;
+ await loadHome();
+}catch(error){showError($("assessmentList"),error.message||String(error));}
+})();
+</script>
+</body></html>
