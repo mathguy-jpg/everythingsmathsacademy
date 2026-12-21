@@ -606,6 +606,13 @@ let passkeyConditionalStarted = false;
 document.getElementById('currentYear').textContent =
     new Date().getFullYear();
 
+// Start passkey autofill when the login page opens. The browser offers a
+// saved EMA passkey through its username autofill UI; it cannot force a
+// biometric popup without the learner interacting with the browser.
+window.addEventListener('load', () => {
+    startConditionalPasskeyLogin();
+}, { once: true });
+
 function selectRole(role, button) {
 
     currentRole = role;
@@ -647,12 +654,11 @@ function selectRole(role, button) {
         label.textContent = 'Email Address';
         input.placeholder = 'Enter Email Address';
         input.type = 'email';
-        input.autocomplete = 'username';
+        input.autocomplete = 'username webauthn';
 
     }
 
     input.focus();
-    startConditionalPasskeyLogin();
 }
 
 async function loginUser(event) {
@@ -777,8 +783,8 @@ function startConditionalPasskeyLogin() {
 
     passkeyConditionalStarted = true;
 
-    // Conditional WebAuthn displays saved passkeys as a browser autofill suggestion
-    // in the username field, without adding a separate EMA sign-in button.
+    // Conditional WebAuthn exposes saved EMA passkeys through browser autofill.
+    // No separate EMA biometric button is required.
     passkeyConditionalController = new AbortController();
 
     EMA.signInWithPasskey({
@@ -791,6 +797,7 @@ function startConditionalPasskeyLogin() {
         await completePasskeyLogin(result);
     }).catch(error => {
         passkeyConditionalController = null;
+        passkeyConditionalStarted = false;
         if (error?.name !== 'AbortError' &&
             error?.code !== 'ERROR_CEREMONY_ABORTED') {
             console.warn('EMA conditional passkey sign-in was not completed:', error);
