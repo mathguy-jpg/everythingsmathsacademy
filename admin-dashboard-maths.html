@@ -756,7 +756,7 @@ function renumberQuestionCards(){
   let number,depth=0;
   if(parent){const parentNumber=numbers.get(parent)||"1";const child=(childCounts.get(parent)||0)+1;childCounts.set(parent,child);number=parentNumber+"."+child;depth=parentNumber.split(".").length;}
   else number=String(++main);
-  numbers.set(key,number);heading.textContent="Question "+number;card.classList.toggle("ema-subquestion-card",!!parent);card.style.marginLeft=parent?(depth*18)+"px":"";
+  numbers.set(key,number);heading.textContent=parent?number:"Question "+number;card.classList.toggle("ema-subquestion-card",!!parent);card.style.marginLeft=parent?(depth*18)+"px":"";
  });
 }
 function addQuestion(question={}){
@@ -873,7 +873,7 @@ async function loadMarkingQueue(){
     const answerText=Array.isArray(response)?response.join(", "):(response===undefined||response===null||response===""?"No answer provided":String(response));
     const isManual=manual.includes(q),existing=marking.question_marks?.[q.id];
     const markInput=isManual?"<div class='form-field'><label>Marks awarded (0–"+escapeHTML(q.marks)+")</label><input class='manual-mark-input' data-question-id='"+q.id+"' data-max='"+q.marks+"' type='number' min='0' max='"+q.marks+"' step='0.5' value='"+(existing===undefined?"":escapeHTML(existing))+"' required></div>":"";
-    html+="<div class='question-card'><h4>Question "+escapeHTML(q.question_content?.subsection?.number||String(index+1))+" · "+escapeHTML(q.marks)+" mark(s) · "+escapeHTML(q.question_type.replace(/_/g," "))+"</h4><div class='q-rich'>"+escapeHTML(q.question_text||"")+"</div><div class='modal-note'><strong>Learner's answer</strong><br>"+escapeHTML(answerText)+"</div>";
+    html+="<div class='question-card'><h4>"+(q.question_content?.subsection?.parentKey?escapeHTML(q.question_content?.subsection?.number||String(index+1)):"Question "+escapeHTML(q.question_content?.subsection?.number||String(index+1)))+" · "+escapeHTML(q.marks)+" mark(s) · "+escapeHTML(q.question_type.replace(/_/g," "))+"</h4><div class='q-rich'>"+escapeHTML(q.question_text||"")+"</div><div class='modal-note'><strong>Learner's answer</strong><br>"+escapeHTML(answerText)+"</div>";
     if(isManual)html+="<div class='modal-note'><strong>Marking guide / expected answer</strong><br>"+escapeHTML(q.correct_answer||"No marking guide supplied")+"</div>";
     html+=markInput;
     if(isMarked&&isManual)html+="<p><strong>Marks awarded:</strong> "+escapeHTML(existing??"Not recorded")+"</p>";
@@ -929,7 +929,7 @@ if(q.question_type==="section")return `<section class="section"><h2>${escapeHTML
 if(["mcq","checkbox"].includes(q.question_type))answer=q.options.map((x,n)=>`<label class="option"><input type="${q.question_type==="checkbox"?"checkbox":"radio"}" disabled> ${String.fromCharCode(65+n)}. ${typeof x==="string"?escapeHTML(x):(x.html||escapeHTML(x.text||""))}</label>`).join("");
 else if(q.question_type==="math_answer")answer='<div class="math">Mathematical answer field with EMA scientific keyboard</div>';
 else answer=`<textarea disabled rows="${q.question_type==="long_answer"?5:2}" placeholder="Learner answer"></textarea>`;
-return `<article style="${q.question_content?.subsection?.parentKey?'margin-left:24px;border-left:4px solid #16a9e8;':''}"><h3>Question ${number}</h3><div class="content">${body}</div><small>${q.marks} mark(s)</small>${answer}</article>`;
+return `<article style="${q.question_content?.subsection?.parentKey?'margin-left:24px;border-left:4px solid #16a9e8;':''}"><h3>${q.question_content?.subsection?.parentKey?number:"Question "+number}</h3><div class="content">${body}</div><small>${q.marks} mark(s)</small>${answer}</article>`;
 }).join("");
 w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EMA Learner Preview</title><style>body{margin:0;background:#f3f6fb;font:15px Arial;color:#263238}.top{background:#001f66;color:white;padding:22px;text-align:center}.wrap{max-width:850px;margin:24px auto;padding:0 14px}.top h1{margin:0}.top p{color:#dceaff}article,.section{background:white;border:1px solid #dce5ef;border-radius:12px;padding:18px;margin:13px 0;box-shadow:0 4px 14px #001f6610}h3,h2{color:#001f66}.content{line-height:1.7;margin:12px 0}.content img{max-width:100%;height:auto;display:block;margin:10px auto}.option{display:block;padding:10px;border:1px solid #dce5ef;border-radius:8px;margin:7px 0}textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px}small{color:#64748b}.notice{background:#fff8dc;padding:12px;border-radius:8px}</style></head><body><header class="top"><h1>${escapeHTML(values.title)}</h1><p>Grade ${values.grade} · ${escapeHTML(values.paper||"Assessment")} · ${values.duration} minutes · ${values.maxScore} marks</p></header><main class="wrap"><p class="notice">Learner preview only. Answers are disabled and nothing will be submitted.</p>${cards}</main></body></html>`);
 w.document.close();
