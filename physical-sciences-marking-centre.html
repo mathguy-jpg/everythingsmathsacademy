@@ -171,21 +171,27 @@ function renderQuestion(){
     const previous=row.marking||{},baselineScore=Number(previous.baseline_score??row.score??0);
     const baselineMarks=previous.baseline_question_marks||Object.fromEntries(currentQuestions.filter(x=>x.question_type!=="section").map(x=>[x.id,baselineFor(x,row)]));
     const questionMarks={...(previous.question_marks||{}),[q.id]:value};
-    const marking={...previous,baseline_score:baselineScore,baseline_question_marks:baselineMarks,question_marks:questionMarks,marked_by:adminProfile.id,marked_at:new Date().toISOString()};
+    const requiredWritten=currentQuestions.filter(x=>x.question_type==="long_answer");
+    const markingComplete=requiredWritten.every(x=>Object.prototype.hasOwnProperty.call(questionMarks,x.id));
+    const marking={...previous,baseline_score:baselineScore,baseline_question_marks:baselineMarks,question_marks:questionMarks,marking_complete:markingComplete,marked_by:adminProfile.id,marked_at:new Date().toISOString()};
     const finalScore=scoreFor(row,currentQuestions,marking),maxTotal=currentQuestions.reduce((sum,x)=>sum+(x.question_type==="section"?0:Number(x.marks||0)),0);
     const percentage=maxTotal?Math.round(finalScore/maxTotal*10000)/100:0;
-    const {data:updated,error:se}=await db.from("submissions").update({score:finalScore,status:"marked",marking}).eq("id",row.id).select("id,score,status,marking").single();
+    const submissionStatus=markingComplete?"marked":"submitted";
+    const {data:updated,error:se}=await db.from("submissions").update({score:finalScore,status:submissionStatus,marking}).eq("id",row.id).select("id,score,status,marking").single();
     if(se)throw se;if(!updated)throw new Error("Supabase did not confirm the saved submission.");
-    const {data:existing,error:re}=await db.from("assessment_results").select("id").eq("assessment_id",currentAssessment.id).eq("learner_id",row.learner_id).maybeSingle();
-    if(re)throw re;
-    const resultPayload={score:finalScore,percentage,source:currentAssessment.assessment_type==="google_form"?"google_forms":"built_in",submitted_at:row.submitted_at||new Date().toISOString()};
-    let resultWrite;
-    if(existing?.id)resultWrite=await db.from("assessment_results").update(resultPayload).eq("id",existing.id).select("id").single();
-    else resultWrite=await db.from("assessment_results").insert({assessment_id:currentAssessment.id,learner_id:row.learner_id,...resultPayload}).select("id").single();
-    if(resultWrite.error)throw resultWrite.error;if(!resultWrite.data)throw new Error("Assessment result update was not confirmed.");
-    row.score=finalScore;row.status="marked";row.marking=marking;
-    const tr=[...$("learnerRows").rows].find(r=>r.cells[1]?.textContent===String(p.student_number||"—"));if(tr)tr.cells[3].textContent=finalScore+" / "+(currentAssessment.max_score??maxTotal);
-    status.textContent="Saved to Supabase · "+finalScore+" / "+maxTotal+" ("+percentage+"%).";status.style.color="var(--green)";
+    if(markingComplete){
+     const {data:existing,error:re}=await db.from("assessment_results").select("id").eq("assessment_id",currentAssessment.id).eq("learner_id",row.learner_id).maybeSingle();
+     if(re)throw re;
+     const resultPayload={score:finalScore,percentage,source:currentAssessment.assessment_type==="google_form"?"google_forms":"built_in",submitted_at:row.submitted_at||new Date().toISOString()};
+     let resultWrite;
+     if(existing?.id)resultWrite=await db.from("assessment_results").update(resultPayload).eq("id",existing.id).select("id").single();
+     else resultWrite=await db.from("assessment_results").insert({assessment_id:currentAssessment.id,learner_id:row.learner_id,...resultPayload}).select("id").single();
+     if(resultWrite.error)throw resultWrite.error;if(!resultWrite.data)throw new Error("Assessment result update was not confirmed.");
+    }
+    row.score=finalScore;row.status=submissionStatus;row.marking=marking;
+    const tr=[...$("learnerRows").rows].find(r=>r.cells[1]?.textContent===String(p.student_number||"—"));if(tr){tr.cells[2].textContent=submissionStatus;tr.cells[3].textContent=finalScore+" / "+(currentAssessment.max_score??maxTotal);}
+    status.textContent=markingComplete?"Saved to Supabase · Final result: "+finalScore+" / "+maxTotal+" ("+percentage+"%). Learner average updated.":"Mark saved to Supabase · "+finalScore+" / "+maxTotal+". Save every written-response mark to publish the final result and update the learner average.";
+    status.style.color="var(--green)";
    }catch(error){status.textContent="Save failed: "+error.message;status.style.color="var(--red)";}
    finally{button.disabled=false;button.textContent="Save mark";}
   });
