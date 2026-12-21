@@ -689,46 +689,17 @@
 
     <!-- REVIEW MANAGEMENT -->
     
-        <section class="submitted-sheets" id="submittedSheetsManagement" hidden>
+        <section class="submitted-sheets" id="submittedSheetsManagement">
             <div class="sheets-heading">
                 <h2>Submitted Sheets</h2>
-                <p>Review each learner's submitted answers, award or adjust marks question by question, and resubmit the corrected result.</p>
+                <p>Open the dedicated marking workspace to review one question at a time and mark every learner's response.</p>
             </div>
-            <div class="sheets-toolbar">
-                <input id="sheetSearch" type="search" placeholder="Search learner or assessment..." aria-label="Search submitted sheets">
-                <select id="sheetSubjectFilter" aria-label="Filter by subject">
-                    <option value="">All subjects</option>
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Physical Sciences">Physical Sciences</option>
-                </select>
-                <select id="sheetGradeFilter" aria-label="Filter by grade">
-                    <option value="">All grades</option>
-                    <option value="8">Grade 8</option><option value="9">Grade 9</option>
-                    <option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
-                </select>
-                <button type="button" class="sheets-refresh" id="refreshSubmittedSheets">↻ Refresh</button>
+            <div style="display:flex;justify-content:center;margin:24px 0 38px">
+                <a href="admin-submitted-sheets.html" class="portal-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;max-width:360px">
+                    Open Submitted Sheets Marking Workspace →
+                </a>
             </div>
-            <div class="sheets-status" id="submittedSheetsStatus" aria-live="polite">Loading submitted sheets...</div>
-            <div class="sheets-list" id="submittedSheetsList"></div>
-            <section class="sheet-editor" id="submittedSheetEditor" hidden>
-                <div class="sheet-editor-head">
-                    <div>
-                        <h3 id="sheetEditorTitle">Submitted paper</h3>
-                        <div class="sheet-meta" id="sheetEditorMeta"></div>
-                    </div>
-                    <button type="button" class="sheet-back" id="closeSheetEditor">← Back to submissions</button>
-                </div>
-                <div id="sheetQuestions"></div>
-                <div class="sheet-total">
-                    <span>Responses for this question</span>
-                    <span id="sheetLiveTotal">0</span>
-                    <span id="sheetLivePercentage">0 marked</span>
-                </div>
-                <div class="sheet-save-row">
-                    <span class="sheet-save-message" id="sheetSaveMessage" aria-live="polite"></span>
-                    <button type="button" class="sheet-save" id="saveResubmittedSheet">Save & Resubmit Marks</button>
-                </div>
-            </section>
+        </section>
         </section>
 
         <section class="reviews-management" id="reviewManagement" hidden>
