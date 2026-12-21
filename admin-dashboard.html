@@ -553,6 +553,49 @@
                 gap: 7px;
             }
         }
+    
+        /* SUBMITTED SHEETS / GOOGLE FORMS-STYLE MARKING */
+        .submitted-sheets { margin-top: 42px; text-align: left; }
+        .sheets-heading { text-align: center; margin-bottom: 22px; }
+        .sheets-heading h2 { color:#001f66; font-size:28px; margin:0 0 8px; }
+        .sheets-heading p { color:#68758a; line-height:1.6; }
+        .sheets-toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:16px; }
+        .sheets-toolbar input,.sheets-toolbar select { min-height:42px; border:1px solid #cbd5e1; border-radius:8px; padding:9px 12px; background:#fff; color:#263238; }
+        .sheets-toolbar input { flex:1; min-width:210px; }
+        .sheets-refresh,.sheet-open,.sheet-save,.sheet-back { border:0; border-radius:8px; padding:11px 16px; font-weight:700; cursor:pointer; }
+        .sheets-refresh,.sheet-back { background:#eaf2ff; color:#001f66; }
+        .sheets-status { color:#52617d; margin:10px 0 16px; min-height:20px; }
+        .sheets-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        .sheet-row { background:#fff; border:1px solid #e1e8f2; border-radius:12px; padding:17px; display:flex; gap:14px; align-items:center; justify-content:space-between; }
+        .sheet-row h3 { color:#001f66; margin:0 0 6px; font-size:17px; }
+        .sheet-row p { color:#5c6675; margin:4px 0; font-size:13px; line-height:1.45; }
+        .sheet-open,.sheet-save { background:#1565c0; color:#fff; white-space:nowrap; }
+        .sheet-editor { background:#fff; border:1px solid #dbe3f0; border-radius:14px; padding:20px; margin-top:18px; }
+        .sheet-editor[hidden] { display:none !important; }
+        .sheet-editor-head { display:flex; gap:12px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; border-bottom:1px solid #e5eaf2; padding-bottom:16px; margin-bottom:16px; }
+        .sheet-editor-head h3 { color:#001f66; margin:0 0 7px; }
+        .sheet-meta { color:#64748b; font-size:13px; line-height:1.6; }
+        .sheet-question { border:1px solid #e3eaf4; border-radius:11px; padding:16px; margin:13px 0; background:#fff; }
+        .sheet-question.section-question { background:#f1f6ff; border-color:#cbdcf7; }
+        .sheet-question h4 { color:#001f66; margin:0 0 10px; font-size:15px; }
+        .sheet-question .question-prompt { white-space:pre-wrap; line-height:1.6; color:#263238; margin:0 0 13px; }
+        .sheet-answer { background:#f8fafc; border:1px solid #e7edf5; border-radius:8px; padding:12px; margin:8px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .sheet-answer strong { color:#001f66; display:block; margin-bottom:5px; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+        .sheet-mark-grid { display:grid; grid-template-columns:minmax(110px,180px) minmax(0,1fr); gap:12px; margin-top:12px; }
+        .sheet-mark-grid label { display:block; color:#52617d; font-size:12px; font-weight:700; margin-bottom:5px; }
+        .sheet-mark-grid input,.sheet-mark-grid textarea { width:100%; border:1px solid #cbd5e1; border-radius:7px; padding:10px; font:inherit; }
+        .sheet-mark-grid textarea { min-height:42px; resize:vertical; }
+        .sheet-total { background:#eef5ff; border-radius:10px; padding:15px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#001f66; font-weight:700; margin:18px 0; }
+        .sheet-save-row { display:flex; gap:12px; justify-content:flex-end; align-items:center; flex-wrap:wrap; }
+        .sheet-save-message { color:#16803c; font-weight:700; margin-right:auto; }
+        @media(max-width:700px) {
+            .sheets-list { grid-template-columns:1fr; }
+            .sheet-row { align-items:flex-start; flex-direction:column; }
+            .sheet-open { width:100%; }
+            .sheet-mark-grid { grid-template-columns:1fr; }
+            .sheet-editor { padding:13px; }
+        }
+
     </style>
 </head>
 
@@ -629,7 +672,50 @@
     </section>
 
     <!-- REVIEW MANAGEMENT -->
-    <section class="reviews-management" id="reviewManagement" hidden>
+    
+        <section class="submitted-sheets" id="submittedSheetsManagement" hidden>
+            <div class="sheets-heading">
+                <h2>Submitted Sheets</h2>
+                <p>Review each learner's submitted answers, award or adjust marks question by question, and resubmit the corrected result.</p>
+            </div>
+            <div class="sheets-toolbar">
+                <input id="sheetSearch" type="search" placeholder="Search learner or assessment..." aria-label="Search submitted sheets">
+                <select id="sheetSubjectFilter" aria-label="Filter by subject">
+                    <option value="">All subjects</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physical Sciences">Physical Sciences</option>
+                </select>
+                <select id="sheetGradeFilter" aria-label="Filter by grade">
+                    <option value="">All grades</option>
+                    <option value="8">Grade 8</option><option value="9">Grade 9</option>
+                    <option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
+                </select>
+                <button type="button" class="sheets-refresh" id="refreshSubmittedSheets">↻ Refresh</button>
+            </div>
+            <div class="sheets-status" id="submittedSheetsStatus" aria-live="polite">Loading submitted sheets...</div>
+            <div class="sheets-list" id="submittedSheetsList"></div>
+            <section class="sheet-editor" id="submittedSheetEditor" hidden>
+                <div class="sheet-editor-head">
+                    <div>
+                        <h3 id="sheetEditorTitle">Submitted paper</h3>
+                        <div class="sheet-meta" id="sheetEditorMeta"></div>
+                    </div>
+                    <button type="button" class="sheet-back" id="closeSheetEditor">← Back to submissions</button>
+                </div>
+                <div id="sheetQuestions"></div>
+                <div class="sheet-total">
+                    <span>Revised total</span>
+                    <span id="sheetLiveTotal">0 / 0</span>
+                    <span id="sheetLivePercentage">0%</span>
+                </div>
+                <div class="sheet-save-row">
+                    <span class="sheet-save-message" id="sheetSaveMessage" aria-live="polite"></span>
+                    <button type="button" class="sheet-save" id="saveResubmittedSheet">Save & Resubmit Marks</button>
+                </div>
+            </section>
+        </section>
+
+        <section class="reviews-management" id="reviewManagement" hidden>
 
         <div class="reviews-heading">
             <h2>Academy Review Management</h2>
@@ -766,11 +852,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Administrator access could not be verified.";
         portals.hidden = true;
         reviewManagement.hidden = true;
+        sheetsManagement.hidden = true;
         demoManagement.hidden = true;
     }
 
     portals.hidden = true;
     reviewManagement.hidden = true;
+        sheetsManagement.hidden = true;
         demoManagement.hidden = true;
 
     if (!window.EMA ||
@@ -803,11 +891,13 @@ document.addEventListener("DOMContentLoaded", async function () {
         errorBox.hidden = true;
         portals.hidden = false;
         reviewManagement.hidden = false;
+        sheetsManagement.hidden = false;
         demoManagement.hidden = false;
 
         // LOAD REVIEWS AFTER ADMIN AUTHENTICATION
         await loadReviews();
         await loadDemoRequests();
+        await loadSubmittedSheets();
 
     } catch (error) {
 
@@ -912,6 +1002,247 @@ document.addEventListener("DOMContentLoaded", async function () {
         button.textContent = original;
       }
     });
+
+
+    // SUBMITTED SHEETS: QUESTION-BY-QUESTION REVIEW AND RESUBMISSION
+    const sheetsList = document.getElementById("submittedSheetsList");
+    const sheetsStatus = document.getElementById("submittedSheetsStatus");
+    const sheetEditor = document.getElementById("submittedSheetEditor");
+    const sheetQuestions = document.getElementById("sheetQuestions");
+    const sheetSearch = document.getElementById("sheetSearch");
+    const sheetSubjectFilter = document.getElementById("sheetSubjectFilter");
+    const sheetGradeFilter = document.getElementById("sheetGradeFilter");
+    let allSubmittedSheets = [];
+    let activeSheet = null;
+    let activeQuestions = [];
+
+    const sheetEscape = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[ch]);
+
+    function getSheetMax(sheet, questions) {
+        const configured = Number(sheet.assessments?.max_score);
+        const questionTotal = questions.reduce((sum, q) => sum + Math.max(0, Number(q.marks) || 0), 0);
+        return configured > 0 ? configured : questionTotal;
+    }
+
+    function normalizedAnswer(value) {
+        if (Array.isArray(value)) return value.map(String).sort().join("|").trim().toLowerCase();
+        return String(value ?? "").replace(/\s+/g, "").replace(/,/g, ".").toLowerCase();
+    }
+
+    function initialQuestionMark(question, sheet) {
+        const saved = sheet.marking && sheet.marking[question.id];
+        if (saved !== undefined && saved !== null) {
+            const value = typeof saved === "object" ? saved.score : saved;
+            if (Number.isFinite(Number(value))) return Number(value);
+        }
+        if (question.question_type === "section") return 0;
+        const answer = sheet.answers?.[question.id];
+        const correct = question.correct_answer;
+        return answer !== undefined && normalizedAnswer(answer) !== "" &&
+            normalizedAnswer(answer) === normalizedAnswer(correct)
+            ? Number(question.marks) || 0 : 0;
+    }
+
+    function renderSubmittedSheets() {
+        const term = sheetSearch.value.trim().toLowerCase();
+        const subject = sheetSubjectFilter.value;
+        const grade = sheetGradeFilter.value;
+        const filtered = allSubmittedSheets.filter(sheet => {
+            const learner = sheet.profiles?.full_name || "";
+            const title = sheet.assessments?.title || "";
+            return (!term || (learner + " " + title + " " + (sheet.profiles?.student_number || "")).toLowerCase().includes(term)) &&
+                (!subject || sheet.assessments?.subject === subject) &&
+                (!grade || String(sheet.assessments?.grade) === grade);
+        });
+        if (!filtered.length) {
+            sheetsList.innerHTML = '<div class="empty-reviews"><strong>No submitted sheets found.</strong><p>Submitted built-in assessments will appear here.</p></div>';
+            return;
+        }
+        sheetsList.innerHTML = filtered.map(sheet => {
+            const a = sheet.assessments || {};
+            const learner = sheet.profiles || {};
+            const date = sheet.submitted_at ? new Date(sheet.submitted_at).toLocaleString("en-ZA") : "Date unavailable";
+            return '<article class="sheet-row"><div><h3>' + sheetEscape(a.title || "Assessment") + '</h3>' +
+                '<p><strong>' + sheetEscape(learner.full_name || "Learner") + '</strong>' +
+                (learner.student_number ? ' · ' + sheetEscape(learner.student_number) : '') + '</p>' +
+                '<p>Grade ' + sheetEscape(a.grade ?? "—") + ' · ' + sheetEscape(a.subject || "—") + '</p>' +
+                '<p>Current mark: ' + sheetEscape(sheet.score ?? "Not marked") + ' / ' + sheetEscape(a.max_score ?? "—") +
+                ' · ' + sheetEscape(sheet.status || "submitted") + '</p><p>' + sheetEscape(date) + '</p></div>' +
+                '<button type="button" class="sheet-open" data-open-submission="' + sheetEscape(sheet.id) + '">Open & Mark</button></article>';
+        }).join("");
+    }
+
+    async function loadSubmittedSheets() {
+        sheetsStatus.textContent = "Loading submitted sheets...";
+        sheetsList.innerHTML = "";
+        try {
+            const { data, error } = await EMA.db.from("submissions")
+                .select("id,assessment_id,learner_id,answers,score,status,submitted_at,marking,assessments!submissions_assessment_id_fkey(id,title,subject,grade,max_score,assessment_type),profiles!submissions_learner_id_fkey(full_name,student_number)")
+                .order("submitted_at", { ascending: false });
+            if (error) throw error;
+            allSubmittedSheets = (data || []).filter(row =>
+                !row.assessments?.assessment_type || row.assessments.assessment_type === "built_in"
+            );
+            sheetsStatus.textContent = allSubmittedSheets.length + " submitted sheet(s).";
+            renderSubmittedSheets();
+        } catch (error) {
+            console.error("Submitted sheets load error:", error);
+            sheetsStatus.textContent = "Could not load submitted sheets: " + (error.message || "Unknown error.");
+        }
+    }
+
+    function renderActiveSheet() {
+        if (!activeSheet) return;
+        const a = activeSheet.assessments || {};
+        const learner = activeSheet.profiles || {};
+        document.getElementById("sheetEditorTitle").textContent = a.title || "Submitted paper";
+        document.getElementById("sheetEditorMeta").textContent =
+            (learner.full_name || "Learner") + " · Grade " + (a.grade || "—") + " · " +
+            (a.subject || "—") + " · Submitted " + new Date(activeSheet.submitted_at).toLocaleString("en-ZA");
+        const marking = activeSheet.marking || {};
+        sheetQuestions.innerHTML = activeQuestions.map((q, index) => {
+            if (q.question_type === "section") {
+                return '<article class="sheet-question section-question"><h4>' +
+                    sheetEscape("Section " + (index + 1)) + '</h4><p class="question-prompt">' +
+                    sheetEscape(q.question_text || "") + '</p></article>';
+            }
+            const answer = activeSheet.answers?.[q.id];
+            let answerText = answer === undefined || answer === null || answer === "" ? "No answer submitted" : String(answer);
+            if (Array.isArray(q.options)) {
+                const selected = q.options.find(o => String(o.id) === String(answer));
+                if (selected) answerText = selected.math || selected.text || selected.html || answerText;
+            }
+            const correctText = q.correct_answer ? (
+                (q.options || []).find(o => String(o.id) === String(q.correct_answer))?.math ||
+                (q.options || []).find(o => String(o.id) === String(q.correct_answer))?.text ||
+                q.correct_answer
+            ) : "No answer key supplied";
+            const saved = marking[q.id] || {};
+            const mark = initialQuestionMark(q, activeSheet);
+            const feedback = typeof saved === "object" ? (saved.feedback || "") : "";
+            return '<article class="sheet-question" data-question-card="' + sheetEscape(q.id) + '">' +
+                '<h4>Question ' + sheetEscape(q.position ?? index + 1) + ' · ' + sheetEscape(q.marks) + ' mark(s)</h4>' +
+                '<p class="question-prompt">' + sheetEscape(q.question_text || "Question") + '</p>' +
+                '<div class="sheet-answer"><strong>Learner\'s answer</strong>' + sheetEscape(answerText) + '</div>' +
+                '<div class="sheet-answer"><strong>Answer key</strong>' + sheetEscape(correctText) + '</div>' +
+                '<div class="sheet-mark-grid"><div><label>Marks awarded (max ' + sheetEscape(q.marks) + ')</label>' +
+                '<input type="number" min="0" max="' + sheetEscape(q.marks) + '" step="0.5" class="sheet-mark-input" data-question-id="' + sheetEscape(q.id) + '" value="' + sheetEscape(mark) + '"></div>' +
+                '<div><label>Feedback / marking notes</label><textarea class="sheet-feedback-input" data-feedback-id="' + sheetEscape(q.id) + '" placeholder="Optional feedback for this answer...">' + sheetEscape(feedback) + '</textarea></div></div></article>';
+        }).join("");
+        updateSheetTotal();
+        document.getElementById("sheetSaveMessage").textContent = "";
+    }
+
+    function updateSheetTotal() {
+        if (!activeSheet) return;
+        let total = 0;
+        sheetQuestions.querySelectorAll(".sheet-mark-input").forEach(input => total += Math.max(0, Number(input.value) || 0));
+        const max = getSheetMax(activeSheet, activeQuestions);
+        const pct = max > 0 ? (total / max) * 100 : 0;
+        document.getElementById("sheetLiveTotal").textContent = total.toFixed(2).replace(/\.00$/,"") + " / " + max;
+        document.getElementById("sheetLivePercentage").textContent = pct.toFixed(2).replace(/\.00$/,"") + "%";
+    }
+
+    async function openSubmittedSheet(id) {
+        const sheet = allSubmittedSheets.find(item => String(item.id) === String(id));
+        if (!sheet) return;
+        sheetsStatus.textContent = "Opening submitted paper...";
+        try {
+            const { data, error } = await EMA.db.from("questions")
+                .select("id,question_text,question_type,options,correct_answer,marks,position,question_content")
+                .eq("assessment_id", sheet.assessment_id)
+                .order("position", { ascending: true });
+            if (error) throw error;
+            activeSheet = sheet;
+            activeQuestions = data || [];
+            renderActiveSheet();
+            sheetEditor.hidden = false;
+            sheetsList.hidden = true;
+            sheetsStatus.textContent = "Review the learner's answers and adjust the marks below each question.";
+            sheetEditor.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+            sheetsStatus.textContent = "Could not open this sheet: " + (error.message || "Unknown error.");
+        }
+    }
+
+    sheetsList.addEventListener("click", event => {
+        const button = event.target.closest("[data-open-submission]");
+        if (button) openSubmittedSheet(button.dataset.openSubmission);
+    });
+    sheetQuestions.addEventListener("input", event => {
+        if (event.target.classList.contains("sheet-mark-input")) updateSheetTotal();
+    });
+    document.getElementById("closeSheetEditor").addEventListener("click", () => {
+        sheetEditor.hidden = true;
+        sheetsList.hidden = false;
+        activeSheet = null;
+        activeQuestions = [];
+        sheetsStatus.textContent = "Select a submitted sheet to review.";
+    });
+    document.getElementById("refreshSubmittedSheets").addEventListener("click", loadSubmittedSheets);
+    [sheetSearch, sheetSubjectFilter, sheetGradeFilter].forEach(control =>
+        control.addEventListener("input", renderSubmittedSheets)
+    );
+
+    document.getElementById("saveResubmittedSheet").addEventListener("click", async event => {
+        if (!activeSheet) return;
+        const button = event.currentTarget;
+        const message = document.getElementById("sheetSaveMessage");
+        const marks = {};
+        let total = 0;
+        for (const q of activeQuestions) {
+            if (q.question_type === "section") continue;
+            const input = sheetQuestions.querySelector('[data-question-id="' + q.id + '"]');
+            const feedbackInput = sheetQuestions.querySelector('[data-feedback-id="' + q.id + '"]');
+            const awarded = Number(input?.value);
+            const maximum = Number(q.marks) || 0;
+            if (!Number.isFinite(awarded) || awarded < 0 || awarded > maximum) {
+                message.style.color = "#b42318";
+                message.textContent = "Check the mark entered for Question " + q.position + ".";
+                input?.focus();
+                return;
+            }
+            total += awarded;
+            marks[q.id] = { score: awarded, feedback: feedbackInput?.value || "" };
+        }
+        const max = getSheetMax(activeSheet, activeQuestions);
+        if (total > max) {
+            message.style.color = "#b42318";
+            message.textContent = "The total cannot exceed " + max + " marks.";
+            return;
+        }
+        button.disabled = true;
+        button.textContent = "Saving marks...";
+        message.style.color = "#52617d";
+        message.textContent = "Updating the submission and learner result...";
+        try {
+            const { data, error } = await EMA.db.rpc("ema_admin_resubmit_marked_sheet", {
+                p_submission_id: activeSheet.id,
+                p_score: total,
+                p_marking: marks
+            });
+            if (error) throw error;
+            message.style.color = "#16803c";
+            message.textContent = "Marks saved and resubmitted. Learner average updated to include " +
+                Number(data?.percentage ?? (total / max * 100)).toFixed(2) + "%.";
+            await loadSubmittedSheets();
+            activeSheet = allSubmittedSheets.find(item => String(item.id) === String(activeSheet.id)) || activeSheet;
+            activeSheet.score = total;
+            activeSheet.status = "marked";
+            activeSheet.marking = marks;
+            renderActiveSheet();
+        } catch (error) {
+            console.error("Sheet regrading error:", error);
+            message.style.color = "#b42318";
+            message.textContent = "Could not resubmit marks: " + (error.message || "Unknown error.");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Save & Resubmit Marks";
+        }
+    });
+
 
     // LOAD ALL REVIEWS
     async function loadReviews() {
