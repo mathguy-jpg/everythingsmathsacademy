@@ -129,7 +129,7 @@ function renderAssessmentList(){
  if(!visible.length){host.innerHTML='<div class="empty">No '+esc(SUBJECT)+' submissions have been received yet.</div>';return;}
  visible.forEach(a=>{
   const card=document.createElement("article");card.className="assessment";
-  card.innerHTML='<h2>'+esc(a.title)+'</h2><p class="muted">Grade '+esc(a.grade??"—")+' · '+esc(a.assessment_type||"Assessment")+'</p><span class="pill">'+counts.get(a.id)+' submission(s)</span><span class="pill">'+esc(a.max_score??0)+' total marks</span><div class="toolbar"><button class="btn" type="button">Open assessment</button></div>';
+  card.innerHTML='<h2>'+esc(a.title)+'</h2><p class="muted">Grade '+esc(a.grade??"—")+' · '+esc(a.assessment_type||"Assessment")+'</p><span class="pill">'+(counts.get(a.id)||0)+' submission(s)</span><span class="pill">'+esc(a.max_score??0)+' total marks</span><div class="toolbar"><button class="btn" type="button">Open assessment</button></div>';
   card.querySelector("button").addEventListener("click",async()=>{try{await openAssessment(a)}catch(error){showError($("questionView"),error.message||String(error));}});host.appendChild(card);
  });
 }
