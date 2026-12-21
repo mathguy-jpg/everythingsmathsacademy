@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="theme-color" content="#001f66">
+<link rel="icon" type="image/png" href="logo.png.png">
+<title>Submitted Sheets Marking | EVERYTHING'S MATHS</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="ema-supabase.js"></script>
+<style>
+:root{--ema-navy:#001f66;--ema-blue:#1565c0;--ema-gold:#ffd700;--ema-ink:#263238;--ema-muted:#64748b;--ema-line:#dce5f1}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:var(--ema-ink);font-family:Arial,Helvetica,sans-serif}
+.topbar{min-height:64px;background:var(--ema-navy);color:#fff;padding:12px clamp(14px,4vw,44px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.topbar a{color:#fff;text-decoration:none;font-weight:700}
+.topbar .back{border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:9px}
+.workspace{width:min(1120px,100%);margin:0 auto;padding:26px 18px 70px}
+.page-title{margin:0 0 6px;color:var(--ema-navy);font-size:clamp(25px,4vw,34px)}
+.page-subtitle{margin:0;color:var(--ema-muted);line-height:1.55}
+.toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 180px 150px auto;gap:10px;margin:22px 0 12px}
+.toolbar input,.toolbar select{height:44px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:0 12px;font:inherit;min-width:0}
+button{font:inherit}
+.btn{border:0;border-radius:9px;padding:12px 16px;font-weight:750;cursor:pointer}
+.btn-primary{background:var(--ema-blue);color:#fff}
+.btn-soft{background:#eaf2ff;color:var(--ema-navy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{min-height:22px;color:var(--ema-muted);font-size:14px;margin:8px 0 16px}
+.paper-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.paper-card{background:#fff;border:1px solid var(--ema-line);border-radius:13px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 3px 14px rgba(0,31,102,.04)}
+.paper-card h2{font-size:18px;color:var(--ema-navy);margin:0 0 7px}
+.paper-card p{margin:3px 0;color:var(--ema-muted);font-size:13px;line-height:1.45}
+.paper-open{white-space:nowrap}
+.marking-panel{display:none;background:#fff;border:1px solid var(--ema-line);border-radius:15px;padding:clamp(14px,3vw,26px);box-shadow:0 5px 22px rgba(0,31,102,.06)}
+.marking-panel.active{display:block}
+.paper-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid #e8edf5;padding-bottom:17px;margin-bottom:18px}
+.paper-header h2{color:var(--ema-navy);font-size:22px;margin:0 0 6px}
+.paper-meta{color:var(--ema-muted);font-size:13px;line-height:1.6}
+.question-progress{font-size:13px;font-weight:800;color:var(--ema-blue);background:#edf5ff;border-radius:99px;padding:8px 12px}
+.question-card{background:#f8fbff;border:1px solid #cbdcf7;border-radius:13px;padding:clamp(15px,3vw,24px);margin-bottom:16px}
+.question-kicker{font-size:12px;font-weight:800;color:var(--ema-blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:9px}
+.question-card h3{font-size:20px;color:var(--ema-navy);margin:0 0 14px}
+.question-body{font-size:17px;line-height:1.8;overflow-wrap:anywhere;color:#182638}
+.question-body img,.rich-content img{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:6px}
+.question-body table,.rich-content table{border-collapse:collapse;max-width:100%;margin:12px 0}
+.question-body td,.question-body th,.rich-content td,.rich-content th{border:1px solid #b8c6d9;padding:7px}
+.math-display{display:inline-block;max-width:100%;vertical-align:middle;font-size:1.32em;line-height:1.5;pointer-events:none;border:0!important;background:transparent!important;padding:0!important;margin:2px 3px}
+.answer-key{margin-top:18px;padding-top:14px;border-top:1px dashed #cbd5e1;color:#263238}
+.answer-key strong,.answer-label{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ema-muted);margin-bottom:7px}
+.question-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 22px}
+.question-nav .progress-text{font-size:13px;font-weight:800;color:var(--ema-muted);text-align:center}
+.responses-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px}
+.responses-heading h3{font-size:19px;color:var(--ema-navy);margin:0}
+.response-count{font-size:12px;color:var(--ema-muted)}
+.response-card{border:1px solid var(--ema-line);border-radius:12px;padding:16px;margin:12px 0;background:#fff}
+.response-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:11px;border-bottom:1px solid #edf1f7}
+.student-no{font-size:17px;font-weight:900;color:var(--ema-navy)}
+.student-name,.submitted-at{font-size:12px;color:var(--ema-muted);margin-top:4px}
+.answer-box{margin:13px 0;padding:14px;background:#f7f9fc;border:1px solid #e7edf5;border-radius:9px;line-height:1.7;overflow-wrap:anywhere}
+.answer-box math-field{font-size:1.25em}
+.option-row{padding:11px 13px;border:1px solid #e1e8f2;border-radius:8px;background:#fff;margin:7px 0}
+.option-row.selected{border:2px solid var(--ema-blue);background:#edf5ff}
+.mark-grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;margin-top:12px}
+.mark-grid label{display:block;font-size:12px;font-weight:800;color:var(--ema-muted);margin-bottom:6px}
+.mark-grid input,.mark-grid textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:11px;font:inherit}
+.mark-grid textarea{min-height:45px;resize:vertical}
+.footer-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #e8edf5;padding-top:17px;margin-top:20px}
+.save-message{font-size:13px;font-weight:750;color:#16803c;flex:1;min-width:180px}
+.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:24px;color:var(--ema-muted);text-align:center}
+.math-fallback{font-family:serif;font-size:1.15em;white-space:pre-wrap}
+math-field[read-only]{--hue:215;--primary:#1565c0;pointer-events:none;display:inline-block;max-width:100%;min-width:0;border:0;background:transparent;padding:0}
+@media(max-width:760px){.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.paper-list{grid-template-columns:1fr}.paper-card{align-items:flex-start;flex-direction:column}.paper-open{width:100%}}
+@media(max-width:520px){.workspace{padding:19px 12px 45px}.mark-grid{grid-template-columns:1fr}.question-nav .btn{padding:10px 11px}.topbar{padding:11px 12px}.topbar .back{padding:9px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="admin-dashboard.html">EVERYTHING'S MATHS · ADMIN</a>
+  <a class="back" href="admin-dashboard.html">← Admin dashboard</a>
+</header>
+<main class="workspace">
+  <div id="authError" class="empty" hidden></div>
+  <section id="workspaceContent" hidden>
+    <h1 class="page-title">Submitted Sheets</h1>
+    <p class="page-subtitle">Choose a paper. Review one question at a time, then mark every learner's response to that question.</p>
+    <div class="toolbar">
+      <input id="paperSearch" type="search" placeholder="Search paper, learner or student number" aria-label="Search papers">
+      <select id="subjectFilter" aria-label="Filter by subject"><option value="">All subjects</option><option>Mathematics</option><option>Physical Sciences</option></select>
+      <select id="gradeFilter" aria-label="Filter by grade"><option value="">All grades</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select>
+      <button class="btn btn-soft" id="refreshPapers" type="button">↻ Refresh</button>
+    </div>
+    <div class="status" id="loadStatus" role="status" aria-live="polite">Loading submitted papers…</div>
+    <div class="paper-list" id="paperList"></div>
+    <section class="marking-panel" id="markingPanel">
+      <div class="paper-header">
+        <div><h2 id="activePaperTitle"></h2><div class="paper-meta" id="activePaperMeta"></div></div>
+        <button class="btn btn-soft" id="backToPapers" type="button">← All papers</button>
+      </div>
+      <div id="questionArea"></div>
+      <div class="footer-actions">
+        <span class="save-message" id="saveMessage" aria-live="polite"></span>
+        <button class="btn btn-primary" id="saveMarks" type="button">Save &amp; Resubmit Marks</button>
+      </div>
+    </section>
+  </section>
+</main>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const normalizeLatex = value => String(value ?? "").replace(/\\\\/g, "\\").trim();
+let submissions=[], paperGroups=[], activeGroup=null, questions=[], questionIndex=0;
+
+function fail(message){$("authError").hidden=false;$("authError").textContent=message;$("workspaceContent").hidden=true;}
+function normalizeQuestionMath(root){
+  root.querySelectorAll("math-field").forEach(field=>{
+    const raw=field.getAttribute("value") || field.textContent || "";
+    const latex=normalizeLatex(raw);
+    field.setAttribute("read-only","");
+    field.setAttribute("virtual-keyboard-mode","off");
+    field.removeAttribute("contenteditable");
+    field.removeAttribute("tabindex");
+    field.classList.add("math-display");
+    field.value=latex;
+    field.textContent="";
+  });
+}
+function math(value){
+  const latex=normalizeLatex(value);
+  if(!latex) return "";
+  return '<math-field class="math-display" read-only virtual-keyboard-mode="off" value="'+esc(latex)+'"></math-field>';
+}
+function safeRichHtml(html){
+  const doc=new DOMParser().parseFromString(String(html||""),"text/html");
+  const allowed=new Set(["B","STRONG","I","EM","U","P","BR","DIV","SPAN","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","IMG","MATH-FIELD","SUP","SUB","H1","H2","H3","H4"]);
+  const blocked=new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","FORM","INPUT","BUTTON","TEXTAREA","VIDEO","AUDIO","SVG","LINK","META"]);
+  function clean(parent){
+    Array.from(parent.children).forEach(node=>{
+      if(blocked.has(node.tagName)){node.remove();return;}
+      if(!allowed.has(node.tagName)){node.replaceWith(...Array.from(node.childNodes));return;}
+      if(node.tagName==="MATH-FIELD"){
+        const latex=normalizeLatex(node.getAttribute("value")||node.textContent||"");
+        Array.from(node.attributes).forEach(a=>node.removeAttribute(a.name));
+        node.setAttribute("value",latex);node.setAttribute("read-only","");node.setAttribute("virtual-keyboard-mode","off");node.className="math-display";node.textContent="";
+        return;
+      }
+      Array.from(node.attributes).forEach(a=>{
+        if(node.tagName==="IMG" && (a.name==="src"||a.name==="alt")){
+          if(a.name==="src" && /^(javascript|data):/i.test(a.value.trim())) node.removeAttribute(a.name);
+        } else node.removeAttribute(a.name);
+      });
+      clean(node);
+    });
+  }
+  clean(doc.body);return doc.body.innerHTML;
+}
+function renderRich(value){
+  if(value===null||value===undefined||value==="") return '<span style="color:#8793a4">No answer submitted</span>';
+  if(typeof value==="object"){
+    if(Array.isArray(value)) return value.map(renderRich).join(", ");
+    value=value.latex??value.math??value.value??JSON.stringify(value);
+  }
+  const text=String(value);
+  if(/\\(frac|sqrt|left|right|cdot|times|div|sum|pi|alpha|beta|theta|overline|begin)|\^|_|\\\\/.test(text)) return math(text);
+  return esc(text).replace(/\n/g,"<br>");
+}
+function groupPapers(){
+  const map=new Map();
+  submissions.forEach(s=>{
+    if(!map.has(s.assessment_id)) map.set(s.assessment_id,{id:s.assessment_id,assessment:s.assessments||{},submissions:[]});
+    map.get(s.assessment_id).submissions.push(s);
+  });
+  return [...map.values()];
+}
+function renderPaperList(){
+  const term=$("paperSearch").value.trim().toLowerCase(),subject=$("subjectFilter").value,grade=$("gradeFilter").value;
+  const groups=groupPapers().filter(g=>{
+    const a=g.assessment, people=g.submissions.map(s=>(s.profiles?.full_name||"")+" "+(s.profiles?.student_number||"")).join(" ");
+    const hay=[a.title,a.paper,a.subject,a.grade,people].join(" ").toLowerCase();
+    return (!term||hay.includes(term))&&(!subject||a.subject===subject)&&(!grade||String(a.grade)===grade);
+  });
+  paperGroups=groups;
+  $("paperList").innerHTML=groups.length?groups.map(g=>{
+    const a=g.assessment,marked=g.submissions.filter(s=>s.status==="marked").length;
+    return '<article class="paper-card"><div><h2>'+esc([a.paper,a.title].filter(Boolean).join(" · ")||"Question paper")+'</h2><p><b>Grade '+esc(a.grade||"—")+' · '+esc(a.subject||"—")+'</b></p><p>'+g.submissions.length+' learner submissions · '+marked+' marked</p></div><button class="btn btn-primary paper-open" type="button" data-paper="'+esc(g.id)+'">Open paper →</button></article>';
+  }).join(""):'<div class="empty">No submitted papers match these filters.</div>';
+}
+async function loadPapers(){
+  $("loadStatus").textContent="Loading submitted papers…";
+  try{
+    const {data,error}=await EMA.db.from("submissions")
+      .select("id,assessment_id,learner_id,answers,score,status,submitted_at,marking,assessments!submissions_assessment_id_fkey(id,title,subject,grade,paper,max_score,assessment_type),profiles!submissions_learner_id_fkey(full_name,student_number)")
+      .order("submitted_at",{ascending:false});
+    if(error) throw error;
+    submissions=(data||[]).filter(s=>!s.assessments?.assessment_type||s.assessments.assessment_type==="built_in");
+    $("loadStatus").textContent=groupPapers().length+" paper(s) · "+submissions.length+" submission(s).";
+    renderPaperList();
+  }catch(e){console.error(e);$("loadStatus").textContent="Could not load papers: "+(e.message||"Unknown error");}
+}
+function getMark(q,s){
+  const saved=s.marking?.[q.id];
+  if(saved!==undefined&&saved!==null){const v=typeof saved==="object"?saved.score:saved;if(Number.isFinite(Number(v)))return Number(v);}
+  const answer=s.answers?.[q.id], correct=q.correct_answer;
+  if((q.question_type==="mcq"||q.question_type==="multiple_choice")&&answer!==undefined&&String(answer)===String(correct))return Number(q.marks)||0;
+  return 0;
+}
+function answerHtml(q,s){
+  const value=s.answers?.[q.id];
+  if(value===undefined||value===null||value==="")return '<span style="color:#8793a4">No answer submitted</span>';
+  const opts=Array.isArray(q.options)?q.options:[];
+  const chosen=opts.find(o=>String(o.id)===String(value));
+  if(chosen){
+    const index=opts.indexOf(chosen);
+    const optionContent=chosen.html?safeRichHtml(chosen.html):(chosen.math?math(chosen.math):esc(chosen.text||""));
+    return '<div class="option-row selected"><b>Option '+String.fromCharCode(65+index)+'</b> · '+optionContent+'</div>';
+  }
+  return renderRich(value);
+}
+function correctHtml(q){
+  const opts=Array.isArray(q.options)?q.options:[];
+  const correct=opts.find(o=>String(o.id)===String(q.correct_answer));
+  if(correct)return correct.html?safeRichHtml(correct.html):(correct.math?math(correct.math):esc(correct.text||""));
+  return renderRich(q.correct_answer||"No answer key supplied");
+}
+function questionNumber(q,i){return q.question_content?.subsection?.number||q.position||i+1;}
+function sectionHeadingFor(q){
+  const parent=q.question_content?.subsection?.parentKey;
+  if(!parent)return "";
+  const section=questions.find(x=>x.question_content?.subsection?.key===parent);
+  return section?safeRichHtml(section.question_content?.html||section.question_text||""):"";
+}
+function renderQuestion(){
+  const q=questions[questionIndex];
+  if(!q){$("questionArea").innerHTML='<div class="empty">No questions are available in this paper.</div>';return;}
+  const section=sectionHeadingFor(q);
+  const cards=activeGroup.submissions.map(s=>{
+    const p=s.profiles||{},student=p.student_number||"Student number unavailable",saved=s.marking?.[q.id];
+    const feedback=saved&&typeof saved==="object"?saved.feedback||"":"";
+    return '<article class="response-card" data-response="'+esc(s.id)+'"><div class="response-top"><div><div class="student-no">'+esc(student)+'</div><div class="student-name">'+esc(p.full_name||"Learner")+'</div></div><div class="submitted-at">'+esc(s.submitted_at?new Date(s.submitted_at).toLocaleString("en-ZA"):"Submission date unavailable")+'</div></div><div class="answer-box"><span class="answer-label">Learner response</span>'+answerHtml(q,s)+'</div><div class="mark-grid"><div><label>Mark (out of '+esc(q.marks)+')</label><input class="mark-input" type="number" min="0" max="'+esc(q.marks)+'" step="0.5" value="'+esc(getMark(q,s))+'"></div><div><label>Feedback / marking notes</label><textarea class="feedback-input" placeholder="Optional feedback…">'+esc(feedback)+'</textarea></div></div></article>';
+  }).join("");
+  $("questionArea").innerHTML=
+    '<div class="question-card"><div class="question-kicker">'+(section?section:'Question '+(questionIndex+1))+'</div><h3>Question '+esc(questionNumber(q,questionIndex))+' · '+esc(q.marks)+' mark(s)</h3><div class="question-body rich-content">'+safeRichHtml(q.question_content?.html||q.question_text||"Question")+'</div><div class="answer-key"><strong>Answer key</strong>'+correctHtml(q)+'</div></div>'+
+    '<div class="question-nav"><button class="btn btn-soft" id="prevQuestion" type="button" '+(questionIndex===0?"disabled":"")+'>&larr; Previous</button><div class="progress-text">Question '+(questionIndex+1)+' of '+questions.length+'</div><button class="btn btn-soft" id="nextQuestion" type="button" '+(questionIndex===questions.length-1?"disabled":"")+' >Next &rarr;</button></div>'+
+    '<div class="responses-heading"><h3>Learner responses</h3><span class="response-count">'+cards.length+' response(s)</span></div>'+
+    (cards||'<div class="empty">No learner submissions for this paper.</div>');
+  normalizeQuestionMath($("questionArea"));
+  $("questionArea").querySelectorAll("math-field").forEach(f=>{f.readOnly=true;f.value=normalizeLatex(f.value||f.getAttribute("value")||"");});
+  $("saveMessage").textContent="";
+}
+async function openPaper(id){
+  const group=groupPapers().find(g=>String(g.id)===String(id));if(!group)return;
+  $("loadStatus").textContent="Loading questions…";
+  try{
+    const {data,error}=await EMA.db.from("questions").select("id,question_text,question_type,options,correct_answer,marks,position,question_content").eq("assessment_id",id).order("position",{ascending:true});
+    if(error)throw error;
+    activeGroup=group;questions=(data||[]).filter(q=>q.question_type!=="section");questionIndex=0;
+    $("activePaperTitle").textContent=[group.assessment.paper,group.assessment.title].filter(Boolean).join(" · ")||"Question paper";
+    $("activePaperMeta").textContent="Grade "+(group.assessment.grade||"—")+" · "+(group.assessment.subject||"—")+" · "+group.submissions.length+" learner submission(s)";
+    $("paperList").hidden=true;$("markingPanel").classList.add("active");$("loadStatus").textContent="One question is displayed at a time.";
+    renderQuestion();$("markingPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){console.error(e);$("loadStatus").textContent="Could not load questions: "+(e.message||"Unknown error");}
+}
+async function saveCurrentQuestion(){
+  const q=questions[questionIndex];if(!q||!activeGroup)return;
+  const button=$("saveMarks"),message=$("saveMessage"),pending=[];
+  for(const s of activeGroup.submissions){
+    const card=$("questionArea").querySelector('[data-response="'+s.id+'"]');
+    const input=card?.querySelector(".mark-input"),feedback=card?.querySelector(".feedback-input"),score=Number(input?.value),max=Number(q.marks)||0;
+    if(!Number.isFinite(score)||score<0||score>max){message.style.color="#b42318";message.textContent="Invalid mark for student "+(s.profiles?.student_number||s.id)+". Enter a mark from 0 to "+max+".";input?.focus();return;}
+    const marking={...(s.marking||{})};marking[q.id]={score,feedback:feedback?.value||""};
+    const total=questions.reduce((sum,question)=>{
+      const item=marking[question.id];
+      if(item!==undefined&&item!==null){const v=typeof item==="object"?item.score:item;if(Number.isFinite(Number(v)))return sum+Number(v);}
+      return sum+getMark(question,{...s,marking});
+    },0);
+    pending.push({s,marking,total});
+  }
+  button.disabled=true;button.textContent="Saving learner marks…";message.style.color="#64748b";
+  let saved=0;
+  try{
+    for(const item of pending){
+      const {error}=await EMA.db.rpc("ema_admin_resubmit_marked_sheet",{p_submission_id:item.s.id,p_score:item.total,p_marking:item.marking});
+      if(error)throw new Error((item.s.profiles?.student_number||item.s.id)+": "+error.message);
+      item.s.marking=item.marking;item.s.score=item.total;item.s.status="marked";saved++;
+      message.textContent="Saved "+saved+" of "+pending.length+" responses…";
+    }
+    $("loadStatus").textContent="Marks saved for Question "+questionNumber(q,questionIndex)+".";
+    renderQuestion();message.style.color="#16803c";message.textContent="Saved "+saved+" learner response(s). Learner totals and assessment results were updated.";
+    renderPaperList();
+  }catch(e){console.error(e);message.style.color="#b42318";message.textContent="Saved "+saved+" of "+pending.length+". Remaining responses were not saved. "+(e.message||"Unknown error");}
+  finally{button.disabled=false;button.textContent="Save & Resubmit Marks";}
+}
+async function init(){
+  if(!window.EMA||typeof EMA.requireSession!=="function"){fail("The academy connection could not be loaded. Please refresh.");return;}
+  try{
+    const profile=await EMA.requireSession(["admin"]);
+    if(!profile||profile.role!=="admin"){fail("Administrator access is required to open this page.");return;}
+    $("workspaceContent").hidden=false;
+    if(window.customElements?.whenDefined)await customElements.whenDefined("math-field");
+    await loadPapers();
+  }catch(e){console.error(e);fail("Administrator access could not be verified. Please log in again.");}
+}
+$("paperList").addEventListener("click",e=>{const b=e.target.closest("[data-paper]");if(b)openPaper(b.dataset.paper);});
+$("questionArea").addEventListener("click",e=>{
+  if(e.target.id==="prevQuestion"&&!e.target.disabled){questionIndex--;renderQuestion();$("markingPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+  if(e.target.id==="nextQuestion"&&!e.target.disabled){questionIndex++;renderQuestion();$("markingPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+});
+$("backToPapers").addEventListener("click",()=>{$("markingPanel").classList.remove("active");$("paperList").hidden=false;activeGroup=null;questions=[];$("loadStatus").textContent="Choose a question paper to review.";});
+$("saveMarks").addEventListener("click",saveCurrentQuestion);
+$("refreshPapers").addEventListener("click",loadPapers);
+[$("paperSearch"),$("subjectFilter"),$("gradeFilter")].forEach(el=>el.addEventListener("input",renderPaperList));
+init();
+})();
+</script>
+</body>
+</html>
