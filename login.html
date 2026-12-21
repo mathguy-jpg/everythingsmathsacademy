@@ -528,6 +528,11 @@ nav a:hover {
 
         </form>
 
+        <button type="button" class="login-btn-main" id="passkeyLoginButton" onclick="loginWithPasskey()" style="margin-top:14px;background:#1565c0;">
+            <span aria-hidden="true">&#128274;</span> Sign in with Face ID / Fingerprint
+        </button>
+        <p style="font-size:11px;color:#64748b;line-height:1.45;margin:8px 0 0;">Use a passkey saved on this device. Your device may ask for a fingerprint, face scan, or device PIN.</p>
+
         <button
             type="button"
             onclick="startPasswordRecovery()"
@@ -593,7 +598,7 @@ nav a:hover {
 
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 <script src="config.js"></script>
 <script src="ema-supabase.js"></script>
 
@@ -706,6 +711,20 @@ async function loginUser(event) {
             );
         }
 
+        // Offer secure passkey enrolment after a successful standard login.
+        // Existing passwords remain available as a recovery route.
+        try {
+            const alreadyRegistered = await EMA.hasPasskeys();
+            if (!alreadyRegistered && window.confirm('Would you like to set up Face ID, fingerprint, or your device passkey for quicker, more secure EMA sign-ins?')) {
+                await EMA.registerPasskey();
+                message.style.color = '#16803c';
+                message.textContent = 'Passkey registered successfully. You can now use biometric/device sign-in.';
+            }
+        } catch (passkeyError) {
+            console.warn('EMA passkey setup was not completed:', passkeyError);
+            // Do not block a valid password login if passkeys are unavailable or cancelled.
+        }
+
         sessionStorage.setItem('loggedIn', 'true');
         sessionStorage.setItem('learnerName', profile.full_name || '');
         sessionStorage.setItem('studentNumber', profile.student_number || '');
@@ -745,6 +764,50 @@ async function loginUser(event) {
         button.disabled = false;
         button.textContent = 'Login';
 
+    }
+}
+
+async function loginWithPasskey() {
+    const button = document.getElementById('passkeyLoginButton');
+    const message = document.getElementById('loginMessage');
+    button.disabled = true;
+    button.textContent = 'Waiting for device authentication...';
+    message.textContent = '';
+    message.style.color = '#c62828';
+    try {
+        const result = await EMA.signInWithPasskey();
+        const user = result?.user;
+        if (!user) throw new Error('The passkey sign-in did not return an account. Please try again.');
+        const profile = await EMA.requireSession();
+        if (!profile) throw new Error('Unable to load your EMA account profile.');
+        if (currentRole && profile.role !== currentRole) {
+            await EMA.db.auth.signOut();
+            throw new Error('This passkey belongs to a ' + profile.role + ' account. Please select the matching role or leave the role unselected.');
+        }
+        if (profile.status !== 'active') {
+            await EMA.db.auth.signOut();
+            throw new Error('Your account is awaiting approval or has been suspended. Please contact administration.');
+        }
+        sessionStorage.setItem('loggedIn', 'true');
+        sessionStorage.setItem('learnerName', profile.full_name || '');
+        sessionStorage.setItem('studentNumber', profile.student_number || '');
+        sessionStorage.setItem('adminName', profile.full_name || '');
+        if (profile.role === 'learner') {
+            const redirect = new URLSearchParams(window.location.search).get('redirect');
+            window.location.href = redirect === 'index.html#ema-reviews' ? redirect : 'learner-dashboard.html';
+        } else if (profile.role === 'admin' || profile.role === 'tutor') {
+            window.location.href = 'admin-dashboard.html';
+        } else if (profile.role === 'parent') {
+            message.style.color = '#16803c';
+            message.textContent = 'Passkey login successful. The parent dashboard still needs to be connected.';
+        } else {
+            throw new Error('This account role is not configured for portal access.');
+        }
+    } catch (error) {
+        message.textContent = error.message || 'Passkey sign-in failed. Use your normal login if needed.';
+    } finally {
+        button.disabled = false;
+        button.innerHTML = '<span aria-hidden="true">&#128274;</span> Sign in with Face ID / Fingerprint';
     }
 }
 
