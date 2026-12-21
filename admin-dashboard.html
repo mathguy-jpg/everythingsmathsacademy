@@ -9,6 +9,7 @@
     <title>Administrator Control Centre | EVERYTHING'S MATHS</title>
     <link rel="stylesheet" href="style.css">
 
+    <script src="https://cdn.jsdelivr.net/npm/mathlive"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="ema-supabase.js"></script>
@@ -554,16 +555,16 @@
             }
         }
     
-        /* SUBMITTED SHEETS / GOOGLE FORMS-STYLE MARKING */
-        .submitted-sheets { margin-top: 42px; text-align: left; }
-        .sheets-heading { text-align: center; margin-bottom: 22px; }
+        /* SUBMITTED SHEETS — PAPER → ONE QUESTION → ALL LEARNER RESPONSES */
+        .submitted-sheets { margin-top:42px; text-align:left; }
+        .sheets-heading { text-align:center; margin-bottom:22px; }
         .sheets-heading h2 { color:#001f66; font-size:28px; margin:0 0 8px; }
         .sheets-heading p { color:#68758a; line-height:1.6; }
         .sheets-toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:16px; }
         .sheets-toolbar input,.sheets-toolbar select { min-height:42px; border:1px solid #cbd5e1; border-radius:8px; padding:9px 12px; background:#fff; color:#263238; }
         .sheets-toolbar input { flex:1; min-width:210px; }
-        .sheets-refresh,.sheet-open,.sheet-save,.sheet-back { border:0; border-radius:8px; padding:11px 16px; font-weight:700; cursor:pointer; }
-        .sheets-refresh,.sheet-back { background:#eaf2ff; color:#001f66; }
+        .sheets-refresh,.sheet-open,.sheet-save,.sheet-back,.sheet-nav { border:0; border-radius:8px; padding:11px 16px; font-weight:700; cursor:pointer; }
+        .sheets-refresh,.sheet-back,.sheet-nav { background:#eaf2ff; color:#001f66; }
         .sheets-status { color:#52617d; margin:10px 0 16px; min-height:20px; }
         .sheets-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
         .sheet-row { background:#fff; border:1px solid #e1e8f2; border-radius:12px; padding:17px; display:flex; gap:14px; align-items:center; justify-content:space-between; }
@@ -575,25 +576,40 @@
         .sheet-editor-head { display:flex; gap:12px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; border-bottom:1px solid #e5eaf2; padding-bottom:16px; margin-bottom:16px; }
         .sheet-editor-head h3 { color:#001f66; margin:0 0 7px; }
         .sheet-meta { color:#64748b; font-size:13px; line-height:1.6; }
-        .sheet-question { border:1px solid #e3eaf4; border-radius:11px; padding:16px; margin:13px 0; background:#fff; }
-        .sheet-question.section-question { background:#f1f6ff; border-color:#cbdcf7; }
-        .sheet-question h4 { color:#001f66; margin:0 0 10px; font-size:15px; }
-        .sheet-question .question-prompt { white-space:pre-wrap; line-height:1.6; color:#263238; margin:0 0 13px; }
-        .sheet-answer { background:#f8fafc; border:1px solid #e7edf5; border-radius:8px; padding:12px; margin:8px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
-        .sheet-answer strong { color:#001f66; display:block; margin-bottom:5px; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
-        .sheet-mark-grid { display:grid; grid-template-columns:minmax(110px,180px) minmax(0,1fr); gap:12px; margin-top:12px; }
+        .sheet-question { border:1px solid #cbdcf7; border-radius:12px; padding:18px; margin:13px 0; background:#f8fbff; }
+        .sheet-question h4 { color:#001f66; margin:0 0 12px; font-size:18px; }
+        .sheet-question .question-prompt { line-height:1.7; color:#263238; margin:0 0 16px; overflow-wrap:anywhere; }
+        .sheet-section-context { color:#64748b; font-size:13px; font-weight:700; margin-bottom:8px; }
+        .sheet-responses-heading { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; margin:22px 0 10px; color:#001f66; }
+        .sheet-response-card { background:#fff; border:1px solid #dce5f1; border-radius:12px; padding:16px; margin:12px 0; }
+        .sheet-response-top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-bottom:10px; border-bottom:1px solid #edf1f7; }
+        .sheet-student-number { color:#001f66; font-size:16px; font-weight:800; }
+        .sheet-student-name,.sheet-response-date { color:#64748b; font-size:12px; margin-top:4px; }
+        .sheet-answer { background:#f7f9fc; border:1px solid #e7edf5; border-radius:8px; padding:13px; margin:12px 0; overflow-wrap:anywhere; line-height:1.7; }
+        .sheet-answer strong { color:#001f66; display:block; margin-bottom:7px; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+        .sheet-answer math-field,.sheet-question math-field { display:inline-block; max-width:100%; min-width:0; font-size:1.15em; pointer-events:none; border:0; background:transparent; }
+        .sheet-options { display:grid; gap:7px; margin-top:10px; }
+        .sheet-option { padding:9px 11px; border:1px solid #e1e8f2; border-radius:8px; background:#fff; }
+        .sheet-option.selected { border-color:#1565c0; background:#edf5ff; }
+        .sheet-option.correct { border-color:#168447; }
+        .sheet-mark-grid { display:grid; grid-template-columns:minmax(110px,160px) minmax(0,1fr); gap:12px; margin-top:12px; }
         .sheet-mark-grid label { display:block; color:#52617d; font-size:12px; font-weight:700; margin-bottom:5px; }
         .sheet-mark-grid input,.sheet-mark-grid textarea { width:100%; border:1px solid #cbd5e1; border-radius:7px; padding:10px; font:inherit; }
         .sheet-mark-grid textarea { min-height:42px; resize:vertical; }
+        .sheet-question-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0; }
+        .sheet-question-count { color:#52617d; font-size:13px; font-weight:700; text-align:center; }
         .sheet-total { background:#eef5ff; border-radius:10px; padding:15px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#001f66; font-weight:700; margin:18px 0; }
         .sheet-save-row { display:flex; gap:12px; justify-content:flex-end; align-items:center; flex-wrap:wrap; }
         .sheet-save-message { color:#16803c; font-weight:700; margin-right:auto; }
+        .sheet-empty-answer { color:#7b8798; font-style:italic; }
         @media(max-width:700px) {
             .sheets-list { grid-template-columns:1fr; }
             .sheet-row { align-items:flex-start; flex-direction:column; }
             .sheet-open { width:100%; }
             .sheet-mark-grid { grid-template-columns:1fr; }
             .sheet-editor { padding:13px; }
+            .sheet-question-nav { gap:6px; }
+            .sheet-nav { padding:10px; }
         }
 
     </style>
@@ -704,9 +720,9 @@
                 </div>
                 <div id="sheetQuestions"></div>
                 <div class="sheet-total">
-                    <span>Revised total</span>
-                    <span id="sheetLiveTotal">0 / 0</span>
-                    <span id="sheetLivePercentage">0%</span>
+                    <span>Responses for this question</span>
+                    <span id="sheetLiveTotal">0</span>
+                    <span id="sheetLivePercentage">0 marked</span>
                 </div>
                 <div class="sheet-save-row">
                     <span class="sheet-save-message" id="sheetSaveMessage" aria-live="polite"></span>
@@ -1005,7 +1021,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
 
-    // SUBMITTED SHEETS: QUESTION-BY-QUESTION REVIEW AND RESUBMISSION
+    // SUBMITTED SHEETS: PAPER → ONE QUESTION → ALL LEARNER RESPONSES
     const sheetsList = document.getElementById("submittedSheetsList");
     const sheetsStatus = document.getElementById("submittedSheetsStatus");
     const sheetEditor = document.getElementById("submittedSheetEditor");
@@ -1014,8 +1030,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     const sheetSubjectFilter = document.getElementById("sheetSubjectFilter");
     const sheetGradeFilter = document.getElementById("sheetGradeFilter");
     let allSubmittedSheets = [];
-    let activeSheet = null;
+    let activeAssessmentId = null;
+    let activeAssessment = null;
+    let activeSubmissions = [];
     let activeQuestions = [];
+    let activeQuestionIndex = 0;
 
     const sheetEscape = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
         "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -1029,7 +1048,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     function normalizedAnswer(value) {
         if (Array.isArray(value)) return value.map(String).sort().join("|").trim().toLowerCase();
-        return String(value ?? "").replace(/\s+/g, "").replace(/,/g, ".").toLowerCase();
+        return String(value ?? "").replace(/\\s+/g, "").replace(/,/g, ".").toLowerCase();
     }
 
     function initialQuestionMark(question, sheet) {
@@ -1041,209 +1060,354 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (question.question_type === "section") return 0;
         const answer = sheet.answers?.[question.id];
         const correct = question.correct_answer;
+        if (question.question_type === "mcq" || question.question_type === "multiple_choice") {
+            return answer !== undefined && String(answer) === String(correct) ? Number(question.marks) || 0 : 0;
+        }
         return answer !== undefined && normalizedAnswer(answer) !== "" &&
             normalizedAnswer(answer) === normalizedAnswer(correct)
             ? Number(question.marks) || 0 : 0;
+    }
+
+    function groupSubmittedSheets() {
+        const groups = new Map();
+        allSubmittedSheets.forEach(sheet => {
+            const id = sheet.assessment_id;
+            if (!groups.has(id)) groups.set(id, { assessment: sheet.assessments || {}, submissions: [] });
+            groups.get(id).submissions.push(sheet);
+        });
+        return Array.from(groups.entries()).map(([id, group]) => ({ id, ...group }));
     }
 
     function renderSubmittedSheets() {
         const term = sheetSearch.value.trim().toLowerCase();
         const subject = sheetSubjectFilter.value;
         const grade = sheetGradeFilter.value;
-        const filtered = allSubmittedSheets.filter(sheet => {
-            const learner = sheet.profiles?.full_name || "";
-            const title = sheet.assessments?.title || "";
-            return (!term || (learner + " " + title + " " + (sheet.profiles?.student_number || "")).toLowerCase().includes(term)) &&
-                (!subject || sheet.assessments?.subject === subject) &&
-                (!grade || String(sheet.assessments?.grade) === grade);
+        const filtered = groupSubmittedSheets().filter(group => {
+            const a = group.assessment;
+            const studentText = group.submissions.map(s =>
+                (s.profiles?.full_name || "") + " " + (s.profiles?.student_number || "")
+            ).join(" ");
+            const searchable = [a.title, a.paper, a.subject, a.grade, studentText].join(" ").toLowerCase();
+            return (!term || searchable.includes(term)) &&
+                (!subject || a.subject === subject) &&
+                (!grade || String(a.grade) === grade);
         });
         if (!filtered.length) {
-            sheetsList.innerHTML = '<div class="empty-reviews"><strong>No submitted sheets found.</strong><p>Submitted built-in assessments will appear here.</p></div>';
+            sheetsList.innerHTML = '<div class="empty-reviews"><strong>No submitted papers found.</strong><p>Each built-in question paper will appear here once learners submit it.</p></div>';
             return;
         }
-        sheetsList.innerHTML = filtered.map(sheet => {
-            const a = sheet.assessments || {};
-            const learner = sheet.profiles || {};
-            const date = sheet.submitted_at ? new Date(sheet.submitted_at).toLocaleString("en-ZA") : "Date unavailable";
-            return '<article class="sheet-row"><div><h3>' + sheetEscape(a.title || "Assessment") + '</h3>' +
-                '<p><strong>' + sheetEscape(learner.full_name || "Learner") + '</strong>' +
-                (learner.student_number ? ' · ' + sheetEscape(learner.student_number) : '') + '</p>' +
-                '<p>Grade ' + sheetEscape(a.grade ?? "—") + ' · ' + sheetEscape(a.subject || "—") + '</p>' +
-                '<p>Current mark: ' + sheetEscape(sheet.score ?? "Not marked") + ' / ' + sheetEscape(a.max_score ?? "—") +
-                ' · ' + sheetEscape(sheet.status || "submitted") + '</p><p>' + sheetEscape(date) + '</p></div>' +
-                '<button type="button" class="sheet-open" data-open-submission="' + sheetEscape(sheet.id) + '">Open & Mark</button></article>';
+        sheetsList.innerHTML = filtered.map(group => {
+            const a = group.assessment;
+            const marked = group.submissions.filter(s => s.status === "marked").length;
+            const paperLabel = [a.paper, a.title].filter(Boolean).join(" · ");
+            return '<article class="sheet-row"><div><h3>' + sheetEscape(paperLabel || "Question paper") + '</h3>' +
+                '<p><strong>Grade ' + sheetEscape(a.grade ?? "—") + ' · ' + sheetEscape(a.subject || "—") + '</strong></p>' +
+                '<p>' + group.submissions.length + ' learner response(s) · ' + marked + ' marked</p>' +
+                '<p>Maximum: ' + sheetEscape(a.max_score ?? "See question marks") + ' marks</p></div>' +
+                '<button type="button" class="sheet-open" data-open-paper="' + sheetEscape(group.id) + '">Open paper</button></article>';
         }).join("");
     }
 
     async function loadSubmittedSheets() {
-        sheetsStatus.textContent = "Loading submitted sheets...";
+        sheetsStatus.textContent = "Loading submitted question papers...";
         sheetsList.innerHTML = "";
         try {
             const { data, error } = await EMA.db.from("submissions")
-                .select("id,assessment_id,learner_id,answers,score,status,submitted_at,marking,assessments!submissions_assessment_id_fkey(id,title,subject,grade,max_score,assessment_type),profiles!submissions_learner_id_fkey(full_name,student_number)")
+                .select("id,assessment_id,learner_id,answers,score,status,submitted_at,marking,assessments!submissions_assessment_id_fkey(id,title,subject,grade,paper,max_score,assessment_type),profiles!submissions_learner_id_fkey(full_name,student_number)")
                 .order("submitted_at", { ascending: false });
             if (error) throw error;
             allSubmittedSheets = (data || []).filter(row =>
                 !row.assessments?.assessment_type || row.assessments.assessment_type === "built_in"
             );
-            sheetsStatus.textContent = allSubmittedSheets.length + " submitted sheet(s).";
+            sheetsStatus.textContent = groupSubmittedSheets().length + " question paper(s) · " +
+                allSubmittedSheets.length + " learner submission(s).";
             renderSubmittedSheets();
         } catch (error) {
             console.error("Submitted sheets load error:", error);
-            sheetsStatus.textContent = "Could not load submitted sheets: " + (error.message || "Unknown error.");
+            sheetsStatus.textContent = "Could not load submitted papers: " + (error.message || "Unknown error.");
         }
     }
 
-    function renderActiveSheet() {
-        if (!activeSheet) return;
-        const a = activeSheet.assessments || {};
-        const learner = activeSheet.profiles || {};
-        document.getElementById("sheetEditorTitle").textContent = a.title || "Submitted paper";
+    function safeQuestionHtml(html) {
+        const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+        const allowed = new Set(["B","STRONG","I","EM","U","P","BR","DIV","SPAN","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","IMG","MATH-FIELD","SUP","SUB"]);
+        const blocked = new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","FORM","INPUT","BUTTON","TEXTAREA","VIDEO","AUDIO"]);
+        function clean(parent) {
+            Array.from(parent.children).forEach(node => {
+                if (blocked.has(node.tagName)) { node.remove(); return; }
+                if (!allowed.has(node.tagName)) {
+                    node.replaceWith(...Array.from(node.childNodes));
+                    return;
+                }
+                if (node.tagName === "MATH-FIELD") {
+                    const value = node.getAttribute("value") || node.textContent || "";
+                    Array.from(node.attributes).forEach(attr => node.removeAttribute(attr.name));
+                    node.setAttribute("read-only", "");
+                    node.setAttribute("virtual-keyboard-mode", "off");
+                    node.setAttribute("value", value);
+                    node.textContent = "";
+                    return;
+                }
+                Array.from(node.attributes).forEach(attr => {
+                    const name = attr.name.toLowerCase();
+                    if (node.tagName === "IMG" && name === "src") {
+                        const src = attr.value.trim();
+                        if (!src || /^(javascript|data):/i.test(src)) node.removeAttribute(attr.name);
+                    } else if (node.tagName === "IMG" && name === "alt") {
+                        return;
+                    } else {
+                        node.removeAttribute(attr.name);
+                    }
+                });
+                clean(node);
+            });
+        }
+        clean(parsed.body);
+        return parsed.body.innerHTML;
+    }
+
+    function mathDisplay(value) {
+        return '<math-field read-only virtual-keyboard-mode="off" value="' +
+            sheetEscape(String(value ?? "")) + '"></math-field>';
+    }
+
+    function renderQuestionContent(question) {
+        const html = question.question_content?.html;
+        const source = html && html.trim() && html.trim() !== "Question"
+            ? html : (question.question_text || "Question");
+        return safeQuestionHtml(source);
+    }
+
+    function getAnswerDisplay(question, sheet) {
+        const answer = sheet.answers?.[question.id];
+        if (answer === undefined || answer === null || answer === "") {
+            return '<span class="sheet-empty-answer">No answer submitted</span>';
+        }
+        const options = Array.isArray(question.options) ? question.options : [];
+        const selected = options.find(option => String(option.id) === String(answer));
+        if (selected) {
+            const content = selected.html ? safeQuestionHtml(selected.html) :
+                (selected.math ? mathDisplay(selected.math) : sheetEscape(selected.text || "Selected option"));
+            return '<div class="sheet-options">' + options.map((option,index) => {
+                const chosen = String(option.id) === String(answer);
+                const correct = String(option.id) === String(question.correct_answer);
+                const label = option.html ? safeQuestionHtml(option.html) :
+                    (option.math ? mathDisplay(option.math) : sheetEscape(option.text || ""));
+                return '<div class="sheet-option ' + (chosen ? "selected " : "") +
+                    (correct ? "correct" : "") + '">' + String.fromCharCode(65 + index) + '. ' + label +
+                    (chosen ? ' <strong>(Learner selected)</strong>' : '') +
+                    (correct ? ' <strong>(Correct answer)</strong>' : '') + '</div>';
+            }).join("") + '</div>';
+        }
+        if (Array.isArray(answer)) return answer.map(item => sheetEscape(item)).join(", ");
+        const text = String(answer);
+        if (/\\(frac|sqrt|left|right|cdot|times|div|sum|pi|alpha|beta)|\^|_|[=<>]/.test(text) &&
+            question.question_type !== "short_text" && question.question_type !== "paragraph") {
+            return mathDisplay(text);
+        }
+        return sheetEscape(text).replace(/\n/g, "<br>");
+    }
+
+    function getCorrectAnswerDisplay(question) {
+        const options = Array.isArray(question.options) ? question.options : [];
+        const correct = options.find(option => String(option.id) === String(question.correct_answer));
+        if (correct) {
+            return correct.html ? safeQuestionHtml(correct.html) :
+                (correct.math ? mathDisplay(correct.math) : sheetEscape(correct.text || ""));
+        }
+        const answer = String(question.correct_answer || "");
+        if (!answer) return '<span class="sheet-empty-answer">No answer key supplied</span>';
+        return /\\(frac|sqrt|left|right|cdot|times|div)|\^|_|[=<>]/.test(answer)
+            ? mathDisplay(answer) : sheetEscape(answer);
+    }
+
+    function getQuestionNumber(question, index) {
+        return question.question_content?.subsection?.number || question.position || (index + 1);
+    }
+
+    function updateSheetSummary() {
+        const q = activeQuestions[activeQuestionIndex];
+        const marked = sheetQuestions.querySelectorAll(".sheet-mark-input").length;
+        document.getElementById("sheetLiveTotal").textContent = activeSubmissions.length;
+        document.getElementById("sheetLivePercentage").textContent =
+            activeSubmissions.filter(sheet => sheet.marking?.[q?.id] !== undefined).length + " already marked";
+    }
+
+    function renderActiveQuestion() {
+        if (!activeAssessment) return;
+        const q = activeQuestions[activeQuestionIndex];
+        if (!q) {
+            sheetQuestions.innerHTML = '<div class="empty-reviews">There are no markable questions in this paper yet.</div>';
+            return;
+        }
+        document.getElementById("sheetEditorTitle").textContent =
+            [activeAssessment.paper, activeAssessment.title].filter(Boolean).join(" · ") || "Submitted paper";
         document.getElementById("sheetEditorMeta").textContent =
-            (learner.full_name || "Learner") + " · Grade " + (a.grade || "—") + " · " +
-            (a.subject || "—") + " · Submitted " + new Date(activeSheet.submitted_at).toLocaleString("en-ZA");
-        const marking = activeSheet.marking || {};
-        sheetQuestions.innerHTML = activeQuestions.map((q, index) => {
-            if (q.question_type === "section") {
-                return '<article class="sheet-question section-question"><h4>' +
-                    sheetEscape("Section " + (index + 1)) + '</h4><p class="question-prompt">' +
-                    sheetEscape(q.question_text || "") + '</p></article>';
-            }
-            const answer = activeSheet.answers?.[q.id];
-            let answerText = answer === undefined || answer === null || answer === "" ? "No answer submitted" : String(answer);
-            if (Array.isArray(q.options)) {
-                const selected = q.options.find(o => String(o.id) === String(answer));
-                if (selected) answerText = selected.math || selected.text || selected.html || answerText;
-            }
-            const correctText = q.correct_answer ? (
-                (q.options || []).find(o => String(o.id) === String(q.correct_answer))?.math ||
-                (q.options || []).find(o => String(o.id) === String(q.correct_answer))?.text ||
-                q.correct_answer
-            ) : "No answer key supplied";
-            const saved = marking[q.id] || {};
-            const mark = initialQuestionMark(q, activeSheet);
-            const feedback = typeof saved === "object" ? (saved.feedback || "") : "";
-            return '<article class="sheet-question" data-question-card="' + sheetEscape(q.id) + '">' +
-                '<h4>Question ' + sheetEscape(q.position ?? index + 1) + ' · ' + sheetEscape(q.marks) + ' mark(s)</h4>' +
-                '<p class="question-prompt">' + sheetEscape(q.question_text || "Question") + '</p>' +
-                '<div class="sheet-answer"><strong>Learner\'s answer</strong>' + sheetEscape(answerText) + '</div>' +
-                '<div class="sheet-answer"><strong>Answer key</strong>' + sheetEscape(correctText) + '</div>' +
-                '<div class="sheet-mark-grid"><div><label>Marks awarded (max ' + sheetEscape(q.marks) + ')</label>' +
-                '<input type="number" min="0" max="' + sheetEscape(q.marks) + '" step="0.5" class="sheet-mark-input" data-question-id="' + sheetEscape(q.id) + '" value="' + sheetEscape(mark) + '"></div>' +
-                '<div><label>Feedback / marking notes</label><textarea class="sheet-feedback-input" data-feedback-id="' + sheetEscape(q.id) + '" placeholder="Optional feedback for this answer...">' + sheetEscape(feedback) + '</textarea></div></div></article>';
+            "Grade " + (activeAssessment.grade || "—") + " · " + (activeAssessment.subject || "—") +
+            " · " + activeSubmissions.length + " learner submission(s)";
+        const number = getQuestionNumber(q, activeQuestionIndex);
+        const section = q.question_content?.subsection?.number;
+        const cards = activeSubmissions.map(sheet => {
+            const learner = sheet.profiles || {};
+            const studentNumber = learner.student_number || "Student number unavailable";
+            const mark = initialQuestionMark(q, sheet);
+            const saved = sheet.marking?.[q.id];
+            const feedback = saved && typeof saved === "object" ? saved.feedback || "" : "";
+            const date = sheet.submitted_at ? new Date(sheet.submitted_at).toLocaleString("en-ZA") : "Date unavailable";
+            return '<article class="sheet-response-card" data-response-card="' + sheetEscape(sheet.id) + '">' +
+                '<div class="sheet-response-top"><div><div class="sheet-student-number">' + sheetEscape(studentNumber) + '</div>' +
+                '<div class="sheet-student-name">' + sheetEscape(learner.full_name || "Learner") + '</div></div>' +
+                '<div class="sheet-response-date">' + sheetEscape(date) + ' · ' + sheetEscape(sheet.status || "submitted") + '</div></div>' +
+                '<div class="sheet-answer"><strong>Learner\'s response</strong>' + getAnswerDisplay(q, sheet) + '</div>' +
+                '<div class="sheet-answer"><strong>Answer key</strong>' + getCorrectAnswerDisplay(q) + '</div>' +
+                '<div class="sheet-mark-grid"><div><label>Mark (out of ' + sheetEscape(q.marks) + ')</label>' +
+                '<input type="number" min="0" max="' + sheetEscape(q.marks) + '" step="0.5" class="sheet-mark-input" data-submission-id="' +
+                sheetEscape(sheet.id) + '" value="' + sheetEscape(mark) + '"></div>' +
+                '<div><label>Feedback / marking notes</label><textarea class="sheet-feedback-input" data-feedback-id="' +
+                sheetEscape(sheet.id) + '" placeholder="Optional feedback for this learner...">' +
+                sheetEscape(feedback) + '</textarea></div></div></article>';
         }).join("");
-        updateSheetTotal();
+        sheetQuestions.innerHTML =
+            '<div class="sheet-question"><div class="sheet-section-context">' +
+            (section ? "Subsection " + sheetEscape(section) : "Question " + (activeQuestionIndex + 1)) +
+            '</div><h4>Question ' + sheetEscape(number) + ' · ' + sheetEscape(q.marks) + ' mark(s)</h4>' +
+            '<div class="question-prompt">' + renderQuestionContent(q) + '</div></div>' +
+            '<div class="sheet-question-nav"><button type="button" class="sheet-nav" data-question-nav="-1" ' +
+            (activeQuestionIndex === 0 ? "disabled" : "") + '>← Previous</button>' +
+            '<div class="sheet-question-count">Question ' + (activeQuestionIndex + 1) + ' of ' + activeQuestions.length + '</div>' +
+            '<button type="button" class="sheet-nav" data-question-nav="1" ' +
+            (activeQuestionIndex === activeQuestions.length - 1 ? "disabled" : "") + '>Next →</button></div>' +
+            '<div class="sheet-responses-heading"><strong>Learner responses</strong><span>' +
+            activeSubmissions.length + ' response(s)</span></div>' +
+            (cards || '<div class="empty-reviews">No learner responses for this paper.</div>');
+        updateSheetSummary();
         document.getElementById("sheetSaveMessage").textContent = "";
     }
 
-    function updateSheetTotal() {
-        if (!activeSheet) return;
-        let total = 0;
-        sheetQuestions.querySelectorAll(".sheet-mark-input").forEach(input => total += Math.max(0, Number(input.value) || 0));
-        const max = getSheetMax(activeSheet, activeQuestions);
-        const pct = max > 0 ? (total / max) * 100 : 0;
-        document.getElementById("sheetLiveTotal").textContent = total.toFixed(2).replace(/\.00$/,"") + " / " + max;
-        document.getElementById("sheetLivePercentage").textContent = pct.toFixed(2).replace(/\.00$/,"") + "%";
-    }
-
-    async function openSubmittedSheet(id) {
-        const sheet = allSubmittedSheets.find(item => String(item.id) === String(id));
-        if (!sheet) return;
-        sheetsStatus.textContent = "Opening submitted paper...";
+    async function openSubmittedSheet(assessmentId) {
+        const group = groupSubmittedSheets().find(item => String(item.id) === String(assessmentId));
+        if (!group) return;
+        sheetsStatus.textContent = "Opening question paper...";
         try {
             const { data, error } = await EMA.db.from("questions")
                 .select("id,question_text,question_type,options,correct_answer,marks,position,question_content")
-                .eq("assessment_id", sheet.assessment_id)
+                .eq("assessment_id", assessmentId)
                 .order("position", { ascending: true });
             if (error) throw error;
-            activeSheet = sheet;
-            activeQuestions = data || [];
-            renderActiveSheet();
+            activeAssessmentId = assessmentId;
+            activeAssessment = group.assessment;
+            activeSubmissions = group.submissions.slice();
+            activeQuestions = (data || []).filter(question => question.question_type !== "section");
+            activeQuestionIndex = 0;
+            renderActiveQuestion();
             sheetEditor.hidden = false;
             sheetsList.hidden = true;
-            sheetsStatus.textContent = "Review the learner's answers and adjust the marks below each question.";
+            sheetsStatus.textContent = "One question is shown at a time. Every learner's response appears below it.";
             sheetEditor.scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (error) {
-            sheetsStatus.textContent = "Could not open this sheet: " + (error.message || "Unknown error.");
+            console.error("Could not open question paper:", error);
+            sheetsStatus.textContent = "Could not open this paper: " + (error.message || "Unknown error.");
         }
     }
 
     sheetsList.addEventListener("click", event => {
-        const button = event.target.closest("[data-open-submission]");
-        if (button) openSubmittedSheet(button.dataset.openSubmission);
+        const button = event.target.closest("[data-open-paper]");
+        if (button) openSubmittedSheet(button.dataset.openPaper);
     });
-    sheetQuestions.addEventListener("input", event => {
-        if (event.target.classList.contains("sheet-mark-input")) updateSheetTotal();
+
+    sheetQuestions.addEventListener("click", event => {
+        const nav = event.target.closest("[data-question-nav]");
+        if (!nav || nav.disabled) return;
+        activeQuestionIndex = Math.max(0, Math.min(activeQuestions.length - 1,
+            activeQuestionIndex + Number(nav.dataset.questionNav)));
+        renderActiveQuestion();
+        sheetEditor.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+
     document.getElementById("closeSheetEditor").addEventListener("click", () => {
         sheetEditor.hidden = true;
         sheetsList.hidden = false;
-        activeSheet = null;
+        activeAssessmentId = null;
+        activeAssessment = null;
+        activeSubmissions = [];
         activeQuestions = [];
-        sheetsStatus.textContent = "Select a submitted sheet to review.";
+        sheetsStatus.textContent = "Select a question paper to review.";
     });
+
     document.getElementById("refreshSubmittedSheets").addEventListener("click", loadSubmittedSheets);
     [sheetSearch, sheetSubjectFilter, sheetGradeFilter].forEach(control =>
         control.addEventListener("input", renderSubmittedSheets)
     );
 
     document.getElementById("saveResubmittedSheet").addEventListener("click", async event => {
-        if (!activeSheet) return;
+        if (!activeAssessment || !activeQuestions.length) return;
         const button = event.currentTarget;
         const message = document.getElementById("sheetSaveMessage");
-        const marks = {};
-        let total = 0;
-        for (const q of activeQuestions) {
-            if (q.question_type === "section") continue;
-            const input = sheetQuestions.querySelector('[data-question-id="' + q.id + '"]');
-            const feedbackInput = sheetQuestions.querySelector('[data-feedback-id="' + q.id + '"]');
+        const q = activeQuestions[activeQuestionIndex];
+        const maxForQuestion = Number(q.marks) || 0;
+        const pending = [];
+        for (const sheet of activeSubmissions) {
+            const card = sheetQuestions.querySelector('[data-response-card="' + sheet.id + '"]');
+            const input = card?.querySelector(".sheet-mark-input");
+            const feedbackInput = card?.querySelector(".sheet-feedback-input");
             const awarded = Number(input?.value);
-            const maximum = Number(q.marks) || 0;
-            if (!Number.isFinite(awarded) || awarded < 0 || awarded > maximum) {
+            if (!Number.isFinite(awarded) || awarded < 0 || awarded > maxForQuestion) {
                 message.style.color = "#b42318";
-                message.textContent = "Check the mark entered for Question " + q.position + ".";
+                message.textContent = "Check the mark entered for student " +
+                    (sheet.profiles?.student_number || "with unavailable student number") + ".";
                 input?.focus();
                 return;
             }
-            total += awarded;
-            marks[q.id] = { score: awarded, feedback: feedbackInput?.value || "" };
-        }
-        const max = getSheetMax(activeSheet, activeQuestions);
-        if (total > max) {
-            message.style.color = "#b42318";
-            message.textContent = "The total cannot exceed " + max + " marks.";
-            return;
+            const marking = { ...(sheet.marking || {}) };
+            marking[q.id] = { score: awarded, feedback: feedbackInput?.value || "" };
+            const total = activeQuestions.reduce((sum, question) => {
+                const saved = marking[question.id];
+                if (saved !== undefined && saved !== null) {
+                    const score = typeof saved === "object" ? saved.score : saved;
+                    if (Number.isFinite(Number(score))) return sum + Number(score);
+                }
+                return sum + initialQuestionMark(question, { ...sheet, marking });
+            }, 0);
+            pending.push({ sheet, marking, total });
         }
         button.disabled = true;
-        button.textContent = "Saving marks...";
+        button.textContent = "Saving all responses...";
         message.style.color = "#52617d";
-        message.textContent = "Updating the submission and learner result...";
+        let savedCount = 0;
         try {
-            const { data, error } = await EMA.db.rpc("ema_admin_resubmit_marked_sheet", {
-                p_submission_id: activeSheet.id,
-                p_score: total,
-                p_marking: marks
+            for (const item of pending) {
+                const { data, error } = await EMA.db.rpc("ema_admin_resubmit_marked_sheet", {
+                    p_submission_id: item.sheet.id,
+                    p_score: item.total,
+                    p_marking: item.marking
+                });
+                if (error) throw new Error((item.sheet.profiles?.student_number || item.sheet.id) +
+                    ": " + error.message);
+                item.sheet.score = item.total;
+                item.sheet.status = "marked";
+                item.sheet.marking = item.marking;
+                savedCount++;
+                message.textContent = "Saved " + savedCount + " of " + pending.length + " responses...";
+            }
+            allSubmittedSheets = allSubmittedSheets.map(sheet => {
+                const updated = pending.find(item => item.sheet.id === sheet.id);
+                return updated ? updated.sheet : sheet;
             });
-            if (error) throw error;
-            await loadSubmittedSheets();
-            activeSheet = allSubmittedSheets.find(item => String(item.id) === String(activeSheet.id)) || activeSheet;
-            activeSheet.score = total;
-            activeSheet.status = "marked";
-            activeSheet.marking = marks;
-            renderActiveSheet();
+            renderActiveQuestion();
             message.style.color = "#16803c";
-            message.textContent = "Marks saved and resubmitted. Learner average updated to include " +
-                Number(data?.percentage ?? (total / max * 100)).toFixed(2) + "%.";
+            message.textContent = "Saved marks for all " + savedCount +
+                " learners. Each learner's total and assessment result have been updated.";
+            sheetsStatus.textContent = "Marks saved for Question " + getQuestionNumber(q, activeQuestionIndex) + ".";
         } catch (error) {
-            console.error("Sheet regrading error:", error);
+            console.error("Question marking save error:", error);
             message.style.color = "#b42318";
-            message.textContent = "Could not resubmit marks: " + (error.message || "Unknown error.");
+            message.textContent = "Saved " + savedCount + " of " + pending.length +
+                " responses. Remaining responses were not saved. " + (error.message || "Unknown error.");
         } finally {
             button.disabled = false;
             button.textContent = "Save & Resubmit Marks";
         }
     });
-
 
     // LOAD ALL REVIEWS
     async function loadReviews() {
