@@ -150,8 +150,9 @@ async function openAssessment(assessment){
 function selectQuestion(index){questionIndex=index;$("qstrip").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===index));renderQuestion();}
 function questionMarkup(q){
  const content=q.question_content?.html;
- const html=content?safeRich(content):esc(q.question_text||"");
- return html||esc(q.question_text||"");
+ if(content)return safeRich(content);
+ const raw=String(q.question_text||"");
+ return /[\\^_]/.test(raw)?mathValue(raw):esc(raw);
 }
 function renderQuestion(){
  const q=currentQuestions.filter(x=>x.question_type!=="section")[questionIndex];if(!q)return;
