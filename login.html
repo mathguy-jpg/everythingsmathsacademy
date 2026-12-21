@@ -640,7 +640,7 @@ function selectRole(role, button) {
         label.textContent = 'Student Number';
         input.placeholder = 'Enter Student Number';
         input.type = 'text';
-        input.autocomplete = 'username';
+        input.autocomplete = 'username webauthn';
 
     } else {
 
@@ -719,7 +719,7 @@ async function loginUser(event) {
         // Existing passwords remain available as a recovery route.
         try {
             const alreadyRegistered = await EMA.hasPasskeys();
-            if (!alreadyRegistered && window.confirm('Would you like to use your device's fingerprint, Face ID, or screen lock for future EMA sign-ins? Your biometric data stays on your device.')) {
+            if (!alreadyRegistered && window.confirm("Would you like to use your device's fingerprint, Face ID, or screen lock for future EMA sign-ins? Your biometric data stays on your device.")) {
                 await EMA.registerPasskey();
                 message.style.color = '#16803c';
                 message.textContent = 'Passkey registered successfully. You can now use biometric/device sign-in.';
