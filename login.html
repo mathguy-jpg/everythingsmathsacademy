@@ -507,7 +507,7 @@ nav a:hover {
             <input
                 type="text"
                 id="usernameInput"
-                autocomplete="username webauthn"
+                autocomplete="username"
                 placeholder="Enter email address"
                 required
             >
@@ -593,25 +593,16 @@ nav a:hover {
 
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="ema-supabase.js"></script>
 
 <script>
 
 let currentRole = '';
-let passkeyConditionalController = null;
-let passkeyConditionalStarted = false;
 
 document.getElementById('currentYear').textContent =
     new Date().getFullYear();
-
-// Start passkey autofill when the login page opens. The browser offers a
-// saved EMA passkey through its username autofill UI; it cannot force a
-// biometric popup without the learner interacting with the browser.
-window.addEventListener('load', () => {
-    startConditionalPasskeyLogin();
-}, { once: true });
 
 function selectRole(role, button) {
 
@@ -647,14 +638,14 @@ function selectRole(role, button) {
         label.textContent = 'Student Number';
         input.placeholder = 'Enter Student Number';
         input.type = 'text';
-        input.autocomplete = 'username webauthn';
+        input.autocomplete = 'username';
 
     } else {
 
         label.textContent = 'Email Address';
         input.placeholder = 'Enter Email Address';
         input.type = 'email';
-        input.autocomplete = 'username webauthn';
+        input.autocomplete = 'username';
 
     }
 
@@ -664,12 +655,6 @@ function selectRole(role, button) {
 async function loginUser(event) {
 
     event.preventDefault();
-
-    // Stop the background passkey-autofill request when the learner chooses password login.
-    if (passkeyConditionalController) {
-        passkeyConditionalController.abort();
-        passkeyConditionalController = null;
-    }
 
     const identifier = document.getElementById('usernameInput').value.trim();
     const password = document.getElementById('passwordInput').value;
@@ -721,20 +706,6 @@ async function loginUser(event) {
             );
         }
 
-        // Offer secure passkey enrolment after a successful standard login.
-        // Existing passwords remain available as a recovery route.
-        try {
-            const alreadyRegistered = await EMA.hasPasskeys();
-            if (!alreadyRegistered && window.confirm("Would you like to use your device's fingerprint, Face ID, or screen lock for future EMA sign-ins? Your biometric data stays on your device.")) {
-                await EMA.registerPasskey();
-                message.style.color = '#16803c';
-                message.textContent = 'Passkey registered successfully. You can now use biometric/device sign-in.';
-            }
-        } catch (passkeyError) {
-            console.warn('EMA passkey setup was not completed:', passkeyError);
-            // Do not block a valid password login if passkeys are unavailable or cancelled.
-        }
-
         sessionStorage.setItem('loggedIn', 'true');
         sessionStorage.setItem('learnerName', profile.full_name || '');
         sessionStorage.setItem('studentNumber', profile.student_number || '');
@@ -774,75 +745,6 @@ async function loginUser(event) {
         button.disabled = false;
         button.textContent = 'Login';
 
-    }
-}
-
-function startConditionalPasskeyLogin() {
-    if (passkeyConditionalStarted || !window.EMA ||
-        !window.PublicKeyCredential || !navigator.credentials) return;
-
-    passkeyConditionalStarted = true;
-
-    // Conditional WebAuthn exposes saved EMA passkeys through browser autofill.
-    // No separate EMA biometric button is required.
-    passkeyConditionalController = new AbortController();
-
-    EMA.signInWithPasskey({
-        options: {
-            mediation: 'conditional',
-            signal: passkeyConditionalController.signal
-        }
-    }).then(async result => {
-        passkeyConditionalController = null;
-        await completePasskeyLogin(result);
-    }).catch(error => {
-        passkeyConditionalController = null;
-        passkeyConditionalStarted = false;
-        if (error?.name !== 'AbortError' &&
-            error?.code !== 'ERROR_CEREMONY_ABORTED') {
-            console.warn('EMA conditional passkey sign-in was not completed:', error);
-        }
-    });
-}
-
-async function completePasskeyLogin(result) {
-    const message = document.getElementById('loginMessage');
-    try {
-        const user = result?.user;
-        if (!user) throw new Error('The passkey sign-in did not return an account. Please use your password.');
-
-        const profile = await EMA.requireSession();
-        if (!profile) throw new Error('Unable to load your EMA account profile.');
-
-        if (currentRole && profile.role !== currentRole) {
-            await EMA.db.auth.signOut();
-            throw new Error('This passkey belongs to a ' + profile.role + ' account. Please select the matching role.');
-        }
-
-        if (profile.status !== 'active') {
-            await EMA.db.auth.signOut();
-            throw new Error('Your account is awaiting approval or has been suspended. Please contact administration.');
-        }
-
-        sessionStorage.setItem('loggedIn', 'true');
-        sessionStorage.setItem('learnerName', profile.full_name || '');
-        sessionStorage.setItem('studentNumber', profile.student_number || '');
-        sessionStorage.setItem('adminName', profile.full_name || '');
-
-        if (profile.role === 'learner') {
-            const redirect = new URLSearchParams(window.location.search).get('redirect');
-            window.location.href = redirect === 'index.html#ema-reviews' ? redirect : 'learner-dashboard.html';
-        } else if (profile.role === 'admin' || profile.role === 'tutor') {
-            window.location.href = 'admin-dashboard.html';
-        } else if (profile.role === 'parent') {
-            message.style.color = '#16803c';
-            message.textContent = 'Passkey login successful. The parent dashboard still needs to be connected.';
-        } else {
-            throw new Error('This account role is not configured for portal access.');
-        }
-    } catch (error) {
-        message.style.color = '#c62828';
-        message.textContent = error.message || 'Passkey sign-in failed. Use your normal login if needed.';
     }
 }
 
